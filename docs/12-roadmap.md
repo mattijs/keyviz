@@ -6,10 +6,10 @@ excluding review, upstream complications and optional features. Re-estimate
 after M0; not a calendar commitment. Each milestone is a review gate covering smaller
 changesets. Use the [early assignments](#early-assignments) for M0–M3.
 Every assignment includes tests or reproducible evidence.
-The [personal keyboard catalog example](14-catalog-example.md) is a companion
-consumer track in [`site/`](../site/README.md), distinct from the technical playground. Its stages C0–C5
-follow the core milestones. The estimate below excludes additional editorial
-content, photos and catalog work.
+Two companion tracks follow the core milestones. The [personal catalog](14-catalog-example.md)
+uses Keyviz in a collection site (C0–C5). [Expo](17-expo.md) teaches the
+supported API through working examples (E0–E7). Both are separate from the
+technical playground. The original estimates exclude catalog and Expo work.
 
 ## Milestone overview
 
@@ -22,7 +22,7 @@ content, photos and catalog work.
 | M4 | KLE and QMK import | M1/M2/M3 | 2–4 days |
 | M5 | VIA/Vial variants and encoders | M4 | 3–6 days |
 | M6 | Independent Canvas/raster renderer and SVG export | M3/M5 | 3–5 days |
-| M7 | Playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
+| M7 | Expo, playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
 | M8+ | Logical saves, assets, overlays, further formats | M7 | separate scope |
 
 Original M0–M7 estimate before controls and expanded gates was 22–39 focused days.
@@ -31,12 +31,44 @@ geometry, label fidelity and cross-browser edge cases. Milestones can overlap
 where contracts are stable, but do not build extensive app features before
 proving both SVG and HTML share one scene. Three backends ship before 0.1.
 
+## Expo delivery track
+
+R17 is part of each matching milestone. Review [ADR-0020](adr/0020-executable-examples.md) at E0. Keep this checklist as the progress
+record for [Expo](../expo/README.md). Work on one relevant example at a time.
+A stage when its pages meet the [Expo checks](11-testing.md#expo-browser-checks).
+E0 establishes the infrastructure. E1 and E2 can show structured output from
+the built core before a renderer is available. Keep browser code in Expo.
+
+- [ ] **E0 · M0** — After M0a, define the static shell, topic index, route and
+      source conventions, local staging command and a browser smoke test for
+      the index. Verify package exclusion. No simulated library behavior.
+- [ ] **E1 · M1** — Load native layout and keymap JSON through built exports.
+      Show valid output, initial layer selection, a malformed example with
+      its diagnostic path and recovery. Do not wait for a visual renderer.
+- [ ] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
+      Compare numeric output against the paired expectations.
+- [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
+      resize, layers, styles, themes, external state, events and disposal.
+      Cover viewer, standalone and host controls. Complete the layer-switching
+      walkthrough and E3 showcases.
+- [ ] **E4 · M4** — Demonstrate KLE and QMK import, format detection, named
+      layouts, diagnostics, ISO anatomy and common-scale layout comparison.
+- [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
+      encoder turn/push identities, ambiguous definitions and the configurator.
+- [ ] **E6 · M6** — Add Canvas to the renderer comparison, show static versus
+      interactive capability, and verify SVG and transparent PNG in Image Studio.
+- [ ] **E7 · M7** — Finish the [inventory and showcases](17-expo.md#example-inventory),
+      integration recipes, source fidelity, navigation, accessibility, responsive
+      review and clean local package checks. Run every ready route offline.
+      Reconcile all shipped capabilities with the tested example index.
+
 ## Early assignments
 
 Take one row at a time. Read the linked contract, requirement and associated
 P items. Rows split or reorder P items without renumbering them. Check off
 a P item only once all its evidence exists. The milestones below remain the
-progress record. Keep catalog work separate from runtime tasks.
+progress record. Include the matching Expo example with each user-facing
+change. Keep unrelated catalog and showcase work in separate tasks.
 
 | Task | Depends on | Scope and evidence to finish |
 | --- | --- | --- |
@@ -205,8 +237,9 @@ Exploratory work can use draft defaults without promoting them to accepted.
 - [ ] C5 Complete catalog build and reference pages, static server README,
       local package smoke checks, cross-browser/mobile and content review.
       See [consumer example acceptance checks](14-catalog-example.md#consumer-acceptance-checks).
-- Gate: R01–R12 and R15–R16 requirements and [acceptance tests](01-scope.md)
-  satisfied or explicitly deferred with user-facing limitation. Keyviz remains
+- Gate: R01–R12 and R15–R17 requirements and [acceptance tests](01-scope.md)
+  satisfied or explicitly deferred with user-facing limitation. Every shipped
+  capability needs its working example and passing browser check. Keyviz remains
   private. No package publication, release upload or deployment step.
 
 ## M8+ — Optional extensions, prioritized independently
@@ -225,11 +258,23 @@ Exploratory work can use draft defaults without promoting them to accepted.
 
 ## Workflow and definition of done
 
-Each implementation task should:
+For every implementation task, complete the following checks.
+
 - Link requirement ID, milestone, dependencies and acceptance tests.
 - Start from current docs and fixture (write test first if feasible).
 - Implement smallest coherent change; keep boundary rules, no unrelated styling
   or dependency changes. Add/adjust docs, tests, notices and limitations.
+- **R17 — Every new or changed user-facing library capability must have a
+  working [Expo example](17-expo.md#page-contract).** Add one or extend an
+  existing example in the same change. Use only supported exports from the
+  local build and show the actual runnable source and required inputs.
+- Register or update the route, requirement and browser test in the Expo index.
+  Exercise a meaningful action, verify its visible result and check reset where
+  stateful. Follow the [browser checks](11-testing.md#expo-browser-checks).
+  Record the route, expected result, command and outcome with the task.
+  A screenshot, code snippet or playground demo alone cannot close it.
+- Internal-only tooling, research and refactors with unchanged public behavior
+  need no new page. Run affected example checks for regressions.
 - Run affected tests, typecheck/build, and relevant browser/export checks.
 - Commit reviewable changes with descriptive message. Record any architecture
   deviation in a [proposed ADR](adr/README.md); respect accepted ADRs and
@@ -240,5 +285,5 @@ First implementation assignment is M0a only. From a clean checkout show
 and `python3 tests/fixtures/keyboards/tools/verify_fixtures.py`. Document
 browser setup and run `npm run test:browser` for the demo smoke check.
 Keep tests/fixtures outside package compilation. Leave parser choice, models,
-renderers and catalog to their assigned tasks. This plan claims no runtime
-implementation.
+renderers, Expo scaffolding and catalog to their assigned tasks. This plan
+claims no runtime implementation.

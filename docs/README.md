@@ -24,6 +24,8 @@ history.
 | [14 Personal keyboard catalog example](14-catalog-example.md) | Plain HTML consumer site, varied renderer integrations, collection profiles and fixture pages |
 | [15 Composable controls](15-controls.md) | Viewer, independent controls, host integration and accessibility |
 | [16 Appearance and theming](16-theming.md) | Color modes, palettes, styles, resolution and visual review |
+| [17 Expo](17-expo.md) | Interactive documentation, focused examples, showcases and source conventions |
+| [Expo directory](../expo/README.md) | Authoring guide and local preview |
 | [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
@@ -39,6 +41,8 @@ smallest relevant contract and test cases. Begin with M0a. For changes that
 cross boundaries, model rules live in 03, scene data in 06, controller
 semantics in 08, control behavior in 15 and appearance in 16. Resolve conflicts
 against accepted ADRs and report ambiguities before changing expectations.
+For user-facing changes, follow the [Expo delivery track](12-roadmap.md#expo-delivery-track)
+and include the [browser evidence](11-testing.md#expo-browser-checks) in the task.
 
 ## Reading order
 

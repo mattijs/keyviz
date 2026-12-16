@@ -183,8 +183,33 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
   before allocation. Test closed/detached views and missing assets.
 - Test vanilla JS bundled and unbundled consumption, static page via HTTP
   (not file:// assumption), TS consumer declarations, CSS import, tree-shaking
-  smoke. npm pack inspection rejects fixtures, dev secrets, source maps with
+  smoke. npm pack inspection rejects Expo, catalog and playground files,
+  fixtures, dev secrets, source maps with
   unnecessary content and unintended third-party assets.
+
+## Expo browser checks
+
+Use the [Expo inventory](17-expo.md#example-inventory) and the
+[worked layer example](17-expo.md#worked-example-and-acceptance-test)
+as the first complete walkthrough. Start the harness in E0 with the index.
+Discover every ready route from the staged inventory. Keep the expected
+result in the test independent of the demo's output.
+
+| Check | Required evidence |
+| --- | --- |
+| Discovery | Unique route, requirement and browser test mapping. Every ready example and showcase is linked from the index and reloads directly over local HTTP |
+| Isolation | Serve only the staged Expo root. Block external requests, reject missing assets and unexpected console or page errors. No access to project source paths |
+| Behavior | For every route assert an initial result, exercise its main action and assert a meaningful visible change or expected diagnostic. Verify recovery for failure examples |
+| Source | Compare displayed source with the files actually loaded or their declared markup region, allowing line ending normalization. Check paths, input data and copy output. Smoke-test the minimal copied embed outside the Expo shell |
+| State | For stateful pages reset twice and repeat the action. Verify initial values, focus, synchronized controls and no duplicate events. Verify cleanup on unmount |
+| Accessibility | Keyboard operation, readable labels, visible focus and phone/desktop layouts. Keep wide code or diagrams from widening the page |
+| Export | Decode the actual downloads, verify the captured layer, theme, bounds and transparency, and confirm no control UI or transient state leaks into the file |
+
+Run affected routes during development and the full ready index in Chromium
+on pull requests. Include Firefox and WebKit in the existing broader matrix.
+At E7 compare documented capabilities with the inventory so missing routes
+cannot silently reduce coverage. Test optional integrations when included.
+These checks supplement the lower-level geometry, API and renderer tests.
 
 ## Catalog consumer integration (M3–M7)
 
@@ -265,7 +290,8 @@ node -e "require('node:assert/strict').equal(require('./package.json').private, 
 
 Missing, false or string values must fail. Verify with temporary copies.
 Never test the guard by attempting publication. At M7, run `npm pack` into
-a temporary directory, verify the archived manifest also has boolean
+a temporary directory, assert the archive excludes `expo/` and its staged
+assets, verify the archived manifest also has boolean
 `private: true`, inspect the file list and install the local tarball in a
 disposable consumer. Assert ESM imports, CSS and types resolve there.
 Keep the tarball out of Git, CI uploads and release assets.
@@ -273,7 +299,7 @@ Keep the tarball out of Git, CI uploads and release assets.
 ## CI gates
 
 On pull requests: package privacy, formatting/lint, typecheck, unit and contract tests, build,
-packaging smoke, Chromium browser tests; full Firefox/WebKit and visual tests
+packaging smoke, Chromium browser tests including ready Expo routes; full Firefox/WebKit and visual tests
 before release or on nightly CI (expand if fast enough). Verify docs links and
 JSON fixture syntax. Track contract coverage across adapters and renderers
 rather than chasing line percent. No accepted implementation milestone without

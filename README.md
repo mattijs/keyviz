@@ -24,7 +24,10 @@ and [expected examples](docs/11-testing.md#first-contract-cases).
 The [controls](docs/15-controls.md) and [theming](docs/16-theming.md)
 specifications show how an application can own its UI.
 
-The planned [personal keyboard catalog](site/README.md) is a standalone
-consumer example in `site/`.
+Three planned consumers serve different purposes.
+
+- [Expo](expo/README.md) teaches the API through working examples and showcases.
+- The [personal keyboard catalog](site/README.md) demonstrates a collection site.
+- The [playground](docs/08-api.md#playground) helps developers inspect inputs and debug rendering.
 
 The project is licensed under [MIT](LICENSE).

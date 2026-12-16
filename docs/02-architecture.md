@@ -57,6 +57,7 @@ fresh scene with transient state removed by default.
 | controls | independent DOM controls and scoped CSS | controller public contract |
 | viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
+| expo | runnable documentation and showcases | locally built public exports, staged examples and reviewed assets |
 
 Do not let adapters import renderer code, renderer code import adapter code, or
 the pure core import browser globals. Font measurement and actual rasterization
@@ -81,6 +82,7 @@ keyviz/
     viewer/                     # attach, preference bridge and convenience viewer
     index.ts
   examples/playground/          # technical development harness
+  expo/                         # interactive documentation and showcases
   site/                         # plain HTML personal keyboard catalog
   tests/{unit,contracts,browser,fixtures}/
   package.json
@@ -108,6 +110,11 @@ renderer CSS or adapter dependencies. Use `keyviz/viewer` for browser
 attachment and `keyviz/controls` for optional controls. The pure compiler
 resolves [appearance](16-theming.md) from explicit data. Only the browser
 preference bridge observes the OS. No renderer owns layer or theme state.
+
+[Expo](17-expo.md), the catalog and the playground share the Keyviz API.
+Each owns its own pages and navigation. Expo runs against the local package
+build and stages only the assets needed by its examples. No library module
+depends on an example application. Keep all three outside package output.
 
 ## End-to-end flow
 

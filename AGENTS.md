@@ -26,6 +26,11 @@ See the [privacy check](docs/11-testing.md#private-package-check).
 - Explain any proposed change to fixture truth, tolerances, public behavior
   or runtime dependencies before relying on it. Never regenerate expected
   values from the implementation just to make tests pass.
+- For each new or changed user-facing capability, add or extend a working
+  [Expo example](docs/17-expo.md#page-contract) using built public exports.
+  Show the runnable source, update the index and run the
+  [browser check](docs/11-testing.md#expo-browser-checks). Report the route,
+  action, expected result and outcome before marking the capability done.
 - Update affected docs and the existing roadmap checklist. Report commands,
   outcomes, skipped checks and remaining decisions. Follow the
   [definition of done](docs/12-roadmap.md#workflow-and-definition-of-done).

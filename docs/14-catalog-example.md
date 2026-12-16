@@ -8,9 +8,10 @@ See the [editable build profiles](../site/boards.json) and
 ## Purpose
 
 Build a realistic personal keyboard collection site *using Keyviz as an
-ordinary consumer would*. It complements the [technical playground](08-api.md)
-and [fixture corpus](../tests/fixtures/keyboards/README.md), rather than
-replacing either. A person interested in keyboards should find it useful even
+ordinary consumer would*. Keep technical walkthroughs in [Expo](17-expo.md),
+diagnostics in the [playground](08-api.md#playground) and test data in the
+[fixture corpus](../tests/fixtures/keyboards/README.md).
+A person interested in keyboards should find the catalog useful even
 without knowing that the layout diagrams come from a rendering library.
 
 The catalog is an editorial collection, not a webshop or firmware

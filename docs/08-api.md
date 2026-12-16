@@ -234,6 +234,13 @@ CustomEvent with semantic detail and bubbles/composed as appropriate. CSS
 variables and exposed parts documented. Never put arbitrary JSON strings in
 innerHTML. Works in Alpine/HTMX, static HTML and common frameworks.
 
+## Interactive examples
+
+[Expo](17-expo.md) teaches the supported API through small, reproducible
+examples and combined showcases. Every new user-facing operation needs a
+working example or an extension to one. Keep these examples usable outside
+the Expo shell. See the [layer switching walkthrough](17-expo.md#worked-example-and-acceptance-test).
+
 ## Playground
 
 Vanilla TypeScript + Vite dev app. File input/paste JSON, explicit format and
