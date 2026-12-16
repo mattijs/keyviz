@@ -22,7 +22,7 @@ content, photos and catalog work.
 | M4 | KLE and QMK import | M1/M2/M3 | 2–4 days |
 | M5 | VIA/Vial variants and encoders | M4 | 3–6 days |
 | M6 | Independent Canvas/raster renderer and SVG export | M3/M5 | 3–5 days |
-| M7 | Playground, packaging, accessibility and release | M4–M6 | 3–5 days |
+| M7 | Playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
 | M8+ | Logical saves, assets, overlays, further formats | M7 | separate scope |
 
 Original M0–M7 estimate before controls and expanded gates was 22–39 focused days.
@@ -40,7 +40,7 @@ progress record. Keep catalog work separate from runtime tasks.
 
 | Task | Depends on | Scope and evidence to finish |
 | --- | --- | --- |
-| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin environment, scaffold package, demo and CI. Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
+| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin environment, scaffold the private package, demo and [CI privacy check](11-testing.md#private-package-check). Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
 | M0b · P0.6 · R01/R02/R12 | M0a | [First cases](11-testing.md#first-contract-cases). Commit hand-calculated inputs and expectations before candidate comparisons. Include S01 edge cases and one packed option with equal bounds but unequal coverage |
 | M0c · P0.3 · R05 | M0b | S01 only. Compare both parsers on identical data and verify caller input unchanged. Record failures as well as passes |
 | M0d · P0.4 · R02/R03 | M0b | S02 only. Use disposable rotated, circle and ISO drawings. Record extraction cost and what to keep. No production renderer |
@@ -60,7 +60,7 @@ progress record. Keep catalog work separate from runtime tasks.
 | M3d · P3.5 · R03/R08 | M3c | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
 **Maintainer review points.** ADRs remain proposals until individually
-accepted. Use 0006 and 0012 for M0 tooling and fixture boundaries, 0007 for
+accepted. Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
 evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
 the M1 model, then 0004–0005, 0010–0011, 0013 and 0015–0016 for M2/M3.
 Record evidence and unresolved choices with the [decision index](adr/README.md).
@@ -68,9 +68,10 @@ Exploratory work can use draft defaults without promoting them to accepted.
 
 ## M0 — Establish foundation and validate reuse
 
-- [ ] P0.1 Confirm proposed MIT policy, browser baseline, versioning and naming.
-- [ ] P0.2 Set up strict TS, npm package and lock, source directories, lint/format,
-      Vite demo skeleton and tests/fixtures. Commit minimal CI for typecheck,
+- [ ] P0.1 Confirm proposed MIT policy, browser baseline and internal versioning.
+- [ ] P0.2 Create the local `keyviz` package with `"private": true` and a lockfile.
+      Set up strict TS, source directories, lint/format, Vite demo and fixtures.
+      Commit minimal CI for the private manifest assertion, typecheck,
       test and build. Scripts: dev, build, typecheck, test, test:browser, lint.
 - [ ] P0.6 Before S01, add synthetic F01/F03/F06/F15 and relevant F04/F12/F14
       cases with provenance, explicit expected outputs and the paired example
@@ -149,7 +150,7 @@ Exploratory work can use draft defaults without promoting them to accepted.
       for unsupported metadata. Never infer missing physical layouts.
 - [ ] P4.4 Add equivalent multi-format fixtures and visual regression boards.
 - Gate: F01–F07 load where applicable, including ISO and split rotation, both
-  renderers display equivalent scene. Publish supported subset (R05).
+  renderers display equivalent scene. Document supported subset (R05).
 - [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to compatible
       local QMK/KLE inputs; note pending owner verification.
 
@@ -188,24 +189,25 @@ Exploratory work can use draft defaults without promoting them to accepted.
 - [ ] C4 Generate Keyviz SVG/PNG illustrations and thumbnails, finish example
       exports and compare page; show independent Canvas alongside DOM views.
 
-## M7 — Consumer experience, package and 0.1 release
+## M7 — Consumer experience and internal 0.1 milestone
 
 - [ ] P7.1 Complete playground: local JSON/file drop, explicit/auto format,
       side-by-side renderers, layers/variants/themes, inspector/diagnostics,
       canonical JSON and export. Mobile-responsive.
-- [ ] P7.2 Publish documented core and backend subpath exports, CSS, type
-      declarations, README quickstart, vanilla JS and TypeScript demos, optional
-      custom element. npm pack tests, confirm actual package name before publish.
+- [ ] P7.2 Build and document local subpath exports, CSS, declarations,
+      README quickstart, vanilla JS and TypeScript demos, optional custom
+      element. Verify the [private manifest and local tarball](11-testing.md#private-package-check)
+      in an isolated consumer. No registry lookup for Keyviz.
 - [ ] P7.3 Browser matrix, screenshots, accessibility and security negative tests,
       performance and bundle checks, license/provenance/notice review.
 - [ ] P7.4 Update design docs to implemented truth, compatibility table, limitations,
-      changelog/version and test commands; tag 0.1 only after all acceptance gates.
+      changelog and test commands. Record internal 0.1 after acceptance gates.
 - [ ] C5 Complete catalog build and reference pages, static server README,
-      public-package smoke checks, cross-browser/mobile and content review.
+      local package smoke checks, cross-browser/mobile and content review.
       See [consumer example acceptance checks](14-catalog-example.md#consumer-acceptance-checks).
 - Gate: R01–R12 and R15–R16 requirements and [acceptance tests](01-scope.md)
-  satisfied or explicitly deferred with user-facing limitation. No publish to
-  npm/hosted service without user approval/request.
+  satisfied or explicitly deferred with user-facing limitation. Keyviz remains
+  private. No package publication, release upload or deployment step.
 
 ## M8+ — Optional extensions, prioritized independently
 
@@ -219,7 +221,7 @@ Exploratory work can use draft defaults without promoting them to accepted.
 5. Lightweight editing interactions (move, resize, rotate, undo/redo) through
    model commands; comparisons and layout export/conversion.
 6. Optional headless Node/server renderer, web components enhancements and
-   independent npm packages based on demonstrated consumers. 3D only if useful.
+   additional private workspace packages if justified. 3D only if useful.
 
 ## Workflow and definition of done
 

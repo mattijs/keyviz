@@ -101,5 +101,6 @@ binding resolution and shape limits. All remain proposals.
 | ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | proposed |
 | ADR-0017 | [Validate declared targets and resolve active actions separately](0017-binding-resolution.md) | proposed |
 | ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | proposed |
+| ADR-0019 | [Enforce private local packaging](0019-private-package.md) | proposed |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

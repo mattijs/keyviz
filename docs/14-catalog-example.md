@@ -36,9 +36,9 @@ example mappings.
   require users to install Python if the site is already statically hosted.
 - Consume the library's *public* browser ESM and CSS, via a local built
   distribution and browser-resolvable relative imports or import map.
-  Exercise the same package a third party gets, rather than importing
-  `src/` or custom geometry logic from the app. Node tooling used to build
-  Keyviz itself remains independent.
+  Stage the private package’s local build. Never resolve Keyviz from an npm
+  registry or CDN. Use the supported exports and keep geometry logic in the
+  library. Node tooling used to build Keyviz itself remains independent.
 - Keep all layouts, assets, metadata and example keymaps local. To test
   raw imports, stage only reviewed fixture files and their required notices.
   The app should work with network disabled except the local HTTP server.
@@ -263,7 +263,7 @@ feature to complete C5.
   reference case, not duplicate inventory entries. All intro/spec sample
   fields remain visibly draft until verified with the owner.
 - Demonstrate SVG and HTML interaction, Canvas and raster export using the
-  public package. Verify keyboard/pointer focus, the encoder controls, WKL
+  local build. Verify keyboard/pointer focus, the encoder controls, WKL
   blockers, ISO cutout, multi-instance independence and mobile layout.
 - Same selected WT60-D scene geometry is usable by two differently styled
   build pages; a variant/layer change does not edit the physical source.

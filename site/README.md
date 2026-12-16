@@ -12,7 +12,7 @@ and the technical fixtures in `tests/fixtures/`.
 
 `boards.json` contains the draft personal build profiles. Keep it as the
 single editable source of catalog content. Build the website here using
-plain HTML, CSS and vanilla JavaScript, consuming the public Keyviz package.
+plain HTML, CSS and vanilla JavaScript, consuming the private Keyviz package’s local build.
 An optional small Python standard-library generator may prepare the static
 pages and stage assets into `public/`, the proposed document root.
 

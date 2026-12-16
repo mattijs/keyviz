@@ -50,4 +50,4 @@ against accepted ADRs and report ambiguities before changing expectations.
    open questions and risks in [13](13-decisions.md).
 
 Proposed API names and schema fields are intentionally consistent across the
-documents. They are subject to change before the first public release.
+documents. They are subject to change before the internal 0.1 milestone.

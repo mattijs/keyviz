@@ -8,6 +8,14 @@ affected design documentation. Respect accepted ADRs; do not silently override
 them. If a change conflicts with one, propose a replacement ADR for maintainer review.
 Keep proposals marked `proposed` until the maintainer approves them.
 
+## Package policy
+
+Keyviz is a private package in a public repository. Set `"private": true`
+in every Keyviz package manifest from M0a onward. Never publish Keyviz to
+npm or any other registry. Keep builds, `npm pack` and consumer tests local.
+Do not add publishing credentials, scripts or workflows.
+See the [privacy check](docs/11-testing.md#private-package-check).
+
 ## Implementation workflow
 
 - Start from the assigned [roadmap task](docs/12-roadmap.md#early-assignments).

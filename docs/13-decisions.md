@@ -18,6 +18,7 @@ This page retains cross-cutting risks and unresolved design questions.
 | State/lifecycle feedback loops | Duplicate events/focus loss | Stable keyed nodes, typed callbacks and disposal conformance |
 | Browser Canvas max size/tainted asset | Export failure | Validate allocation limits, local assets, explicit failures and WebKit tests |
 | Overengineering multi-package setup | Slow delivery | Single package subpaths; split later |
+| Accidental publication | Unintended registry distribution | [Private package check](11-testing.md#private-package-check) from M0a, local tarball tests only |
 | Upstream code and asset licenses | Distribution obligations | MIT compatibility review, record provenance, no bulk board corpus |
 | Malicious layout JSON | injection/resource exhaustion | Strict parse, text escaping, limits, fuzz and CSP review |
 | Scope creep into firmware/editor/CAD | Delayed renderer | M8+ backlog; release gates scoped to rendering and import |
@@ -42,14 +43,13 @@ contract. A proposed default guides an experiment without marking an ADR accepte
 - Which KLE parser passes actual legacy and modern fixtures with minimal bundle?
 - Whether native schema source-of-truth should be Ajv/JSON Schema, Zod or
   another approach; choose in S03, not by preference alone.
-- Which VIA v2, v3 and Vial dialect cases pass S05? Publish only the verified
+- Which VIA v2, v3 and Vial dialect cases pass S05? Document only the verified
   subset. Reject ambiguous placement.
 - How much fidelity to KLE's stepped/ghost/nub/front labels is essential?
 - Keep R14 asset skins in the backlog unless a demonstrated consumer need
   changes priorities. Canvas and PNG are already in the 0.1 scope.
 - Are optional custom element, server-side Node export and exact HTML screenshot
   output useful enough to accelerate? Not necessary for initial interactive web.
-- Which npm package name and supported Node/browser versions? Verify availability
-  and agree before public package publication. Repository name is keyviz.
+- Which Node and browser versions should M0 pin for local builds and testing?
 - Do we want a large local definition catalog as a separate dataset package?
   Decide licensing and update workflow before shipping. Initial local imports.

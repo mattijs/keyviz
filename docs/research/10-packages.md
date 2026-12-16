@@ -50,8 +50,9 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
   (dev only; confirm license/terms), plus manual keyboard/screen reader checks.
 - ESLint + Prettier (or equivalent single formatting/lint tool), CI typecheck,
   unit, build and browser jobs; no user-facing runtime dependence on dev tools.
-- Optional bundle inspector and npm pack test to verify no unintended framework,
-  test fixture or all-renderers dependency leakage.
+- Local [private package check](../11-testing.md#private-package-check) and
+  npm pack inspection. Optionally inspect bundles for unintended framework,
+  fixture or all-renderers dependency leakage.
 
 ## Timeboxed spikes (M0, M2, M5 and M6)
 

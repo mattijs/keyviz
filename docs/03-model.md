@@ -142,7 +142,7 @@ Native parser accepts only current schema version; migration functions support
 older explicitly recognized versions when introduced. Future major schema
 versions produce a diagnostic, not best-effort reinterpretation. Use runtime
 schema validation plus separate semantic checks, with JSON Pointer paths and
-stable error codes. Publish a machine-readable JSON Schema generated or kept in
+stable error codes. Include a machine-readable JSON Schema generated or kept in
 sync with TS contracts once M1 starts.
 
 ## Physical variants versus logical layers

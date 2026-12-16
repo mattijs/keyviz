@@ -110,7 +110,7 @@ viewport fit. Do not globally rebase the model or sort by coordinates.
 Add synthetic QMK off-center rotation, matrix and position alias, VIA v2,
 VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
 gap, a translated pivot, unknown option and unsupported rotated choices.
-Publish the subset proven per dialect and an explicit diagnostic for the rest.
+Document the subset proven per dialect and an explicit diagnostic for the rest.
 
 ## Exact geometry and state contract tests
 
@@ -189,7 +189,7 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
 ## Catalog consumer integration (M3–M7)
 
 Use the planned [personal keyboard catalog](14-catalog-example.md) to test
-public package consumption on realistic static pages, distinct from the
+local package consumption on realistic static pages, distinct from the
 technical playground and geometry fixture tests. Cover all eight fixture
 cases and the owner's sample builds, including multi-instance comparisons,
 local JSON source loading, generated thumbnail assets, accessible deep links,
@@ -254,9 +254,25 @@ If failing, profile before optimizing; key node reconciliation, batching,
 memoized geometric scene independent of layer/theme, then worker/dirty rects
 only if necessary.
 
+## Private package check
+
+From M0a, run this assertion in the package directory in CI before building.
+Apply it to every first-party package if the repository later uses workspaces.
+
+```sh
+node -e "require('node:assert/strict').equal(require('./package.json').private, true)"
+```
+
+Missing, false or string values must fail. Verify with temporary copies.
+Never test the guard by attempting publication. At M7, run `npm pack` into
+a temporary directory, verify the archived manifest also has boolean
+`private: true`, inspect the file list and install the local tarball in a
+disposable consumer. Assert ESM imports, CSS and types resolve there.
+Keep the tarball out of Git, CI uploads and release assets.
+
 ## CI gates
 
-On pull requests: formatting/lint, typecheck, unit and contract tests, build,
+On pull requests: package privacy, formatting/lint, typecheck, unit and contract tests, build,
 packaging smoke, Chromium browser tests; full Firefox/WebKit and visual tests
 before release or on nightly CI (expand if fast enough). Verify docs links and
 JSON fixture syntax. Track contract coverage across adapters and renderers

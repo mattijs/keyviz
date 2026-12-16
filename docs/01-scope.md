@@ -83,7 +83,7 @@ These are possible consumers or later extensions, not dependencies of the core.
    not fabricated positions; surface unsupported source properties as warnings.
 6. Build and test from a clean checkout; no network needed at runtime for local
    imports. Installable ES modules and CSS, with a vanilla JS example.
-  Demonstrate the public package in the [personal catalog](14-catalog-example.md)
+  Demonstrate the local build in the [personal catalog](14-catalog-example.md)
   without a runtime framework or application server.
 7. Preserve the MIT license, track provenance of any reused code/data/assets,
    document tested browser support and the bounds of compatibility.
@@ -95,6 +95,11 @@ These are possible consumers or later extensions, not dependencies of the core.
    board themes. Detached exports retain the captured appearance.
 
 ## Constraints and assumptions
+
+The repository stays public and the package stays private. Every Keyviz
+package manifest must declare `"private": true`. No milestone includes
+publishing Keyviz to a registry. A version such as 0.1 is an internal
+compatibility milestone. See the [package policy](02-architecture.md#private-package).
 
 Modern evergreen browsers; TypeScript for the implementation, ES modules for
 consumers, plain DOM/Canvas APIs; no required UI framework. The library owns

@@ -8,6 +8,10 @@ normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
 
 **Status:** design and implementation planning; no runtime library is implemented yet.
 
+**Package policy.** The repository is public. The Keyviz package stays
+private and is built locally. There is no registry publication step.
+Examples such as `keyviz/core` refer to the [local package exports](docs/02-architecture.md#private-package).
+
 ## Design documentation
 
 Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)

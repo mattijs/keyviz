@@ -87,15 +87,21 @@ keyviz/
   tsconfig.json
 ```
 
-Start as one npm package with explicit subpath exports rather than introducing
-monorepo tooling immediately. Logical package boundaries are enforced from day
-one. Proposed imports: `keyviz/core`, `keyviz/adapters/kle`,
-`keyviz/renderers/svg`, etc.; these names assume package name availability.
-Main entry point can offer convenient core APIs but must not eagerly pull in
-all adapters/renderers. Build declarations and CSS, mark necessary CSS side
-effects and ensure local bundle/ESM smoke tests. Split into workspace packages
-only when independent releases or external adoption justify it; that preserves
-the multi-package architecture without premature publishing overhead.
+## Private package
+
+Use one local npm package named `keyviz` with `"private": true` from M0a.
+The public GitHub repository and the package's distribution policy are
+independent. Do not publish to any registry. No registry name reservation,
+publish tokens or publishing jobs are needed. This applies to future workspace
+packages too. See [ADR-0019](adr/0019-private-package.md).
+
+The public API consists of supported entry points such as `keyviz/core`,
+`keyviz/adapters/kle` and `keyviz/renderers/svg`. Resolve them from a
+local build, a local tarball or a browser import map pointing at staged
+ESM. Never instruct consumers to install Keyviz by name from a registry.
+Keep the main entry point free of eager adapter and renderer imports.
+Build declarations and CSS, mark necessary CSS side effects and test
+the built package in an isolated local consumer.
 
 Importing core must work with no DOM types, global browser access, controls,
 renderer CSS or adapter dependencies. Use `keyviz/viewer` for browser
