@@ -1,0 +1,175 @@
+# 12 — Implementation roadmap
+
+The roadmap is dependency-ordered, test-led and intentionally small before
+growing. Estimates are rough focused development days for one developer,
+excluding review, upstream complications and optional features. Re-estimate
+after M0; not a calendar commitment. Each milestone is a reviewable changeset
+with docs and tests, and a demo or reproducible CLI/test command where relevant.
+
+## Milestone overview
+
+| Milestone | Deliverable | Dependencies | Rough effort |
+| --- | --- | --- | --- |
+| M0 | Repository setup and research spikes | docs | 2–4 days |
+| M1 | Native model and binding contract | M0 | 2–3 days |
+| M2 | Pure geometry and scene foundations | M1 | 3–5 days |
+| M3 | Interactive SVG and HTML, shared state | M2 | 4–7 days |
+| M4 | KLE and QMK import | M1/M2/M3 | 2–4 days |
+| M5 | VIA/Vial variants and encoders | M4 | 3–6 days |
+| M6 | Independent Canvas/raster renderer and SVG export | M3/M5 | 3–5 days |
+| M7 | Playground, packaging, accessibility and release | M4–M6 | 3–5 days |
+| M8+ | Logical saves, assets, overlays, further formats | M7 | separate scope |
+
+Total M0–M7: ~22–39 focused days; uncertainty greatest for packed alternative
+geometry, label fidelity and cross-browser edge cases. Milestones can overlap
+where contracts are stable, but do not build extensive app features before
+proving both SVG and HTML share one scene. Three backends ship before 0.1.
+
+## M0 — Establish foundation and validate reuse
+
+- [ ] P0.1 Confirm proposed MIT policy, browser baseline, versioning and naming.
+- [ ] P0.2 Set up strict TS, npm package and lock, source directories, lint/format,
+      Vite demo skeleton and tests/fixtures. Commit minimal CI for typecheck,
+      test and build. Scripts: dev, build, typecheck, test, test:browser, lint.
+- [ ] P0.3 Run parser spike S01 (original vs fork); record exact package,
+      fixture results, imports, licenses and bundle.
+- [ ] P0.4 Run S02 (KLE NG, Keymap Layout Tools). Identify reusable source,
+      dependency closure and provenance or decide clean implementation.
+- [ ] P0.5 Run S03 validation spike; choose source of truth for JSON Schema and
+      TypeScript. Establish error/result contract.
+- [ ] P0.6 Add first synthetic fixtures F01/F03/F06/F15 and fixture provenance
+      manifest. Confirm test setup independent of framework.
+- Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
+  committed decision records, no speculative runtime dependencies.
+
+## M1 — Model, validation and mapping semantics
+
+- [ ] P1.1 Define canonical types + schema and validate parsed native object.
+      Support rectangle/circle/rect-union/polygon, IDs, options, address kinds.
+- [ ] P1.2 Separate keymap doc schema, compatibility and target resolution.
+- [ ] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,
+      cross-reference invariants; deterministic errors with paths; unsupported
+      schema version and migration entry.
+- [ ] P1.4 Implement defaultViewState and variant selection resolution (no
+      geometry yet), explicit layer validation. Add geometry-only mapping.
+- [ ] P1.5 Native adapter and registry/detection contract; strict JSON decode,
+      input size and diagnostic handling, synthetic examples.
+- Gate: native JSON + keymap round-trip works, malformed inputs reject, all
+  unit tests pass without DOM (R01, foundations R04/R10). Verify no keymap and
+  no-active-element cases.
+
+## M2 — Geometry and scene foundations
+
+- [ ] P2.1 Affine utilities, pose transform, invert and world-point functions.
+- [ ] P2.2 Shape resolution incl. polygon validation, circle bounds and union
+      S04 spike; preserve stepped visual metadata; golden ISO Enter tests.
+- [ ] P2.3 Resolve active element geometry, world bounds, inverse matrices and
+      board viewport fit/negative positions. Picking by actual shapes and z-order.
+- [ ] P2.4 Scene compiler, layout binding resolution, semantic label boxes,
+      flat theme paint, padding and optional inert decals/blockers.
+- [ ] P2.5 Tests for transforms, union, empty/all-negative, rotations around
+      nondefault pivot, stable ID/order, mapping and view selection.
+- Gate: deterministic shared scene for F01/F03/F06/F07/F15, picking notch and
+  circle correct; no browser APIs in pure core (R02).
+
+## M3 — Two independent interactive renderers
+
+- [ ] P3.1 Minimal SVG renderer using scene transform/outline/legends; safe
+      XML/text, responsive viewBox and key activation.
+- [ ] P3.2 Minimal HTML renderer (actual buttons, absolute placement, clip-path
+      shapes, CSS transforms). Same scene and viewport tests; no SVG dependency.
+- [ ] P3.3 Controller actions/subscriptions, attach and dispose, focus/state
+      transitions, event payloads. Single-key selection and layered mapping demo.
+- [ ] P3.4 CSS-scoped theme API, flat style and optional beveled keycap style,
+      no global reset; literal labels with bounded overflow.
+- [ ] P3.5 Side-by-side development harness with one keyboard controller;
+      keyboard navigation, pointer interaction, resize, multi-instance tests.
+- Gate: two actual code paths, same fixture geometry within tolerance and layer/
+  selection sync, full keyboard access, no one-backend leak into scene.
+  Release internal alpha only (R03/R04/R08).
+
+## M4 — KLE and QMK geometry imports
+
+- [ ] P4.1 KLE adapter wrapping spike-selected parser. Convert normalized
+      properties, legends, x2/y2, cluster origins and decorative flags.
+- [ ] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
+      position identities, source order, optional aliases, strict defaults.
+- [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
+      for unsupported metadata. Never infer missing physical layouts.
+- [ ] P4.4 Add equivalent multi-format fixtures and visual regression boards.
+- Gate: F01–F07 load where applicable, including ISO and split rotation, both
+  renderers display equivalent scene. Publish supported subset (R05).
+
+## M5 — VIA/Vial physical layout choices
+
+- [ ] P5.1 Common definition adapter reads KLE, matrix and normalized metadata
+      slots; separate VIA/Vial dialect validators.
+- [ ] P5.2 Run S05; collapse packed option geometry into canonical active
+      location, translate pivot too. Cover defaults, toggles, multi-choice,
+      optional blockers and incomplete choices. Diagnose unsupported cases.
+- [ ] P5.3 Encoder body and turn address separate from optional push matrix;
+      noninteractive decals, mapping diagnostics.
+- [ ] P5.4 Variant selection in controller and test harness; fixture F09–F11
+      assures selection sync and bounds without inactive keys.
+- Gate: tested documented supported VIA/Vial examples, no misleading unsupported
+  variant placement; same scene across backends (R06).
+
+## M6 — Independent raster renderer, exports
+
+- [ ] P6.1 Canvas renderer maps same scene outlines, transforms, paint and text
+      to 2D context. Render/resize DPR and lifecycle test.
+- [ ] P6.2 Shared hit test for optional Canvas pointer interaction; accessible
+      companion controls (or explicit static mode by default).
+- [ ] P6.3 Export PNG from detached scene with width or pixels/u, transparency,
+      allocation limits, safe Blob handling. Optional JPEG/WebP after PNG test.
+- [ ] P6.4 Export self-contained static SVG from clean scene, safe serializer.
+      Optional standalone HTML export if M3 foundation supports it.
+- [ ] P6.5 Run S06, test dimension/alpha/text/clip, WebKit and mobile memory,
+      three-way comparison, contrast. Theme support documented.
+- Gate: three backends conform to geometry, export SVG+PNG opens independently,
+  no selection/focus by default, interaction capability honest (R07/R08/R11).
+
+## M7 — Consumer experience, package and 0.1 release
+
+- [ ] P7.1 Complete playground: local JSON/file drop, explicit/auto format,
+      side-by-side renderers, layers/variants/themes, inspector/diagnostics,
+      canonical JSON and export. Mobile-responsive.
+- [ ] P7.2 Publish documented core and backend subpath exports, CSS, type
+      declarations, README quickstart, vanilla JS and TypeScript demos, optional
+      custom element. npm pack tests, confirm actual package name before publish.
+- [ ] P7.3 Browser matrix, screenshots, accessibility and security negative tests,
+      performance and bundle checks, license/provenance/notice review.
+- [ ] P7.4 Update design docs to implemented truth, compatibility table, limitations,
+      changelog/version and test commands; tag 0.1 only after all acceptance gates.
+- Gate: all R01–R12 scoped requirements and [acceptance tests](01-scope.md)
+  satisfied or explicitly deferred with user-facing limitation. No publish to
+  npm/hosted service without user approval/request.
+
+## M8+ — Optional extensions, prioritized independently
+
+1. Logical import QMK keymap JSON, VIA and Vial saves; board resolution and
+   identity; catalogs and tap/hold/transparent labels.
+2. Local keycap assets and sprites, nine-slice/tint/size policy; texture painter
+   across HTML/Canvas, fallback for irregular caps.
+3. Semantic overlays: combos, heatmaps, finger assignments, multi-layer sheets.
+4. External formats: ZMK converted physical tuples, Keymap Drawer inputs,
+   Ergogen resolved geometry, KiCad. Offline layout registry if needed.
+5. Lightweight editing interactions (move, resize, rotate, undo/redo) through
+   model commands; comparisons and layout export/conversion.
+6. Optional headless Node/server renderer, web components enhancements and
+   independent npm packages based on demonstrated consumers. 3D only if useful.
+
+## Workflow and definition of done
+
+Each implementation task should:
+- Link requirement ID, milestone, dependencies and acceptance tests.
+- Start from current docs and fixture (write test first if feasible).
+- Implement smallest coherent change; keep boundary rules, no unrelated styling
+  or dependency changes. Add/adjust docs, tests, notices and limitations.
+- Run affected tests, typecheck/build, and relevant browser/export checks.
+- Commit reviewable changes with descriptive message. Record any architecture
+  deviation in decision log and update contract before continuing.
+
+First implementation PR: M0 skeleton and spike harness; don't implement all
+renderers or add a framework before parser/model/geometry decisions. No
+implementation is claimed complete by this plan.

@@ -1,2 +1,17 @@
 # keyviz
+
 Keyboard Visualizer
+
+Keyviz is a planned, framework-independent library for turning diverse keyboard
+layout files into interactive browser visualizations and static images. A single
+normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
+
+**Status:** design and implementation planning; no runtime library is implemented yet.
+
+## Design documentation
+
+Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)
+and [implementation roadmap](docs/12-roadmap.md). The full documentation index
+is in [docs/README.md](docs/README.md).
+
+The project is licensed under [MIT](LICENSE).

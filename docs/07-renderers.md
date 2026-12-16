@@ -1,0 +1,150 @@
+# 07 — Renderer specification
+
+## Shared responsibilities and contract
+
+All renderers accept the same Scene with local contours, affine transforms,
+resolved colors, text placement, IDs, immutable state and world bounds. They
+do not accept KLE/QMK/VIA inputs. Rendering and input interaction are separable:
+static serialization requires no listener or attached DOM; mounted views can
+emit typed events and are not the canonical state owner.
+
+| Feature | SVG | HTML/CSS | Canvas (raster) |
+| --- | --- | --- | --- |
+| Independent geometry backend | yes | yes | yes |
+| Interactive key identity | SVG elements + keyboard events | native buttons | scene hit test + accessible alternate controls |
+| Ideal appearance | vector diagram / overlays | layered CSS cap styles | raster imagery / exports |
+| Exact flat contour | rect/circle/path | border radius or clip-path polygon | Path2D/drawing primitives |
+| Vector export | native SVG | not native | no |
+| Static image export | rasterize through explicit export | optional via scene/Canvas | native PNG, optional WebP/JPEG |
+| Theme parity | flat first; cap effects | flat + CSS cap effects | flat first; cap effects |
+
+Three renderer implementations are required for M6. Changing a style within
+one renderer is not a substitute for another. The visual differences should
+be intentional, not geometry differences.
+
+## SVG renderer
+
+1. Create namespace-aware root svg with viewBox from padded u-space scene
+   bounds; set width/height via responsive container. Use a wrapper only for
+   styling or accessibility.
+2. One group per element, data-key-id and transform="matrix(...)" from scene.
+   Create path/rect/circle local geometry; reserve named subgroups for body,
+   cap details, legends and state. Use merged contour for L-shaped body.
+3. Text alignment via anchor, baseline, tspans for multiple lines; textContent
+   for literal strings. Clip to shared label region via internally generated IDs
+   scoped per rendered instance to avoid collisions across multiple SVGs.
+4. SVG hit region: actual outline, not text; pointer-events none on decorative
+   layers; if gap inset separates visual body from physical pick region, include
+   transparent hit path. Focusable interactive groups with role/button,
+   tabindex, accessible name, Space/Enter handling, meaningful focus styling and
+   selection state reflected where appropriate.
+5. Reconcile by element ID on state-only updates; avoid wholesale innerHTML
+   replacement and loss of focus. Event delegation or per-element listeners
+   are both fine if disposals are tested.
+6. Static export: serialize a detached SVG with XML namespace, explicit
+   dimensions/viewBox, inline resolved presentation (no reliance on document
+   stylesheet), sanitized literal text and self-contained resources. Omit
+   focusability and hit targets in exported art unless requested. Unique IDs;
+   no event handlers, scripts, remote references or embedded HTML.
+
+Key risks: SVG text/baseline differences, clipPath IDs, composite shape seams
+and transformed viewBox access. Test native bounding boxes against scene
+geometry; use scene bounds as truth, never call getBBox to compute model.
+
+## HTML/CSS renderer
+
+Use positioned HTML elements in a relatively positioned board. Set board size
+and offset from scene bounds; translate world origin through one shared viewport
+transform. Each interactive key is an actual button type="button" with class,
+data-key-id and accessible name, not a div masquerading as a button. Transform
+local shape wrapper via matrix; set transform-origin to (0,0); board wrapper
+handles scale. A rect can use border-radius, circle via radius; polygon/union
+use local bounding box translated to outline origin with CSS clip-path polygon.
+Keep translation of local bounds explicit so applying matrix to element wrapper
+doesn't double-offset. Decorative children pointer-events none; never treat
+concave cutout as active. Verify browser clip-path hit testing; if inconsistent,
+delegate to shared hit-test and use exact scene region.
+
+Layered appearance: outer/base layer, bevel, top surface, optional nub and
+legend grid (absolute positions based on shared boxes); mostly CSS with scoped
+classes and custom properties. Use CSS shadow/gradient deliberately, not
+external images by default. Keep DOM tree small; no CSS grid/flex for physical
+key arrangement (cannot handle arbitrary rotations). Use independent state
+classes/data attributes, e.g. selected, pressed and focused. Limit effects to
+provided style extents; keep focus visible even with clipped outlines (draw
+focus companion if required). Preserve page dark/light CSS through explicit
+theme config instead of inheriting unpredictable styles.
+
+ResizeObserver belongs to view lifecycle; do not cause layout feedback loop.
+Design for multiple keyboards in a host page and scoped stylesheet so host
+button rules do not corrupt dimensions. Provide importable CSS and optional
+Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
+escape all strings, inline or package CSS; no scripts unless explicitly
+requested by a trusted integration.
+
+## Canvas / raster renderer
+
+A genuinely distinct drawing backend. Consume the same Scene and draw shapes,
+legends and optional visual effects with CanvasRenderingContext2D. Use a canvas
+element for interactive display or detached/OffscreenCanvas if supported for
+export. Core imports must not depend on OffscreenCanvas or browser globals.
+
+1. Compute CSS viewport fit; resize backing buffer to ceil(width*pixelRatio),
+   ceil(height*pixelRatio) with allocation checks. Default display ratio from
+   devicePixelRatio, export density explicit (e.g. 120 px/u).
+2. Clear with identity transform, paint optional background, apply scale/DPR
+   once. Then for each element save, multiply by scene transform, draw outline,
+   fill/stroke and cap details, draw clipped literal text; restore. Draw world
+   overlays in explicit order. Stroke, gap, rotation and local legend boxes
+   follow same scene contract. No independent layout parsing or geometry.
+3. Pick using inverse viewport transform and shared pickElement; account for
+   boundingClientRect, CSS display scale and device pixels. Store current scene,
+   not a stale geometry cache. Redraw on relevant changes, batch with one RAF,
+   cancel on dispose. Keep canvas event surface initially pointer-only unless
+   accessible companion UI provided.
+4. Accessibility: a mounted interactive canvas must have a keyboard-reachable
+   semantic list/grid of active keys and a way to announce selection/legends;
+   default viewer can provide it. Static canvas can have role=img and accessible
+   description plus optional textual keymap. Do not claim canvas alone exposes
+   keys to assistive technology.
+5. Export from detached target using same scene and explicit width/height or
+   pixelsPerUnit. Preserve aspect ratio; reject conflicting dimensions unless
+   letterboxing requested. PNG preserves alpha; JPEG requires explicit opaque
+   background. Use toBlob/convertToBlob, check null/taint/unsupported formats,
+   return requested actual MIME; fallback only with explicit option. Default
+   export without focus/hover/pressed/selected. Reject huge allocations before
+   resizing; provisional 16 million pixels and max dimension 8192, adjust on
+   mobile tests. Deterministic dimensions; optional physical DPI metadata later
+   (pixel dimensions, not a DPI setting alone, determine printable resolution).
+
+Images may be previewed using object URLs; revoke them when replaced or disposed.
+Async exports capture immutable scene revision and can be aborted/stale-ignored.
+Do not rely on screenshotting host DOM as primary PNG backend. A future
+SVG-to-canvas rasterization utility may be useful for exact vector-style output,
+but Canvas renderer must still run independently.
+
+## Image assets and realistic skins (extension)
+
+Alternative meaning of "image based": keycaps composed from raster assets or
+sprites with programmatic legends. This is a skin/painter, not necessarily a
+fourth backend. Begin by adding optional trusted local asset descriptors
+(profile, size, anchors, tint, source rect, scale strategy) in theme, usable
+by HTML backgrounds or Canvas drawImage (SVG image only if safe/self-contained).
+No stretching a 1u cap to arbitrary width when texture should keep corners:
+use size-specific sprites, nine-slice or deformation policy. For irregular
+shapes, need matched assets or flat fallback. Define local asset/image geometry
+independent of physical switch. Load explicitly, cache bounded, support offline,
+handle missing asset and cross-origin taint; no fetching URLs from imported
+layouts by default. Track rights, attribution and redistribution of each asset.
+Possible fixtures: synthetic original gradients, own generated cap sprites.
+Evaluate realistic appearance later; do not clone proprietary interfaces/assets.
+
+## Backend conformance and extension
+
+Renderer declares capabilities (interactive, exportSVG, exportPNG, themes),
+mount/update/dispose, and independent export methods. Backends may reject
+unsupported operation with a typed error. Conformance suite mounts all using
+one scene, measures common coordinates, checks click/pick IDs, layer updates,
+matrix identity, variant and export bounds. Pixel comparison within each
+backend, geometry comparison across backends. Performance targets and security
+cases in [testing](11-testing.md). API details in [08](08-api.md).

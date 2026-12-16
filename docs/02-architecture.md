@@ -1,0 +1,118 @@
+# 02 — Architecture and package boundaries
+
+## Design principles
+
+1. Import adapters know external formats; the model does not.
+2. Geometry is deterministic, pure and shared. Renderers do not recalculate
+   rotations, shapes, visible variants or hit regions from source data.
+3. Physical geometry, binding data, theme and interaction state have separate
+   lifetimes; no keycode is necessary for a geometry-only view.
+4. The library emits semantic events; consumers decide what a click means.
+5. Framework-independent ESM, no forced global CSS, runtime network or framework.
+6. Use proven parsers or small utilities where worthwhile, but own contracts.
+
+```mermaid
+flowchart TD
+    Source[External layout or native JSON] --> Adapter[Adapter registry]
+    Adapter --> Valid[Runtime validation and normalization]
+    Valid --> Model[Canonical physical layout]
+    Map[Independent binding document] --> Scene
+    Model --> Geo[Variant resolver and geometry]
+    Geo --> Scene[Semantic scene compiler]
+    Style[Theme and interaction state] --> Scene
+    Scene --> SVG[SVG DOM and serialization]
+    Scene --> HTML[HTML and CSS DOM]
+    Scene --> Canvas[Canvas and raster export]
+    Scene --> Pick[Shared scene-space picking]
+    SVG --> Events[View event adapter]
+    HTML --> Events
+    Canvas --> Events
+    Pick --> Events
+    Events --> Controller[Optional state controller]
+    Controller --> Style
+```
+
+Scene output describes visible elements, primitive shapes, transforms, resolved
+style and legend placements, plus interaction regions. A backend maps it to its
+own drawing technology. It may implement richer effects (e.g. CSS bevels), but
+the same physical outline and binding semantics must survive. An export uses a
+fresh scene with transient state removed by default.
+
+## Dependency directions
+
+| Module | Responsibilities | Dependencies |
+| --- | --- | --- |
+| model | TS contracts, native parsing, validation, versioning | none |
+| geometry | shape normalization, affine math, bounds, hit tests | model |
+| bindings | keymap validation, address resolution, labels | model |
+| scene | variant selection, resolved paint, legend/overlay positions | model, geometry, bindings |
+| controller | immutable snapshots, commands, subscriptions | model, scene |
+| adapters | format detection, external import and warnings | model, optional parser |
+| render-svg/html/canvas | drawing, events, mount/dispose, export | scene types, geometry picking where needed |
+| viewer | optional orchestration, web component, convenience API | controller, chosen backend/adapter |
+| playground | import UI and side-by-side test harness | all public exports |
+
+Do not let adapters import renderer code, renderer code import adapter code, or
+the pure core import browser globals. Font measurement and actual rasterization
+are explicit platform services. Unit tests run in Node without jsdom except DOM
+packages. No global module-singleton state; multiple instances and SSR imports
+must not throw just by importing a module.
+
+## Repository layout (initial)
+
+```text
+keyviz/
+  docs/                         # this specification
+  src/
+    model/                      # types, schema, validate, migration
+    geometry/                   # primitives, affine, bounds, pick
+    bindings/                   # mappings, addresses
+    scene/                      # compile, style, legends, overlays
+    controller/                 # store, events
+    adapters/{native,kle,qmk,via,vial}/
+    renderers/{svg,html,canvas}/
+    viewer/                     # mount helper and web component
+    index.ts
+  examples/playground/
+  tests/{unit,contracts,browser,fixtures}/
+  package.json
+  tsconfig.json
+```
+
+Start as one npm package with explicit subpath exports rather than introducing
+monorepo tooling immediately. Logical package boundaries are enforced from day
+one. Proposed imports: `keyviz/core`, `keyviz/adapters/kle`,
+`keyviz/renderers/svg`, etc.; these names assume package name availability.
+Main entry point can offer convenient core APIs but must not eagerly pull in
+all adapters/renderers. Build declarations and CSS, mark necessary CSS side
+effects and ensure local bundle/ESM smoke tests. Split into workspace packages
+only when independent releases or external adoption justify it; that preserves
+the multi-package architecture without premature publishing overhead.
+
+## End-to-end flow
+
+1. Accept text or parsed unknown input; explicit adapter is preferred; auto
+   detection returns candidates and errors for ambiguous files.
+2. The adapter constructs a native document plus diagnostics, preserving source
+   identifiers/order and enough provenance to reproduce the conversion.
+3. Validate schema and semantic invariants. Emit no layout on fatal errors.
+4. Resolve a particular physical selection (named QMK layout or VIA options).
+5. Resolve each active element to board-space geometry in canonical units.
+6. Match a keymap to layout identity, variant and addresses, then compile scene
+   using selected layer, theme and state. A geometry-only scene is valid.
+7. Renderer consumes scene; emits key activation/hover/focus/pointer semantics
+   only. Optional controller subscribes, updates state and produces new scene.
+8. Export uses the same scene compiler, explicitly controlling appearance,
+   bounding box and output pixel dimensions.
+
+## Extensibility and performance
+
+Adapter/renderer registration is instance scoped; external plugins implement
+small interfaces, not subclass-heavy internals. Core remains deterministic and
+pure. Start with full scene recompute per semantic change and full redraw if
+necessary; keep DOM nodes keyed by stable element IDs to preserve focus.
+Measure before introducing dirty rectangles, workers, scene diffing, spatial
+indexes or a reactive framework. Typical boards have fewer than 200 elements.
+
+See [model](03-model.md), [geometry](04-geometry.md), [scene](06-scene.md)
+and [API](08-api.md) for contracts.

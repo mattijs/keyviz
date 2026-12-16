@@ -1,0 +1,194 @@
+# 05 — Input format adapters
+
+## Adapter contract
+
+```ts
+type Severity = 'warning' | 'error';
+interface Diagnostic {
+  code: string;
+  severity: Severity;
+  message: string;
+  path?: string;     // JSON Pointer, or documented source location
+  elementId?: string;
+}
+type Result<T> =
+  | { ok: true; value: T; diagnostics: Diagnostic[] }
+  | { ok: false; diagnostics: Diagnostic[] };
+interface LayoutAdapter {
+  id: string;
+  detect(input: unknown): 'match' | 'possible' | 'no';
+  parse(input: unknown, options?: AdapterOptions): Result<LayoutDocument>;
+}
+interface AdapterOptions {
+  sourceName?: string;
+  layoutId?: string; // override document identity, not selected variant
+}
+```
+
+Separate JSON text decoding from adapter parsing. Strict JSON by default; permit
+KLE raw JSON5 syntax only through explicit KLE option with a clear diagnostic.
+Detection uses structure, not just extension. Explicit adapter errors cleanly
+if wrong shape. Return candidate IDs instead of choosing arbitrary adapter
+when multiple possible/match. VIA and Vial definitions overlap structurally;
+a common KLE-based definition adapter can be offered if neither can be
+distinguished. Do not treat a keymap save as a physical layout.
+
+Adapters construct native model then pass through one core validator. They
+must not create DOM, perform network requests, mutate input, execute code, infer
+key labels from physical coordinates, or silently drop semantically important
+fields. Unknown decorative details are warnings, unsupported physical details
+prevent a misleading result. Keep diagnostics ordered and paths reproducible.
+Partial imports are explicit opt-in in a later release; no fatal result mounts.
+
+## Priority and expected output
+
+| Format | Input kind | v1 direction | Release |
+| --- | --- | --- | --- |
+| Native | versioned object | strict validated model | M1 |
+| KLE file | nested row arrays, optional metadata | geometry + default legends | M4 |
+| QMK board | `layouts.*.layout[]` | named physical alternatives, matrix/positions | M4 |
+| VIA v2/v3 definitions | matrix + layouts.keymap KLE | geometry, choices, matrix, encoders | M5 |
+| Vial definition | similar KLE + Vial metadata | geometry, choices, matrix, encoders | M5 |
+| QMK saved keymap | keyboard/layout/layers | requires resolved geometry | M8 |
+| VIA saved keymap | matrix or layout-specific mapping | requires matching definition | M8 |
+| Vial .vil | saved mapping with identity/config | requires matching definition and dialect | M8 |
+| ZMK physical layouts | Devicetree key-attribute tuples | future parser or explicit JSON conversion | M8+ |
+| Keymap Drawer YAML | physical layout/mapping/combos | later optional adapter | M8+ |
+| Ergogen YAML/JSON, KiCad PCB | parametric geometry / footprints | offline conversion, not direct parsing initially | M8+ |
+
+## KLE — Keyboard Layout Editor
+
+Example: `[["Esc", {"w":1.5}, "Tab"], [{"r":15,"rx":2,"ry":2},"A"]]`.
+KLE data is stateful: position offsets, row advancement, dimensions, alignments,
+font/color inheritance and rotation cluster changes affect interpretation.
+The key's main shape is x/y/width/height; x2/y2/w2/h2 describe its secondary
+rectangle. Secondary coordinates are local; convert to rect-union if different.
+Map source's normalized legend slots to the 12 native anchors, including
+front-face labels; retain font-size semantics via a documented conversion, not
+unitless direct CSS size values. Decode KLE text labels literally; treat HTML
+and custom markup as untrusted text and warn on unsupported rendering features.
+Preserve metadata and visual flags (nub, stepped, ghost, decal).
+Decals are noninteractive and omitted from key indices. Blank legends allowed.
+
+Recommended dependency spike: `@ijprest/kle-serial` versus
+adamws/kle-serial2 (see [packages](research/10-packages.md)). Use public
+`Serial.deserialize`/equivalent with parsed JSON, then normalize output.
+Set strict security limits before deserializing. Confirm parser does not mutate
+the input or clone if necessary. Assert actual rotated positions and slot
+mapping across fixtures, including KLE alignments, ISO Enter, stepped Caps
+Lock, negative offsets and multiple clusters.
+Avoid a hand-rolled parser unless both candidates fail.
+
+## QMK board definition
+
+Accept resolved `info.json`, `keyboard.json` and QMK API objects containing
+named layouts; support wrappers explicitly rather than arbitrary recursive search.
+QMK source trees may use inherited/chained metadata; do not attempt full QMK
+build logic. Ask for merged API/resolved definition when layout data missing.
+
+```json
+{"layouts":{"LAYOUT_demo":{"layout":[
+  {"x":0,"y":0,"matrix":[0,0],"label":"Esc"},
+  {"x":2,"y":1,"w":1.5,"h":1,"r":90,"rx":1,"ry":1,"matrix":[0,1]}
+]}}}
+```
+
+Each layout contains an ordered array. Map x/y/w/h and optional r/rx/ry to pose
+and rect; width/height default 1 only if absent, not when zero. Establish
+rotation defaults against real QMK fixtures and schema; report missing required
+origin if ambiguous. Preserve list order for positional keymap matching.
+Use matrix address when present; otherwise position address scoped to layout
+name. Source label is a default legend, not a binding. For matrix-bearing keys,
+also preserve source.index for positional mapping. Named complete layouts remain
+separate PhysicalLayout entries, and selected layout is explicit/default.
+Resolve layout alias only if target is known; unknown alias diagnostic.
+
+Official references: [QMK info.json](https://docs.qmk.fm/reference_info_json),
+[QMK API docs](https://github.com/qmk/qmk_api/blob/master/docs/keyboard_api.md),
+[firmware keyboards](https://github.com/qmk/qmk_firmware/tree/master/keyboards).
+Confirm currently supported fields with the versioned QMK schema at spike time.
+
+## VIA definitions
+
+The geometry lives in `layouts.keymap` as KLE rows. VIA uses certain KLE legend
+slots as metadata. In normalized physical slot order, top-left is matrix
+row/column; bottom-right is optional group/choice, center may identify an
+encoder. Do not interpret arbitrary KLE label text as matrix coordinates for
+plain KLE imports. Validate exact syntax, ranges and source dialect.
+
+**Critical: packed option geometry.** Simply filtering choice keys by their
+option labels is insufficient. Definitions often place nondefault alternatives
+outside the default board extents for editing. Use default choice 0 for each
+option; all options' choices are present in the source. Compute each choice's
+coverage and translate alternate choice geometry to its default group's region,
+preserving local spacing, rotation origins and non-key decals. Default board
+bounds are based on unconditional/default keys. For supported axis-aligned
+choices, compare extent sizes and coverage and require unambiguous alignment.
+Never silently choose a translation for mismatched coverage, rotated options or
+empty options without sufficient reference geometry; produce explicit diagnostic.
+Keep source position/index in provenance; canonical alternative geometry is
+already collapsed. Do not mutate it on each view change. Multi-choice labels
+and boolean toggle labels map to explicit options and default IDs. Validate
+unknown groups/choices; explicit missing-label policy.
+
+VIA layout docs note limitations on rotated option keys. Ordinary rotated
+unconditional keys still supported. Encoder turns use a separate encoder address
+(e0 -> index 0), optional push switch matrix, circular visual shape. Some optional
+choices are decals or empty physical footprints; blockers noninteractive.
+Matrix coordinates repeat legitimately across mutually exclusive choices.
+Do not show matrix coordinates as keycap legends by default; expose inspector.
+
+Sources: [VIA layouts](https://www.caniusevia.com/docs/layouts/),
+[definition specification](https://www.caniusevia.com/docs/specification/),
+[example definitions](https://github.com/the-via/keyboards).
+Official reader is GPL-3.0; use the documented format, not its source code as
+a dependency for MIT Keyviz. Compare behavior against externally run VIA and
+permissively licensed references/fixtures.
+
+## Vial definitions and saves
+
+Vial shares much of VIA's KLE definition convention. Distinguish `vial.json`
+(physical layout) from `.vil` save (logical map); do not claim arbitrary VIA
+metadata is compatible with Vial. Reuse the common definition pipeline but keep
+dialect-specific validators for layout options, matrix and encoders. Vial may
+omit VIA USB identifiers; use explicit source document ID without guessing a
+device. Validate documented custom keycodes/encoders only to extent needed for
+view; unknown firmware settings remain opaque metadata or ignored with warning.
+Test Vial-specific definitions and packed choices separately.
+
+Sources: [Vial definition guide](https://get.vial.today/docs/porting-to-via.html),
+[Vial QMK](https://github.com/vial-kb/vial-qmk),
+[Vial GUI](https://github.com/vial-kb/vial-gui).
+Saved maps need dialect/identity-specific decoder and matching board prior to
+render. Large numeric IDs must preserve integer precision (parse as decimal
+string or appropriate lossless parser when needed; not silently round JS Number).
+
+## Logical import extensions
+
+Add a separate `KeymapAdapter` accepting input and LayoutDocument. QMK saved
+layers are ordered by chosen layout macro: require exact length and named
+layout; map through source indices, not sorted geometry. VIA/Vial maps target
+matrix positions and encoder indices depending on version. Retain opaque
+firmware keycode strings/numeric representation; optional keycode catalog
+formats legends but is not firmware interpretation. Explicit transparent/no-op
+states; unknown code shown raw. Refuse automatic association based on similar
+key count or matrix extents. Document versions and mapping diagnostics.
+
+## Future ZMK, Ergogen, KiCad
+
+ZMK physical-layout tuples give w,h,x,y,rotation,rx,ry in centi-units and
+centi-degrees; divide by 100 (clockwise positive). Keymap binding order follows
+physical positions and matrix transform. A raw Devicetree parser must address
+includes/macros, not pretend that any text input is complete. Prefer converted
+JSON or preprocessed tuple input first. See [official physical layouts](https://zmk.dev/docs/hardware-integration/physical-layouts).
+Ergogen parametric YAML/JSON should be evaluated by upstream tools rather than
+reimplemented; convert resolved point geometry and coordinate orientation.
+KiCad switch footprints need mm-to-u pitch, orientation and footprint selection.
+Keep these adapters outside default bundle, with explicit provenance.
+
+## Test strategy
+
+Every adapter has hand-written minimal and synthetic edge examples, licensed
+real-world fixtures, golden canonical output and diagnostics. Cross-format tests
+compare equivalent board geometry and legends, including rotated pivot
+translation and inactive choice exclusion. See [quality](11-testing.md).

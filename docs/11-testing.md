@@ -1,0 +1,160 @@
+# 11 — Testing, compatibility, security and quality gates
+
+## Testing pyramid
+
+1. Pure unit tests: schema, adapter parser output, rotation/affine inverse,
+   polygon union, bounds, variant resolution, address mapping, scene paint
+   and label precedence, controller state transitions.
+2. Contract fixtures: same canonical expected geometry across source formats;
+   per-backend conformance against the same scene; complete exported dimensions.
+3. Real-browser functional tests: SVG/HTML focus/pointer, Canvas hit testing,
+   resize, synchronization, loading local files and diagnostics, exports.
+4. Visual regressions within each backend and theme (screenshots golden per
+   browser/platform); compare geometric invariants rather than forcing pixel
+   equality between unlike rendering technologies.
+5. Manual exploratory and accessibility checks, dependency/license audits and
+   clean package-consumer smoke tests.
+
+Use deterministic synthetic fixtures by default, supplemented by pinned
+redistributable or externally fetched real datasets if permissions permit.
+Keep fixture provenance alongside, including source URL, revision, license,
+authorship and changes. Original fixtures can be committed without external
+keyboard data; do not bundle an entire GPL firmware corpus just for tests.
+
+## Fixture matrix
+
+| Fixture | Input(s) | Key cases / required assertions |
+| --- | --- | --- |
+| F01 3x2 macro pad | Native, KLE, QMK, VIA | Key count, ordered IDs, equal outline/bounds, literal default legends |
+| F02 60% ANSI-inspired | KLE/QMK/native | variable width, fractional staggering, cluster spacing |
+| F03 ISO Enter | KLE/native + VIA | two overlapping rectangles -> one concave outline; no seam; notch not pickable |
+| F04 stepped Caps | KLE/native | base vs face visual hints, physical outline preserved |
+| F05 Planck-like grid | QMK/native | named variants, split/2u spacebar, order != coordinate sort |
+| F06 Corne-like split | QMK/native/KLE | disconnected halves, column stagger, rotated thumbs, negative coordinates |
+| F07 splayed ergonomic | Native/KLE | fractional pivots far from key, arbitrary degrees, bounds of extreme corners |
+| F08 Lily58-like | Native | noninteractive display decal, no positional index for decals |
+| F09 encoder pad | VIA/Vial/native | circle, turn-only vs push encoder, independent addresses |
+| F10 packed layout options | VIA/Vial | alternatives stored below/beside default, translate coverage, default & alternate same active extent |
+| F11 WKL/HHKB bottom | VIA/Vial | conditional blockers, duplicate inactive matrix coords, multi-choice labels |
+| F12 labels | KLE/native | 12 slots, unicode arrows/emoji, multiline, long/blank, font sizes, text escaping |
+| F13 mapping | Native + future QMK/VIA/Vial saves | tap/hold, disabled/transparent, duplicate binding and mismatched geometry diagnostics |
+| F14 invalid/hostile | all | nonfinite parsed numbers, zero size, invalid polygon, ambiguous format, malicious strings, oversized input |
+| F15 viewport | Native | all-positive/all-negative coords, empty active view, no clipping at padded edge |
+| F16 stress | Native synthetic 200 keys | performance, 3 synchronized views, high-DPR export |
+| F17 overlapping active | Native | diagnostic and deterministic topmost pick, mapping ambiguity |
+| F18 large IDs | future Vial | preserve 64-bit UID string precision, refuse unsafe numeric coercion |
+
+Suggested real-world samples if rights verified: standard 60% ANSI/ISO,
+Planck, Corne, Lily58, Absolem-style splay, macropad with encoder, VIA WT60-D
+choice example. Find variants in pinned QMK/VIA repositories, not screenshots
+as geometry truth. The docs/examples pair is a tiny synthetic starting fixture.
+
+## Exact geometry and state contract tests
+
+- Rotate local points with off-center pivot: p=(2,1), pivot=(1,1), 90 degrees
+  yields local (0,0)->(1,2) and (1,0)->(1,3). Verify inverse round trip and
+  transformed bounds by known extrema. Test 0, negative, 360, random angles.
+- Circle analytic bounds independent of rotation (only center moves). Composite
+  outline union area equals sum minus overlap. Hit notch of ISO L returns none;
+  boundary is inclusive by explicit policy. Pointer in clipped CSS corner still
+  picks physical shape only if region policy says so.
+- Scene geometry excludes hidden choices and matches source expected alignment;
+  no zero initialization bias for bounds; padding includes strokes as designed.
+- Matrix labels are metadata for VIA/Vial, text for KLE; explicit keymap
+  mappings do not rely on displayed legends. Variant change preserves valid
+  IDs and clears inaccessible focus/selection. Source-order QMK maps remain
+  correct even if keys are arranged out of reading order.
+- Scene output stable against repeated compile of same inputs (deep equality).
+  Source doc and scene immutable; caller cannot mutate state through snapshot.
+- Every backend reports expected key ID for the same viewport point; SVG/HTML
+  pointer and keyboard activation semantics agree; Canvas companion keyboard
+  list if interactive. Layer/selection events should fire exactly once.
+- Test disposal, repeated mount/unmount, multiple viewers in same page, CSS
+  isolation, detached container, resize, cancelled pointer and stale export.
+  No listener or subscriber leak and focus retained across state-only updates.
+
+Use property tests for transforms/inverses and bounds containment if helpful.
+Record random seeds. Pure assertions ~1e-8u tolerance; browser measurements
+~0.5 CSS px, rounded pixel allocations expected. For cross-renderer comparison,
+measure visible transformed anchor points/shape extrema against scene. Do not
+compare HTML getBoundingClientRect of clipped shape as if it were precise polygon.
+Canvas inspect drawing data/hit tests and rendered pixel bounds.
+
+## Browser and export tests
+
+- Chromium, Firefox, WebKit stable Playwright projects; document exact versions.
+  Add manual iOS Safari and macOS desktop checks for touch, CSS clip-path,
+  file import and Blob download. No legacy IE; browser baseline provisional.
+- Screenshots: flat and keycap modes, dark/light, phone (~375 CSS px), desktop
+  (~1280 CSS px), DPR 1/2, active selection, encoder and rotated board. Keep
+  fixture, browser, viewport and font pinned; screenshot threshold small and
+  review every intentional update.
+- Detached SVG: parse XML, verify viewBox, dimensions, namespace, self-contained
+  styles; no scripts/unsafe external references, no clipped strokes, optional
+  transparency, exact literal labels. Open export in browser separately.
+- PNG: Blob MIME, image decode, integer width/height, alpha sample in background,
+  corners within padding, expected density, no selected state by default. JPEG
+  background and unsupported MIME tests optional. Export huge target fails
+  before allocation. Test closed/detached views and missing assets.
+- Test vanilla JS bundled and unbundled consumption, static page via HTTP
+  (not file:// assumption), TS consumer declarations, CSS import, tree-shaking
+  smoke. npm pack inspection rejects fixtures, dev secrets, source maps with
+  unnecessary content and unintended third-party assets.
+
+## Accessibility
+
+SVG keys expose role/button, keyboard focus and name. HTML actual buttons.
+Labels meaningful with tap/hold/encoder info, focus outline visible against
+theme. No color-only selection, enough touch targets via responsive zoom/scroll
+without geometry distortion. Logical stable traversal order follows source,
+document visual-order option later. Do not capture Tab. Enter/Space activate;
+Escape clear if chosen by viewer, no host-global intercept. Keep focus during
+updates and provide predictable fallback if key disappears. Canvas interactive
+mode includes semantic alternate UI; if no alternate is mounted, expose it as
+static image instead. Test keyboard-only, high contrast/zoom 200%, screen reader
+manual VoiceOver/NVDA where available and automated axe. Document known limits,
+including densely packed physical keys at small scales.
+
+## Security and resource limits
+
+Treat imported layouts/keymaps as untrusted data. Provide configurable limits
+with defaults: JSON text <=2 MiB, nesting depth <=64, <=2,000 elements per named
+layout and <=10,000 total, <=128 layout options/choices per group, <=128 layers,
+<=128 polygon vertices or <=32 union rects per element, abs coordinate <=10,000u,
+legend <=512 code points, <=16M raster pixels and max 8192px dimension.
+These are initial protective policy, not wireless keyboard standards; reject
+or document override before expensive work, verify limits on mobile in M6.
+Bound traversal before parsing via input length and after parse with iterative
+walk to prevent deep recursion. Strict JSON default; never eval KLE raw data.
+Check finite arithmetic and coordinates after unit conversion and transformation.
+Normalize known fields without arbitrary object spread, map unsafe property names
+through Maps/null-prototype or reject reserved keys. No executable behavior
+from JSON or prototype pollution. Fix parser vulnerability if dependency audit
+finds one. Fuzz malformed nested arrays, invalid unicode, `__proto__`,
+`constructor`, hostile colors, CSS url(), script-like text and SVG/XML injection.
+Use DOM textContent and explicit attribute handling; export escapes text/XML.
+No arbitrary HTML/SVG label markup, CSS from imported files, dynamic script,
+remote asset fetch, WebHID or telemetry by default. Explicit trusted asset
+resolver only, CORS/taint and size limits, revoke generated URLs. Reject
+untrusted JS objects with unsupported prototypes/accessors or document API
+accepts only JSON-compatible data; do not evaluate getters as if JSON.
+
+## Performance targets (provisional)
+
+Benchmark 200-key board on documented reference laptop and a real mobile
+device: parse+compile <100ms typical, first mount <150ms typical, state-only
+update <16.7ms median (measure p95 and record), high-DPR export within 1s on
+desktop for 2MP. These target responsiveness, not hard hardware-independent
+guarantees. Benchmark three simultaneous viewers; avoid blocking per pointermove.
+If failing, profile before optimizing; key node reconciliation, batching,
+memoized geometric scene independent of layer/theme, then worker/dirty rects
+only if necessary.
+
+## CI gates
+
+On pull requests: formatting/lint, typecheck, unit and contract tests, build,
+packaging smoke, Chromium browser tests; full Firefox/WebKit and visual tests
+before release or on nightly CI (expand if fast enough). Verify docs links and
+JSON fixture syntax. Track contract coverage across adapters and renderers
+rather than chasing line percent. No accepted implementation milestone without
+tests listed against its requirements and review of warnings/known limitations.
