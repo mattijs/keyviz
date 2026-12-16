@@ -114,6 +114,20 @@ Canvas inspect drawing data/hit tests and rendered pixel bounds.
   smoke. npm pack inspection rejects fixtures, dev secrets, source maps with
   unnecessary content and unintended third-party assets.
 
+## Catalog consumer integration (M3–M7)
+
+Use the planned [personal keyboard catalog](14-catalog-example.md) to test
+public package consumption on realistic static pages, distinct from the
+technical playground and geometry fixture tests. Cover all eight fixture
+cases and the owner's sample builds, including multi-instance comparisons,
+local JSON source loading, generated thumbnail assets, accessible deep links,
+and independent SVG/PNG output. Run a local static server; block external
+network requests, assert page navigation and no broken imports, check common
+mobile/desktop viewports and a no-JS editorial fallback. Test an independent
+plain-HTML embed consuming only built ESM/CSS. See the catalog plan for its
+page-level acceptance criteria. Treat vendor reference drawings as source
+checks, not renderer screenshot goldens.
+
 ## Accessibility
 
 SVG keys expose role/button, keyboard focus and name. HTML actual buttons.

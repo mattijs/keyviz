@@ -14,6 +14,8 @@ format accepted by the core should be renderable by any conforming backend.
 ## Example consumers
 
 - A keyboard collection website displaying standard and ergonomic layouts.
+  Build the [personal catalog example](14-catalog-example.md) as a realistic
+  plain-HTML consumer alongside the technical playground.
 - A keymap editor using native HTML key buttons or an interactive SVG diagram.
 - Documentation tooling producing reproducible SVG and transparent PNG assets.
 - An analysis application overlaying heatmaps, finger assignments or combos.
@@ -79,6 +81,8 @@ These are possible consumers or later extensions, not dependencies of the core.
    not fabricated positions; surface unsupported source properties as warnings.
 6. Build and test from a clean checkout; no network needed at runtime for local
    imports. Installable ES modules and CSS, with a vanilla JS example.
+  Demonstrate the public package in the [personal catalog](14-catalog-example.md)
+  without a runtime framework or application server.
 7. Preserve the MIT license, track provenance of any reused code/data/assets,
    document tested browser support and the bounds of compatibility.
 

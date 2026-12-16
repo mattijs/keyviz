@@ -5,6 +5,10 @@ growing. Estimates are rough focused development days for one developer,
 excluding review, upstream complications and optional features. Re-estimate
 after M0; not a calendar commitment. Each milestone is a reviewable changeset
 with docs and tests, and a demo or reproducible CLI/test command where relevant.
+The [personal keyboard catalog example](14-catalog-example.md) is a companion
+consumer track, distinct from the technical playground. Its stages C0–C5
+follow the core milestones. The estimate below excludes additional editorial
+content, photos and catalog work.
 
 ## Milestone overview
 
@@ -41,6 +45,8 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       manifest. Integrate the already collected [real keyboard corpus](../tests/fixtures/keyboards/README.md); run its separate structural verification. Confirm test setup independent of framework.
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
   committed decision records, no speculative runtime dependencies.
+- [ ] C0 Start catalog content and acquire reviewed Eon75 / WT65-F geometry;
+      verify sample profiles or mark unconfirmed entries.
 
 ## M1 — Model, validation and mapping semantics
 
@@ -84,6 +90,8 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       no global reset; literal labels with bounded overflow.
 - [ ] P3.5 Side-by-side development harness with one keyboard controller;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
+- [ ] C1 Build the static catalog structure and first owned-board pages using
+      public SVG and HTML imports; add standalone embed and layout navigation.
 - Gate: two actual code paths, same fixture geometry within tolerance and layer/
   selection sync, full keyboard access, no one-backend leak into scene.
   Release internal alpha only (R03/R04/R08).
@@ -99,6 +107,8 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
 - [ ] P4.4 Add equivalent multi-format fixtures and visual regression boards.
 - Gate: F01–F07 load where applicable, including ISO and split rotation, both
   renderers display equivalent scene. Publish supported subset (R05).
+- [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to compatible
+      local QMK/KLE inputs; note pending owner verification.
 
 ## M5 — VIA/Vial physical layout choices
 
@@ -113,6 +123,8 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       assures selection sync and bounds without inactive keys.
 - Gate: tested documented supported VIA/Vial examples, no misleading unsupported
   variant placement; same scene across backends (R06).
+- [ ] C3 Cover all existing fixture families and meaningful physical variants in
+      the catalog reference pages; demonstrate WKL, ISO, split and encoder.
 
 ## M6 — Independent raster renderer, exports
 
@@ -128,6 +140,8 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       three-way comparison, contrast. Theme support documented.
 - Gate: three backends conform to geometry, export SVG+PNG opens independently,
   no selection/focus by default, interaction capability honest (R07/R08/R11).
+- [ ] C4 Generate Keyviz SVG/PNG illustrations and thumbnails, finish example
+      exports and compare page; show independent Canvas alongside DOM views.
 
 ## M7 — Consumer experience, package and 0.1 release
 
@@ -141,6 +155,9 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       performance and bundle checks, license/provenance/notice review.
 - [ ] P7.4 Update design docs to implemented truth, compatibility table, limitations,
       changelog/version and test commands; tag 0.1 only after all acceptance gates.
+- [ ] C5 Complete catalog build and reference pages, static server README,
+      public-package smoke checks, cross-browser/mobile and content review.
+      See [consumer example acceptance checks](14-catalog-example.md#consumer-acceptance-checks).
 - Gate: all R01–R12 scoped requirements and [acceptance tests](01-scope.md)
   satisfied or explicitly deferred with user-facing limitation. No publish to
   npm/hosted service without user approval/request.

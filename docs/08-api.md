@@ -171,3 +171,10 @@ SVG/PNG export buttons. Load bundled synthetic fixtures, no external services.
 Read locally in browser; no persisting uploaded data by default. Invalid input
 keeps last valid view with clear warning. Include simple bare-HTML example
 using built ESM and CSS, without bundler or app framework.
+
+In addition to the diagnostic playground, build the [personal keyboard catalog
+example](14-catalog-example.md) using plain HTML/CSS/JavaScript and the built
+public package. It demonstrates normal multi-page consumer usage, themed
+build pages, independent and synchronized views where appropriate, and image
+exports. Catalog content and component metadata remain outside the public
+layout/model schema.

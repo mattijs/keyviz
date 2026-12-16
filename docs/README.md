@@ -21,10 +21,12 @@ history.
 | [11 Testing and quality](11-testing.md) | Fixture matrix, unit and browser tests, accessibility, security |
 | [12 Roadmap](12-roadmap.md) | Ordered work packages, milestones and definition of done |
 | [13 Risks and open questions](13-decisions.md) | Risk register and unresolved choices |
+| [14 Personal keyboard catalog example](14-catalog-example.md) | Plain HTML consumer site, varied renderer integrations, collection profiles and fixture pages |
 | [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
+| [Draft catalog profiles](examples/catalog/README.md) | Editable collection data, sample component choices and pinned source research |
 
 ## Reading order
 

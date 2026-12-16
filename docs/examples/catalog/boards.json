@@ -1,0 +1,614 @@
+{
+  "description": "Editable sample catalog data for planning, not Keyviz's layout or public API. The ownerProvided fields reflect the brief; spec, theme, selected geometry and personal copy are draft until verified. All palettes are approximate original design tokens, not official color measurements or keycap artwork.",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "zoom65",
+      "name": "Zoom65",
+      "maker": "Meletrix",
+      "ownerProvided": {
+        "model": "Zoom 65",
+        "testRequirement": "Top-right rotary encoder"
+      },
+      "spec": {
+        "formFactor": "65%",
+        "caseMaterial": "Aluminum",
+        "finish": "Black; exact finish and revision pending",
+        "mount": "Gasket mount (example revision)",
+        "pcb": "Zoom65 Standard reference; exact physical PCB revision unconfirmed",
+        "pcbType": "Hot-swap (sample)",
+        "plate": "Polycarbonate",
+        "switches": "Gateron Oil King",
+        "switchType": "Linear",
+        "keycaps": "GMK Modern Dolch 2",
+        "stabilizers": "WS screw-in stabilizers",
+        "extras": "Matching dark knob; sample foam configuration"
+      },
+      "geometry": {
+        "status": "existing-reference",
+        "fixtureCase": "zoom65-standard",
+        "input": "tests/fixtures/keyboards/zoom65/native-knob.json",
+        "notes": "Reference Standard revision, not identification of the owner's PCB. Use explicit knob e0 and push [0,14]; don't merge older VIA dialect."
+      },
+      "theme": {
+        "case": "#32363c",
+        "alpha": "#b3bbbe",
+        "alphaLegend": "#30343b",
+        "modifier": "#505961",
+        "modifierLegend": "#f1f2ed",
+        "accent": "#76b8aa",
+        "accentLegend": "#152e2b",
+        "encoder": "#303239"
+      },
+      "introDraft": "The Zoom65 packs arrows and a dedicated volume control into a footprint that still feels compact. The sample pairing of Oil Kings and restrained grey keycaps is meant as an all-purpose desk build, with the knob offering a small but useful difference from my other 65% board.",
+      "uniqueDraft": "The top-right rotary encoder: give clockwise, counterclockwise and push their own labelled actions in the layout.",
+      "confirm": [
+        "Exact Zoom65 generation and PCB",
+        "Case and knob finish",
+        "Installed switches and keycaps",
+        "Actual encoder mapping"
+      ],
+      "sourceIds": [
+        "zoom",
+        "oilking",
+        "modolch"
+      ]
+    },
+    {
+      "id": "hmkb75",
+      "name": "HMKB 75",
+      "maker": "Heavy Metal Keyboards",
+      "ownerProvided": {
+        "model": "HMKB 75"
+      },
+      "spec": {
+        "formFactor": "75% (FRC sample)",
+        "caseMaterial": "Bent 304 stainless steel",
+        "finish": "Bead-blasted inox",
+        "mount": "Grommet-isolated top mount",
+        "pcb": "Eon75",
+        "pcbType": "Solder",
+        "plate": "Stainless steel (Inox UNI)",
+        "switches": "Cherry MX Black (MX2A example)",
+        "switchType": "Linear",
+        "keycaps": "GMK Ashes with compatible navigation/extension keys",
+        "stabilizers": "TX PCB-mount stabilizers",
+        "extras": "EPDM plate foam; adjustable mono-foot"
+      },
+      "geometry": {
+        "status": "source-located-import-pending",
+        "qmkSourceId": "qmk-eon75",
+        "viaSourceId": "via-eon75",
+        "qmkLayout": "LAYOUT_ansi",
+        "expectedRecords": 83,
+        "notes": "FRC sample with full right column. Confirm plate, right-column arrangement and keycap coverage against vendor diagram; HRC not interchangeable without selected geometry."
+      },
+      "theme": {
+        "case": "#a5a8ab",
+        "alpha": "#b2b2ad",
+        "alphaLegend": "#27282b",
+        "modifier": "#41454a",
+        "modifierLegend": "#e7e6e0",
+        "accent": "#676d73",
+        "accentLegend": "#ffffff"
+      },
+      "introDraft": "The HMKB is the industrial outlier in the collection: folded steel, exposed fastening points and a separated function row. A firmer MX Black linear switch and a monochrome keycap set would suit its utilitarian look.",
+      "uniqueDraft": "A sheet-metal case and isolated plate, rather than the usual CNC-milled aluminum enclosure. The spaced navigation and arrow clusters deserve room in the illustration.",
+      "confirm": [
+        "FRC or HRC, enclosure alloy and color",
+        "Eon75 revision, plate and actual layout",
+        "Right-column keycap kit coverage",
+        "Installed switches and foam"
+      ],
+      "sourceIds": [
+        "hmkb",
+        "hmkbLayouts",
+        "hmkbPcb",
+        "mxblack",
+        "ashes",
+        "qmk-eon75",
+        "via-eon75"
+      ]
+    },
+    {
+      "id": "jules",
+      "name": "Jules",
+      "maker": "RAMA Works / Zambumon",
+      "ownerProvided": {
+        "model": "Jules",
+        "keycaps": "GMK Nautilus"
+      },
+      "spec": {
+        "formFactor": "65%",
+        "caseMaterial": "CNC aluminum",
+        "finish": "Navy",
+        "mount": "Top mount",
+        "pcb": "wilba.tech WT65-F (Jules)",
+        "pcbType": "Fixed layout hot-swap",
+        "plate": "PVD-coated brass (fixed layout)",
+        "switches": "Gateron Ink Black V2",
+        "switchType": "Linear",
+        "keycaps": "GMK Nautilus",
+        "stabilizers": "Durock V2 screw-in",
+        "extras": "USB-C extension PCB"
+      },
+      "geometry": {
+        "status": "source-located-import-pending",
+        "qmkSourceId": "qmk-wt65-f",
+        "viaSourceId": "via-wt65-f",
+        "qmkLayout": "LAYOUT_65_ansi_blocker",
+        "expectedRecords": 67,
+        "notes": "Use fixed-layout WT65-F for draft; WT65-FX solderable alternatives need their own source and verification."
+      },
+      "theme": {
+        "case": "#192d47",
+        "alpha": "#223c59",
+        "alphaLegend": "#f3cd62",
+        "modifier": "#112438",
+        "modifierLegend": "#80b8d5",
+        "accent": "#f1c75b",
+        "accentLegend": "#152b42"
+      },
+      "introDraft": "The Jules and Nautilus are a particularly natural combination: Zambumon designed both the case and the keycap set. A navy finish and mustard-yellow highlights would emphasize the understated profile, with the brass top-mounted plate as the other defining element.",
+      "uniqueDraft": "Designer pairing, slim visual language and a conventional 65% navigation column without a knob. The sample Ink Blacks provide a firmer linear contrast to the tactile builds.",
+      "confirm": [
+        "Case edition",
+        "WT65-F versus WT65-FX",
+        "Nautilus round and installed kits",
+        "Switches and stabilizers"
+      ],
+      "sourceIds": [
+        "jules",
+        "julesPcb",
+        "julesDesign",
+        "nautilus",
+        "inkblack",
+        "qmk-wt65-f",
+        "via-wt65-f",
+        "qmk-wt65-fx"
+      ]
+    },
+    {
+      "id": "prophet",
+      "name": "Prophet",
+      "maker": "CableCarDesigns",
+      "ownerProvided": {
+        "model": "Prophet",
+        "keycaps": "GMK HyperFuse Origins"
+      },
+      "spec": {
+        "formFactor": "60% WKL (sample)",
+        "caseMaterial": "Aluminum",
+        "finish": "Dark blue",
+        "mount": "Pin mount",
+        "pcb": "Prophet QMK PCB designed by westfoxtrot",
+        "pcbType": "Solder",
+        "plate": "Polypropylene full plate",
+        "switches": "Gazzew Boba U4T",
+        "switchType": "Tactile",
+        "keycaps": "GMK HyperFuse Origins",
+        "stabilizers": "Durock V2 screw-in (7u spacebar)",
+        "extras": "Winkeyless top, 7u bottom row"
+      },
+      "geometry": {
+        "status": "existing-reference",
+        "fixtureCase": "prophet-wkl",
+        "input": "tests/fixtures/keyboards/prophet/native-wkl-reference.json",
+        "notes": "WKL example is not a confirmed owner variant. VIA choices in fixture manifest; separately exercise WK/HHKB and ANSI/ISO where adapter supports."
+      },
+      "theme": {
+        "case": "#27354b",
+        "alpha": "#9a9ca5",
+        "alphaLegend": "#655286",
+        "modifier": "#50525d",
+        "modifierLegend": "#62cdc0",
+        "accent": "#8a70b2",
+        "accentLegend": "#f8f5ff",
+        "blocker": "#27354b"
+      },
+      "introDraft": "The Prophet is interesting precisely because of its unusual plate support: four locating pins and no clamp from the top enclosure. HyperFuse Origins adds purple and cyan to a subdued board. The suggested U4T tactiles would make this a distinctly tactile, more flexible build.",
+      "uniqueDraft": "Pin-mount construction and a polypropylene plate; a WKL bottom row would also make the silhouette very different from the other 60% boards.",
+      "confirm": [
+        "WK/WKL/HHKB actual top and color",
+        "Full/half plate and material",
+        "PCB, keycap round and installed switch",
+        "Actual ANSI/ISO layout"
+      ],
+      "sourceIds": [
+        "prophet",
+        "hfo",
+        "u4t"
+      ]
+    },
+    {
+      "id": "fjell",
+      "name": "Fjell",
+      "maker": "Mekanisk",
+      "ownerProvided": {
+        "model": "Fjell",
+        "color": "Purple",
+        "keycaps": "GMK Laser"
+      },
+      "spec": {
+        "formFactor": "60% ANSI (sample)",
+        "caseMaterial": "Anodized aluminum; brass weight (sample)",
+        "finish": "Purple",
+        "mount": "Tray mount",
+        "pcb": "wilba.tech WT60-D WEIRDFLEX",
+        "pcbType": "Solder",
+        "plate": "Brass ANSI full plate",
+        "switches": "Gazzew Boba U4T (tactile example)",
+        "switchType": "Tactile",
+        "keycaps": "GMK Laser",
+        "stabilizers": "TX PCB-mount",
+        "extras": "Standard 6.25u spacebar; verify actual case revision and mounting posts"
+      },
+      "geometry": {
+        "status": "compatible-pcb-reference",
+        "fixtureCase": "wt60-ansi",
+        "input": "tests/fixtures/keyboards/wt60-d/qmk-keyboard.json",
+        "qmkLayout": "LAYOUT_60_ansi",
+        "notes": "WT60-D manufacturer lists Fjell compatibility. Sample selection; actual PCB and plate not established."
+      },
+      "theme": {
+        "case": "#754394",
+        "alpha": "#27265e",
+        "alphaLegend": "#6fe3ed",
+        "modifier": "#3d245e",
+        "modifierLegend": "#fb79d2",
+        "accent": "#d951aa",
+        "accentLegend": "#17183c"
+      },
+      "introDraft": "Purple aluminum and Laser's neon palette make the Fjell the most colorful of these example builds. Under the colors is a classic heavy 60% tray-mounted case with a prominent weight. A strong tactile switch is a deliberate sample pairing for a board with such a substantial physical presence.",
+      "uniqueDraft": "The contrast between the traditional heavy tray-mount construction and the vivid Laser palette; use a visually matched theme without copying kit artwork.",
+      "confirm": [
+        "Fjell round and weight metal",
+        "Actual PCB and plate layout",
+        "Laser base kit / round",
+        "Switches and mounting post configuration"
+      ],
+      "sourceIds": [
+        "fjell",
+        "fjellLater",
+        "wt60",
+        "laser",
+        "laserPalette",
+        "u4t"
+      ]
+    },
+    {
+      "id": "klippe-t",
+      "name": "Klippe T",
+      "maker": "Mekanisk",
+      "ownerProvided": {
+        "model": "Klippe T",
+        "color": "Silver",
+        "keycaps": "GMK Camping"
+      },
+      "spec": {
+        "formFactor": "60% ISO (sample; confirm actual layout)",
+        "caseMaterial": "Aluminum",
+        "finish": "Silver",
+        "mount": "Tray mount",
+        "pcb": "wilba.tech WT60-D WEIRDFLEX",
+        "pcbType": "Solder",
+        "plate": "Aluminum ISO full plate",
+        "switches": "Cherry MX Silent Red (MX2A example)",
+        "switchType": "Silent linear",
+        "keycaps": "GMK Camping",
+        "stabilizers": "TX PCB-mount",
+        "extras": "ISO Enter; use Camping kit with corresponding ISO and shift sizes"
+      },
+      "geometry": {
+        "status": "compatible-pcb-reference",
+        "fixtureCase": "wt60-iso",
+        "input": "tests/fixtures/keyboards/wt60-d/via-v3.json",
+        "viaChoicesFromCase": true,
+        "notes": "Use composite ISO contour from VIA/derived KLE; QMK rectangular Enter alone is not full outline. ISO is merely a useful sample variant, not an owner claim."
+      },
+      "theme": {
+        "case": "#c6c8c9",
+        "alpha": "#e4dfc8",
+        "alphaLegend": "#264c3b",
+        "modifier": "#536b46",
+        "modifierLegend": "#f8f0da",
+        "accent": "#ad534b",
+        "accentLegend": "#fff8e8"
+      },
+      "introDraft": "Silver and Camping's earthy greens and creams make the Klippe T a calmer counterpart to the purple Fjell. The straightforward tray-mount chassis leaves the cap colors in focus. Silent Reds are the draft choice if this is to be the quieter example in the collection.",
+      "uniqueDraft": "A deliberately simple case, warm outdoors-inspired keycap palette and quiet-switch concept. The sample ISO version adds a useful large Enter shape beside the other 60% builds.",
+      "confirm": [
+        "Actual ANSI or ISO layout; Camping kit coverage",
+        "Actual PCB, plate and switches",
+        "Case revision"
+      ],
+      "sourceIds": [
+        "klippe",
+        "klippeMaterial",
+        "wt60",
+        "camping",
+        "silentred"
+      ]
+    },
+    {
+      "id": "salvation",
+      "name": "Salvation",
+      "maker": "wilba.tech / Salvun",
+      "ownerProvided": {
+        "model": "Salvation"
+      },
+      "spec": {
+        "formFactor": "60% ANSI (sample)",
+        "caseMaterial": "Anodized aluminum; internal brass weight",
+        "finish": "Business Grey",
+        "mount": "FR4 leaf springs with silicone standoffs",
+        "pcb": "wilba.tech WT60-D WEIRDFLEX",
+        "pcbType": "Solder",
+        "plate": "FR4 ANSI full plate",
+        "switches": "Gateron KS-3 Milky Yellow Pro",
+        "switchType": "Linear",
+        "keycaps": "GMK White-on-Black (WoB; sample)",
+        "stabilizers": "Durock V2 screw-in",
+        "extras": "PORON pads as supplied; sample full plate build"
+      },
+      "geometry": {
+        "status": "compatible-pcb-reference",
+        "fixtureCase": "wt60-ansi",
+        "input": "tests/fixtures/keyboards/wt60-d/qmk-keyboard.json",
+        "qmkLayout": "LAYOUT_60_ansi",
+        "notes": "WT60-D is an official kit option; WT60-H1 Avocado hot-swap alternative has distinct mapping. Chosen solder PCB and layout unconfirmed."
+      },
+      "theme": {
+        "case": "#777c84",
+        "alpha": "#292c30",
+        "alphaLegend": "#f0efe9",
+        "modifier": "#23262a",
+        "modifierLegend": "#f0efe9",
+        "accent": "#3e4247",
+        "accentLegend": "#ffffff"
+      },
+      "introDraft": "The Salvation makes the familiar 60% footprint interesting through its leaf-spring mounting system. The proposed FR4 plate and Milky Yellow Pro linears leave the mounting method as the defining experiment instead of making the build about expensive parts.",
+      "uniqueDraft": "Compare the same PCB geometry to the Fjell and Klippe T while explaining the very different way the plate and PCB are supported. No claims about measured flex or sound without owner testing.",
+      "confirm": [
+        "Actual case color",
+        "WT60-D or WT60-H1",
+        "Plate and switch choice",
+        "Keycap set and layout"
+      ],
+      "sourceIds": [
+        "salvation",
+        "salvationColors",
+        "wt60",
+        "milkyyellow",
+        "wob"
+      ]
+    },
+    {
+      "id": "sonsei",
+      "name": "Dygma Sonsei",
+      "maker": "Dygma",
+      "ownerProvided": {
+        "model": "Dygma Sonsei",
+        "note": "Owner confirmed during fixture selection"
+      },
+      "spec": {
+        "formFactor": "56-key low-profile unibody split-columnar",
+        "caseMaterial": "Anodized aluminum",
+        "finish": "Not yet supplied",
+        "mount": "Factory low-profile assembly; exact mount not asserted",
+        "pcb": "Factory Dygma Sonsei low-profile hot-swap",
+        "pcbType": "Low-profile hot-swap",
+        "plate": "Not yet confirmed",
+        "switches": "Gateron KS-33 V2 low-profile (variant to confirm)",
+        "switchType": "Not yet supplied",
+        "keycaps": "Dygma stock double-shot PBT low-profile with custom thumb caps (sample)",
+        "stabilizers": "Not yet confirmed",
+        "extras": "Eight custom thumb keys; programmable layers"
+      },
+      "geometry": {
+        "status": "approximate-existing-reference",
+        "fixtureCase": "dygma-sonsei",
+        "input": "tests/fixtures/keyboards/sonsei/native-approximate.json",
+        "keymap": "tests/fixtures/keyboards/sonsei/native-keymap-synthetic.json",
+        "notes": "Approximate shape; synthetic 10-layer reference, no real private keymaps; not two detachable halves."
+      },
+      "theme": {
+        "case": "#383d45",
+        "alpha": "#d9dcd9",
+        "alphaLegend": "#272b30",
+        "modifier": "#666f78",
+        "modifierLegend": "#ffffff",
+        "accent": "#8bb8b3",
+        "accentLegend": "#182f2c"
+      },
+      "introDraft": "The Sonsei is the ergonomic counterpoint to the traditional staggered boards. Its low-profile unibody arrangement, dedicated thumb keys and programmable layers fit in the same collection while representing a completely different approach to layout.",
+      "uniqueDraft": "Use a layer viewer for the thumb cluster without assuming the owner's actual keymap. Once available, add a reviewed redacted export and owner-provided photo.",
+      "confirm": [
+        "Case finish and actual switches",
+        "Actual keycaps",
+        "Exact physical thumb contours",
+        "Reviewed nonprivate layer examples"
+      ],
+      "sourceIds": [
+        "sonsei",
+        "sonseiCustomize",
+        "sonseiMaterial"
+      ]
+    }
+  ],
+  "referenceFixtureCases": [
+    "wt60-ansi",
+    "wt60-iso",
+    "prophet-wkl",
+    "planck-rev6",
+    "lily58",
+    "dygma-sonsei",
+    "zoom65-standard",
+    "adafruit-macropad"
+  ],
+  "sources": {
+    "zoom": {
+      "title": "Meletrix Zoom65 Essential Edition specifications",
+      "url": "https://zoom65.com/"
+    },
+    "hmkb": {
+      "title": "Heavy Metal Keyboards HMKB V1 75 FRC Inox",
+      "url": "https://heavymetalkeyboards.com/products/hmkb-v1-75-frc-inox"
+    },
+    "hmkbLayouts": {
+      "title": "HMKB manufacturer layout diagrams and FRC/HRC explanation",
+      "url": "https://heavymetalkeyboards.com/pages/layouts"
+    },
+    "hmkbPcb": {
+      "title": "HMKB/Eon75 PCB options",
+      "url": "https://heavymetalkeyboards.com/products/hmkb-v1-pcb"
+    },
+    "jules": {
+      "title": "RAMA Works Jules product details",
+      "url": "https://ramaworks.store/products/jules"
+    },
+    "julesPcb": {
+      "title": "RAMA Works WT65-F and WT65-FX PCB details",
+      "url": "https://ramaworks.store/products/jules-pcb"
+    },
+    "julesDesign": {
+      "title": "Zambumon's Jules launch thread and original specifications",
+      "url": "https://geekhack.org/index.php?topic=100059.0"
+    },
+    "prophet": {
+      "title": "CannonKeys Prophet original kit details",
+      "url": "https://cannonkeys.com/products/gb-prophet-keyboard-by-cablecardesigns"
+    },
+    "fjell": {
+      "title": "Mekanisk Fjell original group buy",
+      "url": "https://geekhack.org/index.php?topic=86822.0"
+    },
+    "fjellLater": {
+      "title": "Mekanisk Fjell R5 and mounting revision notes",
+      "url": "https://geekhack.org/index.php?topic=105186.0"
+    },
+    "klippe": {
+      "title": "Antipode Studio Mekanisk Klippe T",
+      "url": "https://www.antipode.studio/products/klippe-t"
+    },
+    "klippeMaterial": {
+      "title": "ThocStock historical Klippe T specifications",
+      "url": "https://thocstock.com/keyboards/klippe-t"
+    },
+    "wt60": {
+      "title": "Salvun WT60-D compatibility and layout specifications",
+      "url": "https://salvun.com/products/wilba-60-pcb-wt60-d"
+    },
+    "salvation": {
+      "title": "Salvun/wilba.tech Salvation specifications",
+      "url": "https://salvun.com/pages/wilba-tech-salvation"
+    },
+    "salvationColors": {
+      "title": "Keyboard Treehouse Salvation color options",
+      "url": "https://keyboardtreehouse.com/products/salvation-bundle"
+    },
+    "sonsei": {
+      "title": "Dygma Sonsei product specifications",
+      "url": "https://dygma.com/pages/sonsei"
+    },
+    "sonseiCustomize": {
+      "title": "Dygma Sonsei switch and keycap compatibility",
+      "url": "https://dygma.com/pages/sonsei-customize"
+    },
+    "sonseiMaterial": {
+      "title": "Dygma Sonsei disassembly, materials and construction",
+      "url": "https://dygma.com/blogs/product-development/we-designed-this-keyboard-to-be-taken-apart"
+    },
+    "nautilus": {
+      "title": "Zambumon Nautilus 2 design and kit reference (round not assumed)",
+      "url": "https://zambumon.com/portfolio/nautilus-2/"
+    },
+    "hfo": {
+      "title": "Hyperfuse Origins color reference (later run; exact owner round unknown)",
+      "url": "https://apos.audio/products/gmk-cyl-hyperfuse-origins-keycap-set"
+    },
+    "laser": {
+      "title": "GMK designer MiTo; Laser and other designs",
+      "url": "https://www.gmk.net/en/products/keycaps-keyboards-accessories/mito"
+    },
+    "laserPalette": {
+      "title": "Laser Cyberdeck colorway reference, illustrative round",
+      "url": "https://keysloom.com/library/keycaps/gmk-laser"
+    },
+    "camping": {
+      "title": "GMK Camping original set, kit and materials",
+      "url": "https://kono.store/collections/gmk-keycaps/products/gmk-camping"
+    },
+    "ashes": {
+      "title": "GMK Ashes colorway reference",
+      "url": "https://www.endgames.io/keycaps/gmk-ashes"
+    },
+    "modolch": {
+      "title": "Modern Dolch 2 colorway reference",
+      "url": "https://www.endgames.io/keycaps/gmk-modern-dolch-2"
+    },
+    "oilking": {
+      "title": "Gateron Oil King original linear switch",
+      "url": "https://www.gateron.co/collections/gateron-switches/products/gateron-oil-king-switch-set"
+    },
+    "mxblack": {
+      "title": "Cherry MX2A Black linear",
+      "url": "https://www.cherry.de/en-us/product/mx2a-black"
+    },
+    "inkblack": {
+      "title": "Gateron Ink V2 Black linear",
+      "url": "https://www.gateron.co/products/gateron-ink-switch"
+    },
+    "u4t": {
+      "title": "Gazzew Boba U4T tactile test reference",
+      "url": "https://www.rtings.com/keyboard-switch/reviews/best/tactile"
+    },
+    "silentred": {
+      "title": "Cherry MX2A Silent Red linear",
+      "url": "https://www.cherry.de/en-us/product/mx2a-silent-red"
+    },
+    "milkyyellow": {
+      "title": "Gateron KS-3 Milky Yellow Pro linear",
+      "url": "https://www.gateron.co/products/gateron-ks-3-milky-pro-switch-set"
+    },
+    "qmk-eon75": {
+      "title": "Eon75 QMK definition",
+      "url": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/evyd13/eon75/keyboard.json",
+      "blobSha": "d91e1267fbe638cc2e85cd41efccdf379b4ad6b6"
+    },
+    "qmk-wt65-f": {
+      "title": "WT65-F QMK definition",
+      "url": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt65_f/keyboard.json",
+      "blobSha": "b97e180fde199cbbd7dd53b7b6ac502787f6c63a"
+    },
+    "qmk-wt65-fx": {
+      "title": "WT65-FX QMK definition",
+      "url": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt65_fx/keyboard.json",
+      "blobSha": "a914a804e190421e47c49e0138952280fd18ddd9"
+    },
+    "qmk-wt60-c": {
+      "title": "WT60-C QMK definition",
+      "url": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt60_c/keyboard.json",
+      "blobSha": "e155073c51c84852cef69d605fa81d339ae9126d"
+    },
+    "via-eon75": {
+      "title": "Evyd13 Eon75 VIA v3 definition",
+      "url": "https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/evyd13/eon75/eon75.json",
+      "blobSha": "b3df3bd4a255d24af2d4e635407080d4e7c3f1a4"
+    },
+    "via-wt65-f": {
+      "title": "wilba.tech WT65-F VIA v3 definition",
+      "url": "https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/wilba_tech/wt65_f/wt65_f.json",
+      "blobSha": "09219324b81948b74946c75931e449cfafba9004"
+    },
+    "via-wt60-c": {
+      "title": "wilba.tech WT60-C VIA v3 definition",
+      "url": "https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/wilba_tech/wt60_c/wt60_c.json",
+      "blobSha": "e21c95665b8067842741e2f70ed5f7fdd66b8630"
+    },
+    "wob": {
+      "title": "GMK's own keycap catalog (CYL White-on-Black)",
+      "url": "https://www.gmk.net/shop/en/keycaps"
+    }
+  }
+}
