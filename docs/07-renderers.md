@@ -11,7 +11,7 @@ emit typed events and are not the canonical state owner.
 | Feature | SVG | HTML/CSS | Canvas (raster) |
 | --- | --- | --- | --- |
 | Independent geometry backend | yes | yes | yes |
-| Interactive key identity | SVG elements + keyboard events | native buttons | scene hit test + accessible alternate controls |
+| Interactive key identity | SVG elements + keyboard events | native buttons | static by default, accessible companion if interactive |
 | Ideal appearance | vector diagram / overlays | layered CSS cap styles | raster imagery / exports |
 | Exact flat contour | rect/circle/path | border radius or clip-path polygon | Path2D/drawing primitives |
 | Vector export | native SVG | not native | no |
@@ -100,21 +100,26 @@ export. Core imports must not depend on OffscreenCanvas or browser globals.
 3. Pick using inverse viewport transform and shared pickElement; account for
    boundingClientRect, CSS display scale and device pixels. Store current scene,
    not a stale geometry cache. Redraw on relevant changes, batch with one RAF,
-   cancel on dispose. Keep canvas event surface initially pointer-only unless
-   accessible companion UI provided.
+   cancel on dispose. Keep Canvas static unless an accessible
+   companion is provided. Reject an unsupported interactive mount.
 4. Accessibility: a mounted interactive canvas must have a keyboard-reachable
    semantic list/grid of active keys and a way to announce selection/legends;
    default viewer can provide it. Static canvas can have role=img and accessible
    description plus optional textual keymap. Do not claim canvas alone exposes
    keys to assistive technology.
-5. Export from detached target using same scene and explicit width/height or
-   pixelsPerUnit. Preserve aspect ratio; reject conflicting dimensions unless
-   letterboxing requested. PNG preserves alpha; JPEG requires explicit opaque
-   background. Use toBlob/convertToBlob, check null/taint/unsupported formats,
-   return requested actual MIME; fallback only with explicit option. Default
-   export without focus/hover/pressed/selected. Reject huge allocations before
-   resizing; provisional 16 million pixels and max dimension 8192, adjust on
-   mobile tests. Deterministic dimensions; optional physical DPI metadata later
+5. Export from a detached target. PNG preserves alpha. JPEG requires an
+   explicit opaque background. Use toBlob/convertToBlob and check null,
+   taint and unsupported formats. Report the actual MIME type. Allow fallback
+   only with explicit permission. The controller prepares a clean scene by
+   default. Low-level exporters draw the supplied scene. In 0.1 accept either
+   positive integer width or positive finite pixelsPerUnit. Reject both
+   together and use 120 px/u if neither is supplied. Before resizing enforce
+   the provisional limits of 16 million pixels and 8192 px per dimension.
+   Round derived dimensions to nearest integer with halves up, minimum 1 px.
+   Preserve uniform scale within the rounded target, center any leftover
+   fraction. Apply allocation checks to final dimensions. Display DPR never
+   changes export dimensions. Apply the same sizing rule to static SVG.
+   Optional physical DPI metadata later
    (pixel dimensions, not a DPI setting alone, determine printable resolution).
 
 Images may be previewed using object URLs; revoke them when replaced or disposed.

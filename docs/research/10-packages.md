@@ -53,7 +53,7 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 - Optional bundle inspector and npm pack test to verify no unintended framework,
   test fixture or all-renderers dependency leakage.
 
-## Timeboxed spikes (M0, M2 and M5)
+## Timeboxed spikes (M0, M2, M5 and M6)
 
 Keep experiments in short-lived branches or research fixtures, not public API.
 
@@ -91,9 +91,9 @@ size. Need cross-reference semantic validator regardless of package. Pick
 one source of truth for schema, no two drifting handwritten representations.
 
 ### S04 — Shape union (M2, 0.5 day)
-Compare local two-rectangle union/edge trace against polygon-clipping. Test ISO L,
+Compare orthogonal edge tracing against polygon-clipping for 1–32 rectangles. Test ISO L,
 stepped, touching, overlap, disconnected and malformed shapes at fractional
-coordinates. Confirm winding, no interior seams and stable point membership.
+coordinates, including invalid rings rejected by M1. Confirm winding, no interior seams and stable point membership.
 Select minimal reliable solution and benchmark 200 elements.
 
 ### S05 — VIA/Vial packed choices (M5, 1–2 days)

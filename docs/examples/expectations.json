@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "layout": "layout.json",
+  "keymap": "keymap.json",
+  "initialLayer": "base",
+  "initialChoice": "one",
+  "views": [
+    {
+      "spacebar": "one",
+      "layer": "base",
+      "ids": ["k1", "k2", "space", "encoder-0"],
+      "legends": [["Q", "Ctrl"], ["Enter"], ["Space"], ["Vol"]]
+    },
+    {
+      "spacebar": "split",
+      "layer": "base",
+      "ids": ["k1", "k2", "space-left", "space-right", "encoder-0"],
+      "legends": [["Q", "Ctrl"], ["Enter"], ["Space"], ["Backspace"], ["Vol"]]
+    },
+    {
+      "spacebar": "split",
+      "layer": "nav",
+      "ids": ["k1", "k2", "space-left", "space-right", "encoder-0"],
+      "legends": [["Home"], ["End"], ["▽"], ["Delete"], ["Vol"]]
+    },
+    {
+      "spacebar": "one",
+      "layer": "nav",
+      "ids": ["k1", "k2", "space", "encoder-0"],
+      "legends": [["Home"], ["End"], ["▽"], ["Vol"]]
+    }
+  ],
+  "geometry": {
+    "contentBounds": {"minX": -0.5, "minY": 0, "maxX": 4.5, "maxY": 3.5},
+    "bounds": {"minX": -0.65, "minY": -0.15, "maxX": 4.65, "maxY": 3.65},
+    "k2LocalContour": [[0,0],[1.5,0],[1.5,2],[0.5,2],[0.5,1],[0,1]],
+    "k2Area": 2.5,
+    "picks": [
+      {"point": [4,0.5], "one": "encoder-0", "split": "encoder-0"},
+      {"point": [3.51,0.01], "one": null, "split": null},
+      {"point": [0.5,3], "one": "space", "split": "space-right"},
+      {"point": [-0.25,3], "one": "space", "split": "space-left"}
+    ],
+    "export": {"pixelsPerUnit": 120, "width": 636, "height": 456}
+  },
+  "invalid": [
+    {"input": "keymap", "replace": "/layers/0/bindings/3/target/col", "value": 99, "code": "UNKNOWN_TARGET", "path": "/layers/0/bindings/3/target"},
+    {"input": "keymap", "replace": "/layers/1/id", "value": "base", "code": "DUPLICATE_ID", "path": "/layers/1/id"},
+    {"input": "keymap", "replace": "/layers/0/bindings/1/target", "value": {"kind": "element", "layout": "demo", "id": "k1"}, "code": "DUPLICATE_BINDING", "path": "/layers/0/bindings/1/target"},
+    {"input": "layout", "replace": "/layouts/0/elements/0/shape/w", "value": 0, "code": "INVALID_SHAPE", "path": "/layouts/0/elements/0/shape/w"},
+    {"input": "configure", "patch": {"layer": "unknown", "appearance": {"colorMode": "dark"}}, "code": "UNKNOWN_LAYER", "path": "/layer"},
+    {"input": "configure", "patch": {"layer": "nav", "appearance": {"colorMode": "sepia"}}, "code": "INVALID_APPEARANCE", "path": "/appearance/colorMode"}
+  ]
+}

@@ -47,6 +47,7 @@ interface Element {
   pose: Pose;
   shape: Shape;
   address?: MatrixAddress | PositionAddress; // key or encoder push
+  position?: PositionAddress;              // optional matrix-key positional alias
   encoder?: EncoderAddress;                 // turn address, separate from push
   legends?: Legend[];
   appearance?: { role?: string; fill?: string; nub?: boolean;
@@ -106,17 +107,20 @@ actual board definition.
   IDs unique within named layout. Element identity is the tuple (layout.id,
   element.id); don't conflate matrix addresses with element IDs.
 - A rectangle union must be nonempty, contain positive finite rectangles and
-  describe connected regions for an interactive key (edge contact accepted;
-  disconnected regions allowed for decorative elements). A polygon must be
-  simple (no self-intersection or holes in v1), at least 3 vertices, nonzero area.
+  have one simple exterior after merging, with no holes. Edge contact over
+  positive length is valid. Corner-only contact and disconnected regions
+  are invalid, including for decals. Represent separate islands as separate
+  elements. A polygon must have at least three distinct vertices, nonzero
+  area, no zero-length edges, self-intersection or holes. See
+  [outline validation](04-geometry.md#outline-validation).
 - `when` refers only to declared option/choice pairs. Absent means always visible.
   Defaults must exist. Options are independent groups in v1; no implicit
   cascading, no boolean expressions. Apply all conditions before computing bounds.
 - Matrix coordinates are zero-based nonnegative integers. Encoder indices and
   positional indices likewise. Duplicate matrix addresses among inactive
   alternatives are legitimate; duplicate addresses among active interactive
-  elements are a warning for geometry viewing and fatal for unambiguous mapping
-  unless an adapter provides an explicit, validated alias policy. Never silently
+  elements are a warning for geometry viewing and fatal for mapping
+  when a binding requires that address. Never silently
   bind by shape order if address resolution fails.
 - Every imported element receives deterministic ID from source type, layout and
   source index or declared stable ID. Changing source order may change generated
@@ -147,10 +151,87 @@ Named layouts represent complete alternatives (e.g. QMK LAYOUT_ansi or
 LAYOUT_iso). VIA/Vial options represent conditional elements within a named
 layout. An active view chooses a named layout and one valid choice per option.
 Bindings targeted by matrix can be shared across variants; element/position
-targets must match the active named layout. Variant changes clear or intersect
-selection with active IDs; never select a different key through index reuse.
+targets must match the active named layout. Option changes intersect selection
+with active IDs. Named layout changes clear all scoped IDs.
 
 Physical geometry may be imported without logical assignments. Conversely, a
 saved keymap may require a separate board definition. Layout matching must be
 explicit (known board identity and layout name or user selection), not guessed
 from key count.
+
+## Layer transitions
+
+Require at least one named layout with a valid default. Every option has
+at least one choice. An empty element list is legal. IDs use exact,
+case-sensitive string comparison. A supplied native keymap has at least one layer. IDs are nonempty unique
+strings, including numeric-looking IDs like `"0"`. Preserve array order.
+Names are labels and need not be unique. `layoutId` names LayoutDocument.id.
+A position or element target's `layout` names PhysicalLayout.id. Neither is a
+fixture case ID.
+
+| Action | Result |
+| --- | --- |
+| Create without a map or replaceKeymap(null) | Empty layer list, absent state.layer, physical legends only |
+| Create with a map | Use the supplied layer ID, otherwise the first declared layer |
+| setLayer(id) | Validate exact ID, even during creation or configure. Missing ID or no map raises UNKNOWN_LAYER |
+| nextLayer / previousLayer | Follow declaration order and wrap. No-op for zero or one layer |
+| Replace with a valid map | Keep current layer ID if present, otherwise choose first. Refresh metadata even if ID survives |
+| Change layer or map | Recompute bindings, labels and accessible names. Preserve physical choices, outlines, selected IDs and focus |
+| Change option | Keep layer, intersect interaction state with active elements. Never migrate selection through a reused address |
+| Change named layout | Apply new option defaults, retain the layer only if the attached map is compatible, clear scoped interaction state on success. Otherwise reject atomically. A caller can detach the map first |
+
+## Binding resolution
+
+1. Validate every layer against the document. Reject unknown targets across
+   the entire document. An element or position must exist in its declared
+   named layout. Matrix and encoder targets must exist somewhere in the
+   document. Only keys and encoder bodies are addressable.
+2. At attachment and named layout changes require all targets in the chosen
+   named layout, considering every declared alternative. Reject a map qualified
+   for a different layout. Index declared addresses once. Never enumerate the
+   Cartesian product of independent options.
+3. Within that layout distinguish *inactive* from *unknown*. A target found
+   only in an inactive choice is dormant. Keep it in the keymap and re-evaluate
+   on each choice change. An inactive element binding cannot bind another
+   element sharing its address.
+4. For each active configuration check every layer for ambiguous target
+   matches and conflicting actions before committing. A referenced address
+   matching several active elements is fatal. A duplicate unreferenced address
+   warns. Duplicate identical targets in a layer are invalid even when dormant.
+   Matrix, position and element bindings converging on the same active press
+   are duplicates. Geometry-only viewing remains available.
+5. A key or push-capable encoder takes one press assignment. An encoder target
+   takes a turn object with at least one of cw/ccw. It can coexist with a
+   press on the same body. Only an encoder target accepts turn, and it accepts
+   no press fields. A turn-only body cannot receive a press binding. Keep
+   turns in the inspector and accessible name. No automatic hardware action.
+6. A position target resolves by explicit position address or a declared
+   positional alias on a matrix-bearing element.
+   Its layout must match its enclosing layout. QMK adapters set it to the
+   original zero-based layout array index. Provenance alone confers no
+   address. Preserve holes and never assign positions to decals or blockers.
+
+A transparent or disabled binding has exactly one true flag and no tap,
+hold, turn, raw or legends. It changes logical display only. See
+[legend rules](06-scene.md#legend-precedence). An ordinary press binding
+requires tap, hold, raw or explicit legends (including an empty list).
+
+## Diagnostics
+
+Use JSON Pointer paths into the original input. The root is the empty string.
+Escape ~ and / as ~0 and ~1. Report source array order, then lexical field
+order at a node. Point duplicate errors at the later entry. Messages can
+change without changing stable code, severity and path. For commands use
+the equivalent options object, e.g. `/layer` or `/appearance/colorMode`.
+
+| Code | Meaning |
+| --- | --- |
+| INVALID_INPUT / UNSUPPORTED_VERSION / INPUT_LIMIT | Structural, version or resource check failed |
+| INVALID_SHAPE / DUPLICATE_ID | Invalid outline or repeated scoped identity |
+| UNKNOWN_LAYOUT / UNKNOWN_OPTION / UNKNOWN_LAYER | Unknown named layout, option or choice, or layer ID |
+| INCOMPATIBLE_KEYMAP / UNKNOWN_TARGET | Wrong document or selected layout, or undeclared target |
+| DUPLICATE_BINDING / AMBIGUOUS_TARGET | Conflicting assignments or multiple active matches |
+| DUPLICATE_ADDRESS / OVERLAP | Geometry warnings for shared addresses or positive-area intersections |
+| INVALID_APPEARANCE / LOW_CONTRAST | Invalid appearance input or a contrast warning |
+
+See [expected examples](examples/expectations.json).

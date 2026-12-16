@@ -39,6 +39,8 @@ format accepted by the core should be renderable by any conforming backend.
 | R12 | Documented supported subsets and fixture coverage per format | All |
 | R13 | Logical keymap imports (QMK, VIA/Vial saves), exact matching to geometry | M8+ |
 | R14 | Image keycap sprites/textures as optional theme assets | M8+ |
+| R15 | [Composable controls](15-controls.md) for layers, appearance, named layouts and variants, with equivalent host APIs | M3/M5 |
+| R16 | [Configurable appearance](16-theming.md), live light/dark/system mode and replaceable themes across views and exports | M2/M3/M6 |
 
 The milestones are cumulative (see [roadmap](12-roadmap.md)). R07 makes the
 third renderer a real raster drawing backend. R14 is a separate extension: an
@@ -85,6 +87,12 @@ These are possible consumers or later extensions, not dependencies of the core.
   without a runtime framework or application server.
 7. Preserve the MIT license, track provenance of any reused code/data/assets,
    document tested browser support and the bounds of compatibility.
+8. Switch layers using a built-in selector and an external control on the same
+   controller. Confirm both reflect programmatic changes, no duplicate events
+   fire and hosts may omit all controls.
+9. Configure an initial layer, theme, style and color mode. Change them at
+   runtime without remounting. A page-wide mode change preserves independent
+   board themes. Detached exports retain the captured appearance.
 
 ## Constraints and assumptions
 

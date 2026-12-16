@@ -29,7 +29,12 @@ flowchart TD
     Canvas --> Events
     Pick --> Events
     Events --> Controller[Optional state controller]
-    Controller --> Style
+    Controls[Optional controls] --> Controller
+    Host[Host controls] --> Controller
+    Controller --> Snapshot[State snapshot]
+    Snapshot --> Controls
+    Snapshot --> Host
+    Snapshot --> Style
 ```
 
 Scene output describes visible elements, primitive shapes, transforms, resolved
@@ -49,7 +54,8 @@ fresh scene with transient state removed by default.
 | controller | immutable snapshots, commands, subscriptions | model, scene |
 | adapters | format detection, external import and warnings | model, optional parser |
 | render-svg/html/canvas | drawing, events, mount/dispose, export | scene types, geometry picking where needed |
-| viewer | optional orchestration, web component, convenience API | controller, chosen backend/adapter |
+| controls | independent DOM controls and scoped CSS | controller public contract |
+| viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
 
 Do not let adapters import renderer code, renderer code import adapter code, or
@@ -71,7 +77,8 @@ keyviz/
     controller/                 # store, events
     adapters/{native,kle,qmk,via,vial}/
     renderers/{svg,html,canvas}/
-    viewer/                     # mount helper and web component
+    controls/                   # optional selectors and color mode toggle
+    viewer/                     # attach, preference bridge and convenience viewer
     index.ts
   examples/playground/          # technical development harness
   site/                         # plain HTML personal keyboard catalog
@@ -89,6 +96,12 @@ all adapters/renderers. Build declarations and CSS, mark necessary CSS side
 effects and ensure local bundle/ESM smoke tests. Split into workspace packages
 only when independent releases or external adoption justify it; that preserves
 the multi-package architecture without premature publishing overhead.
+
+Importing core must work with no DOM types, global browser access, controls,
+renderer CSS or adapter dependencies. Use `keyviz/viewer` for browser
+attachment and `keyviz/controls` for optional controls. The pure compiler
+resolves [appearance](16-theming.md) from explicit data. Only the browser
+preference bridge observes the OS. No renderer owns layer or theme state.
 
 ## End-to-end flow
 

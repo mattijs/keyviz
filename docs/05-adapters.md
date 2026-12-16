@@ -22,6 +22,7 @@ interface LayoutAdapter {
 interface AdapterOptions {
   sourceName?: string;
   layoutId?: string; // override document identity, not selected variant
+  defaultLayout?: string; // explicit QMK name or known alias
 }
 ```
 
@@ -100,9 +101,13 @@ rotation defaults against real QMK fixtures and schema; report missing required
 origin if ambiguous. Preserve list order for positional keymap matching.
 Use matrix address when present; otherwise position address scoped to layout
 name. Source label is a default legend, not a binding. For matrix-bearing keys,
-also preserve source.index for positional mapping. Named complete layouts remain
-separate PhysicalLayout entries, and selected layout is explicit/default.
-Resolve layout alias only if target is known; unknown alias diagnostic.
+also preserve source.index and set the explicit position alias from that index.
+Named complete layouts remain separate PhysicalLayout entries.
+Resolve an explicit name or known alias first. A sole layout is automatic.
+For multiple names without a requested default, select the first declared
+layout with a DEFAULT_LAYOUT warning naming it. Reject unknown names or aliases.
+Fixture cases always pass their selected name explicitly. Never assume the
+first layout is the owner's configuration.
 
 Official references: [QMK info.json](https://docs.qmk.fm/reference_info_json),
 [QMK API docs](https://github.com/qmk/qmk_api/blob/master/docs/keyboard_api.md),
@@ -130,7 +135,13 @@ empty options without sufficient reference geometry; produce explicit diagnostic
 Keep source position/index in provenance; canonical alternative geometry is
 already collapsed. Do not mutate it on each view change. Multi-choice labels
 and boolean toggle labels map to explicit options and default IDs. Validate
-unknown groups/choices; explicit missing-label policy.
+unknown groups/choices. Use "Option N" and "Choice N" with a warning for
+missing display labels when numeric references unambiguously define choices.
+Keep numeric IDs as decimal strings in native options. Verify equal occupied
+coverage including inert blockers after a single axis-aligned translation.
+Two equal outer bounds with different internal gaps fail. Require validated
+default coverage, translate alternate poses and explicit pivots together, and
+retain source order. A decal with a matrix-like legend stays inert.
 
 VIA layout docs note limitations on rotated option keys. Ordinary rotated
 unconditional keys still supported. Encoder turns use a separate encoder address

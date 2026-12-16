@@ -15,6 +15,11 @@ and [implementation roadmap](docs/12-roadmap.md). The full documentation index
 is in [docs/README.md](docs/README.md). Significant design decisions and their
 rationale are documented in the [ADRs](docs/adr/README.md).
 
+Start implementation planning with the [early assignments](docs/12-roadmap.md#early-assignments)
+and [expected examples](docs/11-testing.md#first-contract-cases).
+The [controls](docs/15-controls.md) and [theming](docs/16-theming.md)
+specifications show how an application can own its UI.
+
 The planned [personal keyboard catalog](site/README.md) is a standalone
 consumer example in `site/`.
 

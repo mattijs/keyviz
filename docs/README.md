@@ -1,6 +1,6 @@
 # Keyviz design dossier
 
-**Status:** proposed architecture, 2026-12-15. These documents are the starting
+**Status:** proposed architecture, 2026-12-16. These documents are the starting
 specification, not claims about an existing implementation. Revise them when
 spikes reveal better approaches. The roadmap defines release gates; the
 [architecture decision records](adr/README.md) record rationale and decision
@@ -22,18 +22,29 @@ history.
 | [12 Roadmap](12-roadmap.md) | Ordered work packages, milestones and definition of done |
 | [13 Risks and open questions](13-decisions.md) | Risk register and unresolved choices |
 | [14 Personal keyboard catalog example](14-catalog-example.md) | Plain HTML consumer site, varied renderer integrations, collection profiles and fixture pages |
+| [15 Composable controls](15-controls.md) | Viewer, independent controls, host integration and accessibility |
+| [16 Appearance and theming](16-theming.md) | Color modes, palettes, styles, resolution and visual review |
 | [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
+| [Paired example expectations](examples/expectations.json) | Ordered IDs, layer legends, geometry, picks, exports and failures |
 | [Catalog site directory](../site/README.md) | Planned static consumer site and editable build data |
 | [Draft catalog profiles and research](examples/catalog/README.md) | Sample component choices and pinned source research |
+
+## Starting an assignment
+
+Use the [roadmap task table](12-roadmap.md#early-assignments) to find the
+smallest relevant contract and test cases. Begin with M0a. For changes that
+cross boundaries, model rules live in 03, scene data in 06, controller
+semantics in 08, control behavior in 15 and appearance in 16. Resolve conflicts
+against accepted ADRs and report ambiguities before changing expectations.
 
 ## Reading order
 
 1. Establish requirements and contracts (01–04).
 2. Confirm source-format behavior and the library boundaries (05–08).
-3. Run the reuse and dependency spikes (09–10).
+3. Review controls and appearance (15–16), then prepare the fixtures before running the reuse and dependency spikes (09–10).
 4. Build using the test plan and milestone gates (11–12).
 5. Review and record significant decisions in [ADRs](adr/README.md); track
    open questions and risks in [13](13-decisions.md).
