@@ -1,26 +1,9 @@
-# 13 — Decision log, risks and open questions
+# 13 — Risks and open questions
 
-Decisions marked **proposed** are starting defaults for implementation, not
-irreversible choices. Update with dates, evidence and alternatives considered
-as spikes finish. User has explicitly requested browser JS/HTML/CSS, diverse
-layout JSON formats and multiple renderer implementations. Repository is MIT.
-
-| ADR | Proposed decision | Rationale / rejected alternative |
-| --- | --- | --- |
-| 001 | Own versioned normalized model | KLE compact syntax and QMK geometry do not capture every other ecosystem's semantics. |
-| 002 | Physical variants, bindings, theme and state separate | Layout layers are not physical choices; same geometry serves multiple maps. |
-| 003 | Native u coordinates, clockwise rotation and board-space pivot | One affine contract; no per-renderer x/y/r math. |
-| 004 | Shared semantic scene, thin backends | Avoid both SVG-only core and overly generic graphics engine. |
-| 005 | Independent SVG, HTML and Canvas | Interactive DOM + raster export; no DOM screenshot masquerading as independent renderer. |
-| 006 | Framework-independent TS/ESM, one package with subpaths first | Browser-native interoperability; workspace split if benefit proven. |
-| 007 | Reuse parser and selected permissive utilities | Lower risk than hand-parsing KLE, less coupling than forking full editor. |
-| 008 | Strict validation and literal legends | Untrusted layout imports cannot inject markup or silently misrepresent geometry. |
-| 009 | No remote resolution by default | Self-contained/offline, privacy and deterministic tests. Keymap saves require explicit matching geometry. |
-| 010 | Core immutable snapshots, optional controller | Multi-view synchronization; consumers can use own state management. |
-| 011 | Cross-renderer geometry parity, per-backend visual parity | Actual physical shape must match; font and bevel may differ. |
-| 012 | MIT policy: audit code, data, assets separately | Public repos have differing terms; avoid default copyleft runtime integration. |
-| 013 | Build HTML early; Canvas before initial release | Proves multi-backend architecture; no SVG concepts leaked into core. |
-| 014 | Geometry-only import first, full logical saves later | Major mapping ambiguity separate from rendering. Native keymaps still supported in v1. |
+The proposed decisions previously listed here now live as individual
+[architecture decision records](adr/README.md). Consult the ADR index for
+decision status, rationale, alternatives, consequences and validation plans.
+This page retains cross-cutting risks and unresolved design questions.
 
 ## Risks and mitigation
 
@@ -59,18 +42,3 @@ layout JSON formats and multiple renderer implementations. Repository is MIT.
   and agree before public package publication. Repository name is keyviz.
 - Do we want a large local definition catalog as a separate dataset package?
   Decide licensing and update workflow before shipping. Initial local imports.
-
-## Decision record template
-
-```text
-ADR-NNN: title
-Date / status (proposed, accepted, superseded)
-Context and requirement
-Alternatives considered
-Evidence (tests, benchmark, source URL/revision, license)
-Decision and consequences
-Follow-up work and migration
-```
-
-Record decisions in the repository rather than letting them live only in
-conversation. Update relevant design pages if implementation changes contracts.

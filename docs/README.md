@@ -2,8 +2,9 @@
 
 **Status:** proposed architecture, 2026-12-15. These documents are the starting
 specification, not claims about an existing implementation. Revise them when
-spikes reveal better approaches. The roadmap defines release gates; the decision
-log records rationale and questions.
+spikes reveal better approaches. The roadmap defines release gates; the
+[architecture decision records](adr/README.md) record rationale and decision
+history.
 
 | Document | Purpose |
 | --- | --- |
@@ -19,7 +20,8 @@ log records rationale and questions.
 | [10 Dependency research](research/10-packages.md) | Packages, licensing, selection gates and experiments |
 | [11 Testing and quality](11-testing.md) | Fixture matrix, unit and browser tests, accessibility, security |
 | [12 Roadmap](12-roadmap.md) | Ordered work packages, milestones and definition of done |
-| [13 Decisions and risks](13-decisions.md) | ADRs and open choices |
+| [13 Risks and open questions](13-decisions.md) | Risk register and unresolved choices |
+| [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
@@ -30,7 +32,8 @@ log records rationale and questions.
 2. Confirm source-format behavior and the library boundaries (05–08).
 3. Run the reuse and dependency spikes (09–10).
 4. Build using the test plan and milestone gates (11–12).
-5. Record resolved open decisions in 13.
+5. Review and record significant decisions in [ADRs](adr/README.md); track
+   open questions and risks in [13](13-decisions.md).
 
 Proposed API names and schema fields are intentionally consistent across the
 documents. They are subject to change before the first public release.

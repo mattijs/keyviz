@@ -168,7 +168,8 @@ Each implementation task should:
   or dependency changes. Add/adjust docs, tests, notices and limitations.
 - Run affected tests, typecheck/build, and relevant browser/export checks.
 - Commit reviewable changes with descriptive message. Record any architecture
-  deviation in decision log and update contract before continuing.
+  deviation in a [proposed ADR](adr/README.md); respect accepted ADRs and
+  update the contract when a change is approved.
 
 First implementation PR: M0 skeleton and spike harness; don't implement all
 renderers or add a framework before parser/model/geometry decisions. No

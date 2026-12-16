@@ -12,6 +12,7 @@ normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
 
 Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)
 and [implementation roadmap](docs/12-roadmap.md). The full documentation index
-is in [docs/README.md](docs/README.md).
+is in [docs/README.md](docs/README.md). Significant design decisions and their
+rationale are documented in the [ADRs](docs/adr/README.md).
 
 The project is licensed under [MIT](LICENSE).
