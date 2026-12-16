@@ -6,7 +6,7 @@ excluding review, upstream complications and optional features. Re-estimate
 after M0; not a calendar commitment. Each milestone is a reviewable changeset
 with docs and tests, and a demo or reproducible CLI/test command where relevant.
 The [personal keyboard catalog example](14-catalog-example.md) is a companion
-consumer track, distinct from the technical playground. Its stages C0–C5
+consumer track in [`site/`](../site/README.md), distinct from the technical playground. Its stages C0–C5
 follow the core milestones. The estimate below excludes additional editorial
 content, photos and catalog work.
 
@@ -45,7 +45,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       manifest. Integrate the already collected [real keyboard corpus](../tests/fixtures/keyboards/README.md); run its separate structural verification. Confirm test setup independent of framework.
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
   committed decision records, no speculative runtime dependencies.
-- [ ] C0 Start catalog content and acquire reviewed Eon75 / WT65-F geometry;
+- [ ] C0 Prepare `site/` catalog content and acquire reviewed Eon75 / WT65-F geometry;
       verify sample profiles or mark unconfirmed entries.
 
 ## M1 — Model, validation and mapping semantics
@@ -90,7 +90,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       no global reset; literal labels with bounded overflow.
 - [ ] P3.5 Side-by-side development harness with one keyboard controller;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
-- [ ] C1 Build the static catalog structure and first owned-board pages using
+- [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
       public SVG and HTML imports; add standalone embed and layout navigation.
 - Gate: two actual code paths, same fixture geometry within tolerance and layer/
   selection sync, full keyboard access, no one-backend leak into scene.

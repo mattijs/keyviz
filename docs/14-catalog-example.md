@@ -1,7 +1,8 @@
 # 14 — Personal keyboard catalog example
 
 **Status:** planned consumer example, not an ADR and not yet implemented.
-See the [editable build profiles](examples/catalog/boards.json) and
+The catalog lives in the repository-root [`site/`](../site/README.md) directory.
+See the [editable build profiles](../site/boards.json) and
 [board research and layout acquisition notes](examples/catalog/README.md).
 
 ## Purpose
@@ -26,8 +27,8 @@ example mappings.
   catalog consumer** beyond obtaining the built Keyviz package.
 - Static files served over HTTP. Use ordinary relative navigation and stable
   URLs for individual boards. A minimal Python standard-library server is
-  sufficient; for local development from the staged site root:
-  `python3 -m http.server 8000 --bind 127.0.0.1`.
+  sufficient; for local development from the repository root after staging:
+  `python3 -m http.server 8000 --bind 127.0.0.1 --directory site/public`.
 - Optionally generate HTML from JSON at development time with a tiny
   stdlib Python script (e.g. `json`, `pathlib`, `html.escape`).
   Check in or generate complete static pages; no database, templating package,
@@ -110,7 +111,7 @@ autoplay.
 
 ## Content and data boundaries
 
-The [seed catalog JSON](examples/catalog/boards.json) is ordinary website
+The [seed catalog JSON](../site/boards.json) is ordinary website
 content, not the native model schema. It stores eight editable profiles:
 Zoom65, HMKB 75, Jules with Nautilus, Prophet with HyperFuse Origins,
 purple Fjell with Laser, silver Klippe T with Camping, Salvation, and
@@ -161,13 +162,14 @@ a pending-layout state, never a random generic board.
 
 ## Proposed implementation tree
 
-Keep the technical harness at `examples/playground/`. A sibling example
-application—not library source—could look like this:
+Keep the technical harness at `examples/playground/`. The personal catalog
+has its own top-level `site/` directory, separate from library and test code.
+The proposed structure is:
 
 ```text
-examples/catalog/
+site/
   README.md                    # build/stage, start server, edit builds
-  boards.json                  # editable site data, migrated from planning seed
+  boards.json                  # editable site data (already present)
   build.py                     # optional stdlib HTML generation and asset staging
   templates/                   # native HTML or small string templates
   src/
@@ -205,7 +207,7 @@ behavior and clean up views and object URLs.
 
 | Stage | When | Deliverable / evidence |
 | --- | --- | --- |
-| C0 | M0–M1 | Confirm draft build facts, acquire/review additional Eon75/WT65-F layout definitions and provenance, create site directory/content schema, static editorial pages with labeled placeholders. |
+| C0 | M0–M1 | Confirm draft build facts, acquire/review additional Eon75/WT65-F layout definitions and provenance, prepare the existing `site/` directory/content schema, static editorial pages with labeled placeholders. |
 | C1 | M3 | Index + first native-layout build pages (Zoom65, Prophet, Sonsei; selected native examples), SVG and HTML integrations using public APIs, small embed recipe. Verify responsive geometry and keyboard focus. Use placeholders where native representations are not ready. |
 | C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK/KLE; a format reference section. Exercise multiple independent viewers and shared model data. |
 | C3 | M5 | Add remaining VIA/Vial option examples, ISO composite geometry, Planck/Lily58/MacroPad reference pages, knob and WKL cases. Verify source-specific limitations, no misleading variants. |

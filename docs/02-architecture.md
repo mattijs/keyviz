@@ -73,7 +73,8 @@ keyviz/
     renderers/{svg,html,canvas}/
     viewer/                     # mount helper and web component
     index.ts
-  examples/playground/
+  examples/playground/          # technical development harness
+  site/                         # plain HTML personal keyboard catalog
   tests/{unit,contracts,browser,fixtures}/
   package.json
   tsconfig.json

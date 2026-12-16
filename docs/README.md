@@ -26,7 +26,8 @@ history.
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
-| [Draft catalog profiles](examples/catalog/README.md) | Editable collection data, sample component choices and pinned source research |
+| [Catalog site directory](../site/README.md) | Planned static consumer site and editable build data |
+| [Draft catalog profiles and research](examples/catalog/README.md) | Sample component choices and pinned source research |
 
 ## Reading order
 

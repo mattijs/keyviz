@@ -2,7 +2,7 @@
 
 This directory is source material for the planned
 [HTML catalog example](../../14-catalog-example.md), not a website already
-running. [boards.json](boards.json) is an editable content seed. It is deliberately
+running. [site/boards.json](../../../site/boards.json) is the editable content seed. It is deliberately
 separate from the native layout schema and from technical test fixtures.
 
 ## Draft configurations
