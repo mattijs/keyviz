@@ -30,10 +30,10 @@ keyboard data; do not bundle an entire GPL firmware corpus just for tests.
 | F03 ISO Enter | KLE/native + VIA | two overlapping rectangles -> one concave outline; no seam; notch not pickable |
 | F04 stepped Caps | KLE/native | base vs face visual hints, physical outline preserved |
 | F05 Planck-like grid | QMK/native | named variants, split/2u spacebar, order != coordinate sort |
-| F06 Corne-like split | QMK/native/KLE | disconnected halves, column stagger, rotated thumbs, negative coordinates |
-| F07 splayed ergonomic | Native/KLE | fractional pivots far from key, arbitrary degrees, bounds of extreme corners |
+| F06 Lily58 / Sonsei split | QMK/VIA/Vial/native | disconnected halves, column staggering, rotated groups, sparse position indices; synthetic negative coordinates |
+| F07 Dygma Sonsei ergonomics | Bazecor-derived native + synthetic native/KLE | noncentral group pivots ±10°, irregular thumb profile approximation; synthetic arbitrary-angle and fractional-pivot cases |
 | F08 Lily58-like | Native | noninteractive display decal, no positional index for decals |
-| F09 encoder pad | VIA/Vial/native | circle, turn-only vs push encoder, independent addresses |
+| F09 Adafruit MacroPad RP2040 | QMK/VIA/native + synthetic turn-only | circle, explicit e0 and push matrix, independent addresses, display decal |
 | F10 packed layout options | VIA/Vial | alternatives stored below/beside default, translate coverage, default & alternate same active extent |
 | F11 WKL/HHKB bottom | VIA/Vial | conditional blockers, duplicate inactive matrix coords, multi-choice labels |
 | F12 labels | KLE/native | 12 slots, unicode arrows/emoji, multiline, long/blank, font sizes, text escaping |
@@ -43,11 +43,24 @@ keyboard data; do not bundle an entire GPL firmware corpus just for tests.
 | F16 stress | Native synthetic 200 keys | performance, 3 synchronized views, high-DPR export |
 | F17 overlapping active | Native | diagnostic and deterministic topmost pick, mapping ambiguity |
 | F18 large IDs | future Vial | preserve 64-bit UID string precision, refuse unsafe numeric coercion |
+| F19 Meletrix Zoom65 Standard | QMK/VIA/native | top-right knob in staggered 65% layout, push address, blocker, arrow cluster, legacy VIA definition without e0 |
 
-Suggested real-world samples if rights verified: standard 60% ANSI/ISO,
-Planck, Corne, Lily58, Absolem-style splay, macropad with encoder, VIA WT60-D
-choice example. Find variants in pinned QMK/VIA repositories, not screenshots
-as geometry truth. The docs/examples pair is a tiny synthetic starting fixture.
+The [real keyboard fixture collection](../tests/fixtures/keyboards/README.md)
+contains eight scenarios: WT60-D ANSI, WT60-D ISO, Prophet WKL, Planck rev6,
+Lily58 rev1, Dygma Sonsei, Zoom65 Standard with rotary knob, and Adafruit
+MacroPad RP2040. Source files are pinned and independently licensed; see the
+[case manifest](../tests/fixtures/keyboards/cases.json) and
+[provenance](../tests/fixtures/keyboards/sources.json). Reference illustrations
+are generated offline, not actual renderer screenshots or blessed goldens.
+Sonsei uses approximate Bazecor diagram geometry, separate linked factory backup, synthetic backup-shaped input and
+sparse positional IDs; Zoom65's older VIA file lacks encoder metadata and does
+not match QMK by matrix. Preserve these discrepancies in adapter tests.
+The docs/examples pair remains a tiny synthetic starting fixture.
+
+Run `python3 tests/fixtures/keyboards/tools/verify_fixtures.py` for corpus
+integrity and structural assertions. Full conformance tests still need to be
+implemented as Keyviz is built. Keep synthetic malformed/rotation/turn-only
+fixtures in addition to real boards.
 
 ## Exact geometry and state contract tests
 

@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "id": "adafruit-macropad",
+  "name": "Adafruit MacroPad RP2040 – encoder and OLED",
+  "units": "u",
+  "defaultLayout": "default",
+  "layouts": [
+    {
+      "id": "default",
+      "elements": [
+        {
+          "id": "k0",
+          "kind": "encoder",
+          "pose": {
+            "x": 2,
+            "y": 0
+          },
+          "shape": {
+            "type": "circle",
+            "radius": 0.5,
+            "center": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 2
+          },
+          "source": {
+            "index": 0
+          },
+          "encoder": {
+            "kind": "encoder",
+            "index": 0
+          },
+          "legends": [
+            {
+              "text": "Vol",
+              "anchor": "center"
+            }
+          ]
+        },
+        {
+          "id": "k1",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 0
+          },
+          "source": {
+            "index": 1
+          }
+        },
+        {
+          "id": "k2",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 1
+          },
+          "source": {
+            "index": 2
+          }
+        },
+        {
+          "id": "k3",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 2
+          },
+          "source": {
+            "index": 3
+          }
+        },
+        {
+          "id": "k4",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 2
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 0
+          },
+          "source": {
+            "index": 4
+          }
+        },
+        {
+          "id": "k5",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 2
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 1
+          },
+          "source": {
+            "index": 5
+          }
+        },
+        {
+          "id": "k6",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 2
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 2
+          },
+          "source": {
+            "index": 6
+          }
+        },
+        {
+          "id": "k7",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 3
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 0
+          },
+          "source": {
+            "index": 7
+          }
+        },
+        {
+          "id": "k8",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 3
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 1
+          },
+          "source": {
+            "index": 8
+          }
+        },
+        {
+          "id": "k9",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 3
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 2
+          },
+          "source": {
+            "index": 9
+          }
+        },
+        {
+          "id": "k10",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 4
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 0
+          },
+          "source": {
+            "index": 10
+          }
+        },
+        {
+          "id": "k11",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 4
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 1
+          },
+          "source": {
+            "index": 11
+          }
+        },
+        {
+          "id": "k12",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 4
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 2
+          },
+          "source": {
+            "index": 12
+          }
+        },
+        {
+          "id": "oled",
+          "kind": "decal",
+          "pose": {
+            "x": 0,
+            "y": 0.2
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.8,
+            "h": 0.6
+          },
+          "legends": [
+            {
+              "text": "OLED",
+              "anchor": "center"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "notes": "Derived from QMK and VIA [0,2] explicit e0 push switch; OLED rectangle/knob diameter are illustrative."
+  }
+}

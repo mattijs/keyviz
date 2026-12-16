@@ -1,0 +1,1087 @@
+{
+  "schemaVersion": 1,
+  "id": "prophet-wkl",
+  "name": "Prophet WKL reference",
+  "units": "u",
+  "defaultLayout": "default",
+  "layouts": [
+    {
+      "id": "default",
+      "elements": [
+        {
+          "id": "p2",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 0
+          }
+        },
+        {
+          "id": "p3",
+          "kind": "key",
+          "pose": {
+            "x": 3.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 1
+          }
+        },
+        {
+          "id": "p4",
+          "kind": "key",
+          "pose": {
+            "x": 4.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 2
+          }
+        },
+        {
+          "id": "p5",
+          "kind": "key",
+          "pose": {
+            "x": 5.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "id": "p6",
+          "kind": "key",
+          "pose": {
+            "x": 6.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "id": "p7",
+          "kind": "key",
+          "pose": {
+            "x": 7.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 5
+          }
+        },
+        {
+          "id": "p8",
+          "kind": "key",
+          "pose": {
+            "x": 8.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 6
+          }
+        },
+        {
+          "id": "p9",
+          "kind": "key",
+          "pose": {
+            "x": 9.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 7
+          }
+        },
+        {
+          "id": "p10",
+          "kind": "key",
+          "pose": {
+            "x": 10.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 8
+          }
+        },
+        {
+          "id": "p11",
+          "kind": "key",
+          "pose": {
+            "x": 11.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 9
+          }
+        },
+        {
+          "id": "p12",
+          "kind": "key",
+          "pose": {
+            "x": 12.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 10
+          }
+        },
+        {
+          "id": "p13",
+          "kind": "key",
+          "pose": {
+            "x": 13.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 11
+          }
+        },
+        {
+          "id": "p14",
+          "kind": "key",
+          "pose": {
+            "x": 14.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 12
+          }
+        },
+        {
+          "id": "p16",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 0
+          }
+        },
+        {
+          "id": "p17",
+          "kind": "key",
+          "pose": {
+            "x": 4.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 1
+          }
+        },
+        {
+          "id": "p18",
+          "kind": "key",
+          "pose": {
+            "x": 5.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 2
+          }
+        },
+        {
+          "id": "p19",
+          "kind": "key",
+          "pose": {
+            "x": 6.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 3
+          }
+        },
+        {
+          "id": "p20",
+          "kind": "key",
+          "pose": {
+            "x": 7.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 4
+          }
+        },
+        {
+          "id": "p21",
+          "kind": "key",
+          "pose": {
+            "x": 8.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 5
+          }
+        },
+        {
+          "id": "p22",
+          "kind": "key",
+          "pose": {
+            "x": 9.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 6
+          }
+        },
+        {
+          "id": "p23",
+          "kind": "key",
+          "pose": {
+            "x": 10.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 7
+          }
+        },
+        {
+          "id": "p24",
+          "kind": "key",
+          "pose": {
+            "x": 11.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 8
+          }
+        },
+        {
+          "id": "p25",
+          "kind": "key",
+          "pose": {
+            "x": 12.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 9
+          }
+        },
+        {
+          "id": "p26",
+          "kind": "key",
+          "pose": {
+            "x": 13.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 10
+          }
+        },
+        {
+          "id": "p27",
+          "kind": "key",
+          "pose": {
+            "x": 14.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 11
+          }
+        },
+        {
+          "id": "p28",
+          "kind": "key",
+          "pose": {
+            "x": 15.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 12
+          }
+        },
+        {
+          "id": "p31",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.75,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 0
+          }
+        },
+        {
+          "id": "p32",
+          "kind": "key",
+          "pose": {
+            "x": 4.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 1
+          }
+        },
+        {
+          "id": "p33",
+          "kind": "key",
+          "pose": {
+            "x": 5.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 2
+          }
+        },
+        {
+          "id": "p34",
+          "kind": "key",
+          "pose": {
+            "x": 6.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 3
+          }
+        },
+        {
+          "id": "p35",
+          "kind": "key",
+          "pose": {
+            "x": 7.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 4
+          }
+        },
+        {
+          "id": "p36",
+          "kind": "key",
+          "pose": {
+            "x": 8.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 5
+          }
+        },
+        {
+          "id": "p37",
+          "kind": "key",
+          "pose": {
+            "x": 9.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 6
+          }
+        },
+        {
+          "id": "p38",
+          "kind": "key",
+          "pose": {
+            "x": 10.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 7
+          }
+        },
+        {
+          "id": "p39",
+          "kind": "key",
+          "pose": {
+            "x": 11.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 8
+          }
+        },
+        {
+          "id": "p40",
+          "kind": "key",
+          "pose": {
+            "x": 12.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 9
+          }
+        },
+        {
+          "id": "p41",
+          "kind": "key",
+          "pose": {
+            "x": 13.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 10
+          }
+        },
+        {
+          "id": "p42",
+          "kind": "key",
+          "pose": {
+            "x": 14.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 11
+          }
+        },
+        {
+          "id": "p48",
+          "kind": "key",
+          "pose": {
+            "x": 4.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 2
+          }
+        },
+        {
+          "id": "p49",
+          "kind": "key",
+          "pose": {
+            "x": 5.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 3
+          }
+        },
+        {
+          "id": "p50",
+          "kind": "key",
+          "pose": {
+            "x": 6.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 4
+          }
+        },
+        {
+          "id": "p51",
+          "kind": "key",
+          "pose": {
+            "x": 7.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 5
+          }
+        },
+        {
+          "id": "p52",
+          "kind": "key",
+          "pose": {
+            "x": 8.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "id": "p53",
+          "kind": "key",
+          "pose": {
+            "x": 9.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 7
+          }
+        },
+        {
+          "id": "p54",
+          "kind": "key",
+          "pose": {
+            "x": 10.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 8
+          }
+        },
+        {
+          "id": "p55",
+          "kind": "key",
+          "pose": {
+            "x": 11.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 9
+          }
+        },
+        {
+          "id": "p56",
+          "kind": "key",
+          "pose": {
+            "x": 12.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 10
+          }
+        },
+        {
+          "id": "p57",
+          "kind": "key",
+          "pose": {
+            "x": 13.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 11
+          }
+        },
+        {
+          "id": "p30",
+          "kind": "key",
+          "pose": {
+            "x": 16.0,
+            "y": 2.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 13
+          }
+        },
+        {
+          "id": "p44",
+          "kind": "key",
+          "pose": {
+            "x": 15.25,
+            "y": 3.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 2.25,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 2,
+            "col": 13
+          }
+        },
+        {
+          "id": "p60",
+          "kind": "key",
+          "pose": {
+            "x": 14.75,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 2.75,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 12
+          }
+        },
+        {
+          "id": "p75",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 0
+          }
+        },
+        {
+          "id": "p76",
+          "kind": "blocker",
+          "pose": {
+            "x": 4.0,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          }
+        },
+        {
+          "id": "p77",
+          "kind": "key",
+          "pose": {
+            "x": 5.0,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 2
+          }
+        },
+        {
+          "id": "p78",
+          "kind": "key",
+          "pose": {
+            "x": 6.5,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 7,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 6
+          }
+        },
+        {
+          "id": "p79",
+          "kind": "key",
+          "pose": {
+            "x": 13.5,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 10
+          }
+        },
+        {
+          "id": "p80",
+          "kind": "blocker",
+          "pose": {
+            "x": 15.0,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          }
+        },
+        {
+          "id": "p81",
+          "kind": "key",
+          "pose": {
+            "x": 16.0,
+            "y": 5.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.5,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 4,
+            "col": 12
+          }
+        },
+        {
+          "id": "p15",
+          "kind": "key",
+          "pose": {
+            "x": 15.5,
+            "y": 1.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 2,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 13
+          }
+        },
+        {
+          "id": "p45",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 4.25
+          },
+          "shape": {
+            "type": "rect",
+            "w": 2.25,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 3,
+            "col": 0
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "notes": "Derived from pinned VIA option choices 0:1, 1:1, 2:2, 3:0, 4:1 by axis-aligned group translation. 58 active matrix keys and two blockers. Validate against VIA before using as a golden; raw VIA JSON is authoritative."
+  }
+}

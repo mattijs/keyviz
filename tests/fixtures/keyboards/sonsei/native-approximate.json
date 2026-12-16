@@ -1,0 +1,1921 @@
+{
+  "schemaVersion": 1,
+  "id": "dygma-sonsei",
+  "name": "Dygma Sonsei – Bazecor diagram geometry",
+  "units": "u",
+  "defaultLayout": "sonsei",
+  "layouts": [
+    {
+      "id": "sonsei",
+      "elements": [
+        {
+          "id": "k0",
+          "kind": "key",
+          "pose": {
+            "x": 1.6153846153846154,
+            "y": 1.7076923076923076,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "0",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 0,
+            "rawId": "LED 0"
+          }
+        },
+        {
+          "id": "k1",
+          "kind": "key",
+          "pose": {
+            "x": 2.6307692307692307,
+            "y": 1.7076923076923076,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "1",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 1,
+            "rawId": "LED 1"
+          }
+        },
+        {
+          "id": "k2",
+          "kind": "key",
+          "pose": {
+            "x": 3.6307692307692307,
+            "y": 1.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "2",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 2,
+            "rawId": "LED 2"
+          }
+        },
+        {
+          "id": "k3",
+          "kind": "key",
+          "pose": {
+            "x": 4.630769230769231,
+            "y": 1.0923076923076922,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "3",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 3,
+            "rawId": "LED 3"
+          }
+        },
+        {
+          "id": "k4",
+          "kind": "key",
+          "pose": {
+            "x": 5.630769230769231,
+            "y": 1.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "4",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 4,
+            "rawId": "LED 4"
+          }
+        },
+        {
+          "id": "k5",
+          "kind": "key",
+          "pose": {
+            "x": 6.630769230769231,
+            "y": 1.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "5",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 5,
+            "rawId": "LED 5"
+          }
+        },
+        {
+          "id": "k6",
+          "kind": "key",
+          "pose": {
+            "x": 12.046153846153846,
+            "y": 1.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "6",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 6,
+            "rawId": "LED 6"
+          }
+        },
+        {
+          "id": "k7",
+          "kind": "key",
+          "pose": {
+            "x": 13.046153846153846,
+            "y": 1.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "7",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 7,
+            "rawId": "LED 7"
+          }
+        },
+        {
+          "id": "k8",
+          "kind": "key",
+          "pose": {
+            "x": 14.046153846153846,
+            "y": 1.0923076923076922,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "8",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 8,
+            "rawId": "LED 8"
+          }
+        },
+        {
+          "id": "k9",
+          "kind": "key",
+          "pose": {
+            "x": 15.046153846153846,
+            "y": 1.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "9",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 9,
+            "rawId": "LED 9"
+          }
+        },
+        {
+          "id": "k10",
+          "kind": "key",
+          "pose": {
+            "x": 16.046153846153846,
+            "y": 1.7076923076923076,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "10",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 10,
+            "rawId": "LED 10"
+          }
+        },
+        {
+          "id": "k11",
+          "kind": "key",
+          "pose": {
+            "x": 17.03076923076923,
+            "y": 1.7076923076923076,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "11",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 11,
+            "rawId": "LED 11"
+          }
+        },
+        {
+          "id": "k12",
+          "kind": "key",
+          "pose": {
+            "x": 1.6153846153846154,
+            "y": 2.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "12",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 12,
+            "rawId": "LED 12"
+          }
+        },
+        {
+          "id": "k13",
+          "kind": "key",
+          "pose": {
+            "x": 2.6307692307692307,
+            "y": 2.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "13",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 13,
+            "rawId": "LED 13"
+          }
+        },
+        {
+          "id": "k14",
+          "kind": "key",
+          "pose": {
+            "x": 3.6307692307692307,
+            "y": 2.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "14",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 14,
+            "rawId": "LED 14"
+          }
+        },
+        {
+          "id": "k15",
+          "kind": "key",
+          "pose": {
+            "x": 4.630769230769231,
+            "y": 2.1076923076923078,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "15",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 15,
+            "rawId": "LED 15"
+          }
+        },
+        {
+          "id": "k16",
+          "kind": "key",
+          "pose": {
+            "x": 5.630769230769231,
+            "y": 2.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "16",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 16,
+            "rawId": "LED 16"
+          }
+        },
+        {
+          "id": "k17",
+          "kind": "key",
+          "pose": {
+            "x": 6.630769230769231,
+            "y": 2.353846153846154,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "17",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 17,
+            "rawId": "LED 17"
+          }
+        },
+        {
+          "id": "k18",
+          "kind": "key",
+          "pose": {
+            "x": 12.046153846153846,
+            "y": 2.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "18",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 18,
+            "rawId": "LED 18"
+          }
+        },
+        {
+          "id": "k19",
+          "kind": "key",
+          "pose": {
+            "x": 13.046153846153846,
+            "y": 2.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "19",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 19,
+            "rawId": "LED 19"
+          }
+        },
+        {
+          "id": "k20",
+          "kind": "key",
+          "pose": {
+            "x": 14.046153846153846,
+            "y": 2.1076923076923078,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "20",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 20,
+            "rawId": "LED 20"
+          }
+        },
+        {
+          "id": "k21",
+          "kind": "key",
+          "pose": {
+            "x": 15.046153846153846,
+            "y": 2.353846153846154,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "21",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 21,
+            "rawId": "LED 21"
+          }
+        },
+        {
+          "id": "k22",
+          "kind": "key",
+          "pose": {
+            "x": 16.046153846153846,
+            "y": 2.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "22",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 22,
+            "rawId": "LED 22"
+          }
+        },
+        {
+          "id": "k23",
+          "kind": "key",
+          "pose": {
+            "x": 17.03076923076923,
+            "y": 2.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "23",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 23,
+            "rawId": "LED 23"
+          }
+        },
+        {
+          "id": "k24",
+          "kind": "key",
+          "pose": {
+            "x": 1.6153846153846154,
+            "y": 3.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "24",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 24,
+            "rawId": "LED 24"
+          }
+        },
+        {
+          "id": "k25",
+          "kind": "key",
+          "pose": {
+            "x": 2.6307692307692307,
+            "y": 3.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "25",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 25,
+            "rawId": "LED 25"
+          }
+        },
+        {
+          "id": "k26",
+          "kind": "key",
+          "pose": {
+            "x": 3.6307692307692307,
+            "y": 3.3384615384615386,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "26",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 26,
+            "rawId": "LED 26"
+          }
+        },
+        {
+          "id": "k27",
+          "kind": "key",
+          "pose": {
+            "x": 4.630769230769231,
+            "y": 3.123076923076923,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "27",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 27,
+            "rawId": "LED 27"
+          }
+        },
+        {
+          "id": "k28",
+          "kind": "key",
+          "pose": {
+            "x": 5.630769230769231,
+            "y": 3.3384615384615386,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "28",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 28,
+            "rawId": "LED 28"
+          }
+        },
+        {
+          "id": "k29",
+          "kind": "key",
+          "pose": {
+            "x": 6.630769230769231,
+            "y": 3.3384615384615386,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "29",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 29,
+            "rawId": "LED 29"
+          }
+        },
+        {
+          "id": "k30",
+          "kind": "key",
+          "pose": {
+            "x": 12.046153846153846,
+            "y": 3.3384615384615386,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "30",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 30,
+            "rawId": "LED 30"
+          }
+        },
+        {
+          "id": "k31",
+          "kind": "key",
+          "pose": {
+            "x": 13.046153846153846,
+            "y": 3.3384615384615386,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "31",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 31,
+            "rawId": "LED 31"
+          }
+        },
+        {
+          "id": "k32",
+          "kind": "key",
+          "pose": {
+            "x": 14.046153846153846,
+            "y": 3.123076923076923,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "32",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 32,
+            "rawId": "LED 32"
+          }
+        },
+        {
+          "id": "k33",
+          "kind": "key",
+          "pose": {
+            "x": 15.046153846153846,
+            "y": 3.3384615384615386,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "33",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 33,
+            "rawId": "LED 33"
+          }
+        },
+        {
+          "id": "k34",
+          "kind": "key",
+          "pose": {
+            "x": 16.046153846153846,
+            "y": 3.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "34",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 34,
+            "rawId": "LED 34"
+          }
+        },
+        {
+          "id": "k35",
+          "kind": "key",
+          "pose": {
+            "x": 17.03076923076923,
+            "y": 3.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "35",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 35,
+            "rawId": "LED 35"
+          }
+        },
+        {
+          "id": "k36",
+          "kind": "key",
+          "pose": {
+            "x": 1.6153846153846154,
+            "y": 4.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "36",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 36,
+            "rawId": "LED 36"
+          }
+        },
+        {
+          "id": "k37",
+          "kind": "key",
+          "pose": {
+            "x": 2.6307692307692307,
+            "y": 4.707692307692308,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "37",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 37,
+            "rawId": "LED 37"
+          }
+        },
+        {
+          "id": "k38",
+          "kind": "key",
+          "pose": {
+            "x": 3.6307692307692307,
+            "y": 4.338461538461538,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "38",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 38,
+            "rawId": "LED 38"
+          }
+        },
+        {
+          "id": "k39",
+          "kind": "key",
+          "pose": {
+            "x": 4.630769230769231,
+            "y": 4.123076923076923,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "39",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 39,
+            "rawId": "LED 39"
+          }
+        },
+        {
+          "id": "k40",
+          "kind": "key",
+          "pose": {
+            "x": 5.630769230769231,
+            "y": 4.338461538461538,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "40",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 40,
+            "rawId": "LED 40"
+          }
+        },
+        {
+          "id": "k41",
+          "kind": "key",
+          "pose": {
+            "x": 6.630769230769231,
+            "y": 4.338461538461538,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "41",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 41,
+            "rawId": "LED 41"
+          }
+        },
+        {
+          "id": "k42",
+          "kind": "key",
+          "pose": {
+            "x": 12.046153846153846,
+            "y": 4.338461538461538,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "42",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 42,
+            "rawId": "LED 42"
+          }
+        },
+        {
+          "id": "k43",
+          "kind": "key",
+          "pose": {
+            "x": 13.046153846153846,
+            "y": 4.338461538461538,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "43",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 43,
+            "rawId": "LED 43"
+          }
+        },
+        {
+          "id": "k44",
+          "kind": "key",
+          "pose": {
+            "x": 14.046153846153846,
+            "y": 4.123076923076923,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "44",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 44,
+            "rawId": "LED 44"
+          }
+        },
+        {
+          "id": "k45",
+          "kind": "key",
+          "pose": {
+            "x": 15.046153846153846,
+            "y": 4.338461538461538,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "45",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 45,
+            "rawId": "LED 45"
+          }
+        },
+        {
+          "id": "k46",
+          "kind": "key",
+          "pose": {
+            "x": 16.046153846153846,
+            "y": 4.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "46",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 46,
+            "rawId": "LED 46"
+          }
+        },
+        {
+          "id": "k47",
+          "kind": "key",
+          "pose": {
+            "x": 17.03076923076923,
+            "y": 4.707692307692308,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "47",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 47,
+            "rawId": "LED 47"
+          }
+        },
+        {
+          "id": "k48",
+          "kind": "key",
+          "pose": {
+            "x": 5.030769230769231,
+            "y": 5.338461538461538,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "48",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 48,
+            "rawId": "LED 48"
+          }
+        },
+        {
+          "id": "k49",
+          "kind": "key",
+          "pose": {
+            "x": 6.0,
+            "y": 5.384615384615385,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "49",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 49,
+            "rawId": "LED 49"
+          }
+        },
+        {
+          "id": "k50",
+          "kind": "key",
+          "pose": {
+            "x": 6.907692307692308,
+            "y": 5.4,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "50",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 50,
+            "rawId": "LED 50"
+          }
+        },
+        {
+          "id": "k51",
+          "kind": "key",
+          "pose": {
+            "x": 7.6461538461538465,
+            "y": 5.7384615384615385,
+            "angle": 10,
+            "pivot": {
+              "x": 4.923076923076923,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "51",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "group": "left",
+          "source": {
+            "index": 51,
+            "rawId": "LED 51"
+          }
+        },
+        {
+          "id": "k56",
+          "kind": "key",
+          "pose": {
+            "x": 10.738461538461538,
+            "y": 5.723076923076923,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "56",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 56,
+            "rawId": "LED 52"
+          }
+        },
+        {
+          "id": "k57",
+          "kind": "key",
+          "pose": {
+            "x": 11.507692307692308,
+            "y": 5.384615384615385,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "57",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 57,
+            "rawId": "LED 53"
+          }
+        },
+        {
+          "id": "k58",
+          "kind": "key",
+          "pose": {
+            "x": 12.569230769230769,
+            "y": 5.369230769230769,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "58",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 58,
+            "rawId": "LED 54"
+          }
+        },
+        {
+          "id": "k59",
+          "kind": "key",
+          "pose": {
+            "x": 13.63076923076923,
+            "y": 5.369230769230769,
+            "angle": -10,
+            "pivot": {
+              "x": 14.76923076923077,
+              "y": 10.461538461538462
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 0.8769230769230769,
+            "h": 0.8769230769230769
+          },
+          "legends": [
+            {
+              "text": "59",
+              "anchor": "center"
+            }
+          ],
+          "address": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "group": "right",
+          "source": {
+            "index": 59,
+            "rawId": "LED 55"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "notes": "Derived from Bazecor Lens geometry-sonsei.ts and Keymap.jsx group rotations. 65 pixels/u inferred pitch; 57px rectangular caps approximate special thumb profiles. Source indices 52–55 are empty, right thumbs 56–59. Not calibrated CAD geometry."
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "wt60-ansi",
+      "folder": "wt60-d",
+      "fixtureIds": [
+        "F02",
+        "F10"
+      ],
+      "qmkLayout": "LAYOUT_60_ansi",
+      "viaChoices": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "expected": {
+        "activeSwitches": 61,
+        "widthU": 15,
+        "heightU": 5
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json",
+        "ansi-derived.kle.json"
+      ],
+      "reference": "ansi-reference.svg"
+    },
+    {
+      "id": "wt60-iso",
+      "folder": "wt60-d",
+      "fixtureIds": [
+        "F03",
+        "F10"
+      ],
+      "qmkLayout": "LAYOUT_60_iso",
+      "viaChoices": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 0,
+        "4": 0
+      },
+      "expected": {
+        "activeSwitches": 62,
+        "widthU": 15,
+        "heightU": 5
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json",
+        "iso-derived.kle.json"
+      ],
+      "reference": "iso-reference.svg",
+      "note": "QMK tall rectangular enter; VIA and derived KLE have additional upper rectangle. Compare identity/order separately from full outline."
+    },
+    {
+      "id": "prophet-wkl",
+      "folder": "prophet",
+      "fixtureIds": [
+        "F10",
+        "F11"
+      ],
+      "viaChoices": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0,
+        "4": 1
+      },
+      "expected": {
+        "activeSwitches": 58,
+        "blockers": 2,
+        "viaRawElements": 82
+      },
+      "files": [
+        "via-v3.json",
+        "native-wkl-reference.json"
+      ],
+      "reference": "reference.svg",
+      "note": "Choice IDs follow pinned data, not assumptions from displayed option names."
+    },
+    {
+      "id": "planck-rev6",
+      "folder": "planck-rev6",
+      "fixtureIds": [
+        "F05"
+      ],
+      "qmkLayout": "LAYOUT_planck_1x2uC",
+      "viaChoices": {
+        "0": 0
+      },
+      "expected": {
+        "activeSwitches": 47,
+        "widthU": 12,
+        "heightU": 4,
+        "viaChoiceSwitchCounts": [
+          47,
+          48,
+          46,
+          44
+        ]
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json"
+      ],
+      "reference": "reference.svg"
+    },
+    {
+      "id": "lily58",
+      "folder": "lily58",
+      "fixtureIds": [
+        "F06",
+        "F08"
+      ],
+      "qmkLayout": "LAYOUT",
+      "expected": {
+        "activeSwitches": 58,
+        "matrixRows": 10,
+        "matrixCols": 6,
+        "illustrativeDisplayDecals": 2
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json",
+        "vial.json",
+        "native-display-overlay.json"
+      ],
+      "reference": "reference.svg"
+    },
+    {
+      "id": "dygma-sonsei",
+      "folder": "sonsei",
+      "fixtureIds": [
+        "F06",
+        "F07",
+        "F13"
+      ],
+      "expected": {
+        "activeSwitches": 56,
+        "physicalPositionSlots": 60,
+        "missingPositionIndices": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "leftThumbIndices": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "rightThumbIndices": [
+          56,
+          57,
+          58,
+          59
+        ],
+        "rightThumbLedIndices": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "syntheticLayers": 10,
+        "syntheticKeycodeTokens": 600
+      },
+      "files": [
+        "source-geometry.ts",
+        "backup-shape-synthetic.json",
+        "native-approximate.json",
+        "native-keymap-synthetic.json"
+      ],
+      "reference": "reference.svg",
+      "note": "Approximate visualization geometry; public factory backup is linked in README, not copied. Synthetic test tokens/layer names and key/LED indices, no device identifiers or real user mappings."
+    },
+    {
+      "id": "zoom65-standard",
+      "folder": "zoom65",
+      "fixtureIds": [
+        "F09",
+        "F10",
+        "F19"
+      ],
+      "qmkLayout": "LAYOUT_65_ansi_blocker",
+      "expected": {
+        "activeSwitchesIncludingPush": 67,
+        "normalKeys": 66,
+        "encoders": 1,
+        "encoderIndex": 0,
+        "pushMatrix": [
+          0,
+          14
+        ],
+        "viaRawElements": 78,
+        "viaDefaultElements": 69
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json",
+        "native-knob.json"
+      ],
+      "reference": "reference.svg",
+      "note": "Older VIA dialect has different matrix and extra entries, no e0; do not equate it to QMK/natively enhanced board."
+    },
+    {
+      "id": "adafruit-macropad",
+      "folder": "adafruit-macropad",
+      "fixtureIds": [
+        "F09"
+      ],
+      "qmkLayout": "LAYOUT",
+      "expected": {
+        "activeSwitchesIncludingPush": 13,
+        "normalKeys": 12,
+        "encoders": 1,
+        "encoderIndex": 0,
+        "pushMatrix": [
+          0,
+          2
+        ],
+        "illustrativeDisplayDecals": 1
+      },
+      "files": [
+        "qmk-keyboard.json",
+        "via-v3.json",
+        "native-knob-display.json"
+      ],
+      "reference": "reference.svg"
+    }
+  ]
+}

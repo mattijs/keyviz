@@ -38,7 +38,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
 - [ ] P0.5 Run S03 validation spike; choose source of truth for JSON Schema and
       TypeScript. Establish error/result contract.
 - [ ] P0.6 Add first synthetic fixtures F01/F03/F06/F15 and fixture provenance
-      manifest. Confirm test setup independent of framework.
+      manifest. Integrate the already collected [real keyboard corpus](../tests/fixtures/keyboards/README.md); run its separate structural verification. Confirm test setup independent of framework.
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
   committed decision records, no speculative runtime dependencies.
 
@@ -109,7 +109,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
       optional blockers and incomplete choices. Diagnose unsupported cases.
 - [ ] P5.3 Encoder body and turn address separate from optional push matrix;
       noninteractive decals, mapping diagnostics.
-- [ ] P5.4 Variant selection in controller and test harness; fixture F09–F11
+- [ ] P5.4 Variant selection in controller and test harness; fixtures F09–F11 and F19
       assures selection sync and bounds without inactive keys.
 - Gate: tested documented supported VIA/Vial examples, no misleading unsupported
   variant placement; same scene across backends (R06).
@@ -147,7 +147,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
 
 ## M8+ — Optional extensions, prioritized independently
 
-1. Logical import QMK keymap JSON, VIA and Vial saves; board resolution and
+1. Logical import QMK keymap JSON, VIA and Vial saves, Bazecor Sonsei backups; board resolution and
    identity; catalogs and tap/hold/transparent labels.
 2. Local keycap assets and sprites, nine-slice/tint/size policy; texture painter
    across HTML/Canvas, fallback for irregular caps.

@@ -52,6 +52,7 @@ Partial imports are explicit opt-in in a later release; no fatal result mounts.
 | QMK saved keymap | keyboard/layout/layers | requires resolved geometry | M8 |
 | VIA saved keymap | matrix or layout-specific mapping | requires matching definition | M8 |
 | Vial .vil | saved mapping with identity/config | requires matching definition and dialect | M8 |
+| Bazecor Sonsei factory backup | numeric keymap custom slots + separate physical geometry | native fixtures first; dedicated binding adapter later | M8 |
 | ZMK physical layouts | Devicetree key-attribute tuples | future parser or explicit JSON conversion | M8+ |
 | Keymap Drawer YAML | physical layout/mapping/combos | later optional adapter | M8+ |
 | Ergogen YAML/JSON, KiCad PCB | parametric geometry / footprints | offline conversion, not direct parsing initially | M8+ |
@@ -173,6 +174,26 @@ firmware keycode strings/numeric representation; optional keycode catalog
 formats legends but is not firmware interpretation. Explicit transparent/no-op
 states; unknown code shown raw. Refuse automatic association based on similar
 key count or matrix extents. Document versions and mapping diagnostics.
+
+## Dygma Sonsei / Bazecor
+
+The [Sonsei fixture](../tests/fixtures/keyboards/sonsei/) documents Bazecor's
+separate Lens geometry source and linked public factory backup (a synthetic backup-shaped fixture is committed instead). The factory backup's
+`keymap.custom` has 10 layers of 60 position slots, but only 56 physical keys:
+indices 52–55 are holes; right thumbs physical 56–59 map to LED indices 52–55.
+Use explicit positional target IDs, not LED order or visible-key count, and
+preserve raw numeric codes without evaluating macros or guessing keycodes.
+Geometry is not embedded in a backup. The derived native fixture is usable
+without a new adapter; actual Bazecor import belongs to the logical mapping
+extension. Group transforms and special thumb outlines need independent
+visual checks; current rectangular cap geometry is approximate.
+
+For the [Zoom65 Standard](../tests/fixtures/keyboards/zoom65/), QMK metadata
+indicates one rotary encoder; its ANSI blocker layout has top-right push
+matrix [0,14], but a rectangular source key. Derived native fixture explicitly
+adds the circle/turn index. The older VIA file uses a different matrix and
+no e0 label: surface that limitation rather than infer address equivalence.
+Adafruit MacroPad supplies a real explicit VIA encoder marker.
 
 ## Future ZMK, Ergogen, KiCad
 

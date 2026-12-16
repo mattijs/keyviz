@@ -1,0 +1,4546 @@
+{
+  "schemaVersion": 1,
+  "layoutId": "dygma-sonsei",
+  "layers": [
+    {
+      "id": "0",
+      "name": "Synthetic layer 0",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1000"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1001"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1002"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1003"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1004"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1005"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1006"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1007"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1008"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1009"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1010"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1011"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1012"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1013"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1014"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1015"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1016"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1017"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1018"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1019"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1020"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1021"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1022"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1023"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1024"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1025"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1026"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1027"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1028"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1029"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1030"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1031"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1032"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1033"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1034"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1035"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1036"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1037"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1038"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1039"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1040"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1041"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1042"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1043"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1044"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1045"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1046"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1047"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1048"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1049"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1050"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1051"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1056"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1057"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1058"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1059"
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Synthetic layer 1",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1060"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1061"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1062"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1063"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1064"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1065"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1066"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1067"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1068"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1069"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1070"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1071"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1072"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1073"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1074"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1075"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1076"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1077"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1078"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1079"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1080"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1081"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1082"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1083"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1084"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1085"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1086"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1087"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1088"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1089"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1090"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1091"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1092"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1093"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1094"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1095"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1096"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1097"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1098"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1099"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1100"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1101"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1102"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1103"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1104"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1105"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1106"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1107"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1108"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1109"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1110"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1111"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1116"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1117"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1118"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1119"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Synthetic layer 2",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1120"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1121"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1122"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1123"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1124"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1125"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1126"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1127"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1128"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1129"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1130"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1131"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1132"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1133"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1134"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1135"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1136"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1137"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1138"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1139"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1140"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1141"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1142"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1143"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1144"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1145"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1146"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1147"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1148"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1149"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1150"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1151"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1152"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1153"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1154"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1155"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1156"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1157"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1158"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1159"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1160"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1161"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1162"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1163"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1164"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1165"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1166"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1167"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1168"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1169"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1170"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1171"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1176"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1177"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1178"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1179"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Synthetic layer 3",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1180"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1181"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1182"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1183"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1184"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1185"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1186"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1187"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1188"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1189"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1190"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1191"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1192"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1193"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1194"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1195"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1196"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1197"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1198"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1199"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1200"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1201"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1202"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1203"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1204"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1205"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1206"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1207"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1208"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1209"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1210"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1211"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1212"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1213"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1214"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1215"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1216"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1217"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1218"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1219"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1220"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1221"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1222"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1223"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1224"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1225"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1226"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1227"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1228"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1229"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1230"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1231"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1236"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1237"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1238"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1239"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Synthetic layer 4",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1240"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1241"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1242"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1243"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1244"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1245"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1246"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1247"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1248"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1249"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1250"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1251"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1252"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1253"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1254"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1255"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1256"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1257"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1258"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1259"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1260"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1261"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1262"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1263"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1264"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1265"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1266"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1267"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1268"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1269"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1270"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1271"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1272"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1273"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1274"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1275"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1276"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1277"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1278"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1279"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1280"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1281"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1282"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1283"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1284"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1285"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1286"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1287"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1288"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1289"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1290"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1291"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1296"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1297"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1298"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1299"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Synthetic layer 5",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1300"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1301"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1302"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1303"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1304"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1305"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1306"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1307"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1308"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1309"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1310"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1311"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1312"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1313"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1314"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1315"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1316"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1317"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1318"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1319"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1320"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1321"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1322"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1323"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1324"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1325"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1326"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1327"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1328"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1329"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1330"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1331"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1332"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1333"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1334"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1335"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1336"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1337"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1338"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1339"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1340"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1341"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1342"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1343"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1344"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1345"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1346"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1347"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1348"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1349"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1350"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1351"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1356"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1357"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1358"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1359"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Synthetic layer 6",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1360"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1361"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1362"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1363"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1364"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1365"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1366"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1367"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1368"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1369"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1370"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1371"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1372"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1373"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1374"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1375"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1376"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1377"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1378"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1379"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1380"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1381"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1382"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1383"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1384"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1385"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1386"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1387"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1388"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1389"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1390"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1391"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1392"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1393"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1394"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1395"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1396"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1397"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1398"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1399"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1400"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1401"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1402"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1403"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1404"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1405"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1406"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1407"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1408"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1409"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1410"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1411"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1416"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1417"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1418"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1419"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "Synthetic layer 7",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1420"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1421"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1422"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1423"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1424"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1425"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1426"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1427"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1428"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1429"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1430"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1431"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1432"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1433"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1434"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1435"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1436"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1437"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1438"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1439"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1440"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1441"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1442"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1443"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1444"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1445"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1446"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1447"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1448"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1449"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1450"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1451"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1452"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1453"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1454"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1455"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1456"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1457"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1458"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1459"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1460"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1461"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1462"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1463"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1464"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1465"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1466"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1467"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1468"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1469"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1470"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1471"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1476"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1477"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1478"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1479"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "Synthetic layer 8",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1480"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1481"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1482"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1483"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1484"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1485"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1486"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1487"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1488"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1489"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1490"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1491"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1492"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1493"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1494"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1495"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1496"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1497"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1498"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1499"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1500"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1501"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1502"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1503"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1504"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1505"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1506"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1507"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1508"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1509"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1510"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1511"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1512"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1513"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1514"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1515"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1516"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1517"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1518"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1519"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1520"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1521"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1522"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1523"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1524"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1525"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1526"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1527"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1528"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1529"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1530"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1531"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1536"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1537"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1538"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1539"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "Synthetic layer 9",
+      "bindings": [
+        {
+          "target": {
+            "kind": "position",
+            "index": 0,
+            "layout": "sonsei"
+          },
+          "raw": "1540"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 1,
+            "layout": "sonsei"
+          },
+          "raw": "1541"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 2,
+            "layout": "sonsei"
+          },
+          "raw": "1542"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 3,
+            "layout": "sonsei"
+          },
+          "raw": "1543"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 4,
+            "layout": "sonsei"
+          },
+          "raw": "1544"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 5,
+            "layout": "sonsei"
+          },
+          "raw": "1545"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 6,
+            "layout": "sonsei"
+          },
+          "raw": "1546"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 7,
+            "layout": "sonsei"
+          },
+          "raw": "1547"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 8,
+            "layout": "sonsei"
+          },
+          "raw": "1548"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 9,
+            "layout": "sonsei"
+          },
+          "raw": "1549"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 10,
+            "layout": "sonsei"
+          },
+          "raw": "1550"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 11,
+            "layout": "sonsei"
+          },
+          "raw": "1551"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 12,
+            "layout": "sonsei"
+          },
+          "raw": "1552"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 13,
+            "layout": "sonsei"
+          },
+          "raw": "1553"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 14,
+            "layout": "sonsei"
+          },
+          "raw": "1554"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 15,
+            "layout": "sonsei"
+          },
+          "raw": "1555"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 16,
+            "layout": "sonsei"
+          },
+          "raw": "1556"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 17,
+            "layout": "sonsei"
+          },
+          "raw": "1557"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 18,
+            "layout": "sonsei"
+          },
+          "raw": "1558"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 19,
+            "layout": "sonsei"
+          },
+          "raw": "1559"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 20,
+            "layout": "sonsei"
+          },
+          "raw": "1560"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 21,
+            "layout": "sonsei"
+          },
+          "raw": "1561"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 22,
+            "layout": "sonsei"
+          },
+          "raw": "1562"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 23,
+            "layout": "sonsei"
+          },
+          "raw": "1563"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 24,
+            "layout": "sonsei"
+          },
+          "raw": "1564"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 25,
+            "layout": "sonsei"
+          },
+          "raw": "1565"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 26,
+            "layout": "sonsei"
+          },
+          "raw": "1566"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 27,
+            "layout": "sonsei"
+          },
+          "raw": "1567"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 28,
+            "layout": "sonsei"
+          },
+          "raw": "1568"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 29,
+            "layout": "sonsei"
+          },
+          "raw": "1569"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 30,
+            "layout": "sonsei"
+          },
+          "raw": "1570"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 31,
+            "layout": "sonsei"
+          },
+          "raw": "1571"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 32,
+            "layout": "sonsei"
+          },
+          "raw": "1572"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 33,
+            "layout": "sonsei"
+          },
+          "raw": "1573"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 34,
+            "layout": "sonsei"
+          },
+          "raw": "1574"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 35,
+            "layout": "sonsei"
+          },
+          "raw": "1575"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 36,
+            "layout": "sonsei"
+          },
+          "raw": "1576"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 37,
+            "layout": "sonsei"
+          },
+          "raw": "1577"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 38,
+            "layout": "sonsei"
+          },
+          "raw": "1578"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 39,
+            "layout": "sonsei"
+          },
+          "raw": "1579"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 40,
+            "layout": "sonsei"
+          },
+          "raw": "1580"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 41,
+            "layout": "sonsei"
+          },
+          "raw": "1581"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 42,
+            "layout": "sonsei"
+          },
+          "raw": "1582"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 43,
+            "layout": "sonsei"
+          },
+          "raw": "1583"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 44,
+            "layout": "sonsei"
+          },
+          "raw": "1584"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 45,
+            "layout": "sonsei"
+          },
+          "raw": "1585"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 46,
+            "layout": "sonsei"
+          },
+          "raw": "1586"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 47,
+            "layout": "sonsei"
+          },
+          "raw": "1587"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 48,
+            "layout": "sonsei"
+          },
+          "raw": "1588"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 49,
+            "layout": "sonsei"
+          },
+          "raw": "1589"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 50,
+            "layout": "sonsei"
+          },
+          "raw": "1590"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 51,
+            "layout": "sonsei"
+          },
+          "raw": "1591"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 56,
+            "layout": "sonsei"
+          },
+          "raw": "1596"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 57,
+            "layout": "sonsei"
+          },
+          "raw": "1597"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 58,
+            "layout": "sonsei"
+          },
+          "raw": "1598"
+        },
+        {
+          "target": {
+            "kind": "position",
+            "index": 59,
+            "layout": "sonsei"
+          },
+          "raw": "1599"
+        }
+      ]
+    }
+  ]
+}

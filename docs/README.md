@@ -20,6 +20,7 @@ log records rationale and questions.
 | [11 Testing and quality](11-testing.md) | Fixture matrix, unit and browser tests, accessibility, security |
 | [12 Roadmap](12-roadmap.md) | Ordered work packages, milestones and definition of done |
 | [13 Decisions and risks](13-decisions.md) | ADRs and open choices |
+| [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
 
