@@ -13,7 +13,7 @@ The target is a browser library that works from vanilla HTML/CSS/JavaScript and 
 
 ## Decision
 
-Use strict TypeScript and ESM, with declarations and explicit subpath exports for core, adapters and renderers. Start with one npm package and enforce module dependency directions. Browser-specific modules must be safe to import without accessing DOM globals at module evaluation.
+Use strict TypeScript and ESM, with declarations and explicit subpath exports for core, adapters and renderers. Start with one private npm package and enforce module dependency directions. Browser-specific modules must be safe to import without accessing DOM globals at module evaluation.
 
 ## Rationale
 
@@ -30,7 +30,7 @@ TypeScript helps enforce cross-module contracts while generated JavaScript works
 ### Positive
 
 - Vanilla JS and framework hosts can consume the same library.
-- One release workflow; logical boundaries can evolve toward packages later.
+- One local build workflow. Logical boundaries can evolve into private packages later.
 
 ### Negative
 
@@ -46,3 +46,4 @@ M0/M7: verify Node/ESM import and plain browser usage, declaration resolution, s
 - [Architecture and boundaries](../02-architecture.md)
 - [Dependency research](../research/10-packages.md)
 - [Roadmap](../12-roadmap.md)
+- [Private packaging ADR-0019](0019-private-package.md)

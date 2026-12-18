@@ -53,6 +53,18 @@ until offset geometry is validated. If HTML needs its polygon shape and cannot
 faithfully round a concave corner, document a sharp-corner appearance difference;
 physical bounds and hit region must still match.
 
+## Outline validation
+
+M1 model validation owns a pure shape-checking module with no imports from
+geometry, scene or the browser. Geometry reuses it. Validate all shapes,
+including inactive choices. A union can have up to 32 rectangles. Test
+containment, a shared edge, a corner-only join, duplicates, three overlapping
+rectangles, a four-strip ring and the maximum count. Reject disconnected
+or holed results at M1 even if the outline drawing algorithm is chosen at M2.
+For deterministic contours remove internal seams and redundant collinear
+vertices, order clockwise in y-down space and start at the smallest (y,x).
+Use an implicit closing segment. Preserve the original document for round trips.
+
 ## Bounds
 
 Given active elements, transform all polygon boundary vertices and take min/max
@@ -61,7 +73,9 @@ radius; avoid bounding a rotated square around a circle. Bounds is
 {minX,minY,maxX,maxY}; width = maxX-minX; height = maxY-minY. Do not initialize
 extrema at zero; first element can be positive, or all may be negative. A layout
 without visible elements returns explicit empty bounds; renderers render an empty
-scene with a small safe default viewport.
+scene with contentBounds null and final bounds (0,0)–(1,1) u, no further
+padding and no pick. A zero-sized host suspends fit, drawing and pointer
+mapping until resize supplies a positive viewport. Never invert zero scale.
 
 Geometry bounds exclude theme effects. Scene adds declared uniform padding and
 explicit stroke/overlay/shadow extents where required. Default 0.15u padding;
@@ -94,7 +108,8 @@ Map pointer from CSS viewport to world using inverse V; then to element local
 space using inverse M. Check actual shape (polygon point-in-polygon with
 boundary-inclusive policy, union of rects, distance to circle center).
 Choose topmost active interactive item by explicit scene draw order, with
-reverse traversal; decals, blockers and overlays are noninteractive. Overlap
+reverse traversal of active elements in document order. Last wins, including
+shared edges. Decals, blockers and overlays are noninteractive. Overlap
 between valid active keys is diagnosable and picking order deterministic.
 Default interaction region is the full physical shape, including visible cap
 gap. If visual-only hit testing is wanted later, define separate shared region.

@@ -1,0 +1,146 @@
+# 17 — Expo interactive documentation
+
+**Planned for 0.1 · R17 · E0–E7.** [Expo](../expo/README.md) teaches a
+developer how to use Keyviz. Start with a small, working keyboard, change
+something, inspect what changed and copy the source into a plain HTML page.
+
+| Surface | Question it answers | Home |
+| --- | --- | --- |
+| Expo | How do I use this capability in my app? | `expo/` |
+| [Personal catalog](14-catalog-example.md) | What can a finished collection site look like? | `site/` |
+| [Playground](08-api.md#playground) | What does this input produce and how can I debug it? | `examples/playground/` |
+
+Share the built private package and reviewed fixtures. Keep navigation,
+page code and controls for each consumer independent. A catalog page or
+playground feature alone does not meet the [definition of done](12-roadmap.md#workflow-and-definition-of-done).
+
+## Page contract
+
+An **example** answers one focused question. A **showcase** combines
+capabilities into a realistic task and links back to the relevant examples.
+Several related actions can share a page if each has a direct link and a
+testable result. Avoid duplicating a page for each setter or backend.
+
+1. Lead with a task title, brief explanation, initial state and expected result.
+   Provide a stable URL and ordinary links back to the topic index and related
+   examples. Direct loads and reloads must work without a client router.
+2. Show the live result beside or above labeled controls. On phones, stack
+   sections and contain any scrolling inside the keyboard or code panel.
+   Preserve keyboard access, focus and meaningful text for visual changes.
+3. Include a reset action for stateful examples. Restore the original inputs,
+   controls, layer, selection and appearance without reloading the document.
+   Release subscriptions, views, media listeners and object URLs on teardown.
+4. Offer copyable source tabs for relevant HTML, JavaScript, CSS and input
+   data. Explain any local import map and paths needed in a fresh consumer.
+   Include API names, known limitations and a link to the relevant contract.
+5. Surface failures as actionable diagnostics. Preserve source and navigation
+   if an example cannot initialize. A deliberate failure example must show
+   the expected diagnostic and a way back to valid input.
+
+## Keep the source and demo together
+
+See [ADR-0020](adr/0020-executable-examples.md) for the proposed source and test policy.
+Serve the same `example.js` as an ES module and as text for the source
+panel. Read styles and fixture data from the actual staged files. Use a
+standalone HTML document or extract the live example markup from a clearly
+marked region before scripts run. Keep the source panel and navigation out of
+the copied markup. Never maintain a second hand-written copy of the demo.
+
+When a control changes configuration, derive a separate **Current configuration**
+panel from the same normalized values used by the demo. Label static source
+as the starting example. Where useful, let readers copy the current options
+with code that uses them. Render code and user data as literal text. No
+arbitrary code execution, external editor or remote asset service is needed.
+
+Use a static index to list the ready examples and showcases. E0 chooses a
+small shared inventory containing stable ID, title, topic, route, requirement
+IDs, source paths and browser test ID. Use it for navigation and test
+discovery. A planned item cannot count as a passing example. Keep drafts out
+of the runnable index. Check for duplicate IDs, broken links and unlisted
+example directories during staging.
+
+## Example inventory
+
+Organize by task, independent of implementation order. These are coverage
+targets. A single working page can cover several related rows or actions.
+
+| Topic | What the reader can try | First evidence |
+| --- | --- | --- |
+| Getting started | Load local native JSON, add a map, mount the smallest keyboard and select a key. Mount a second independent instance | E1 data, E3 visual |
+| Layouts | Inspect positions, rotations, pivots, gaps and ISO contours. Compare WT60-D ANSI/ISO, Planck, Lily58 and Sonsei. Try WKL blockers, displays and encoders | E2 numbers, E3–E5 views |
+| Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
+| Renderers | Mount SVG and HTML, resize, swap a view while retaining controller state, then compare static Canvas | E3, E6 |
+| Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
+| Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
+| Interaction | Inspect activation and focus, set pressed and selected IDs externally, subscribe, configure atomically, detach and remount | E3 |
+| Imports | Select native, KLE, QMK, VIA or Vial. Compare explicit and automatic detection, ambiguous inputs, unsupported cases and recovery | E1, E4, E5 |
+| Exports | Preview standalone SVG and transparent PNG, control scale or width, export an active layer and theme without transient state | E6 |
+| Integrations | Copy a plain HTML/JS embed and a TypeScript consumer using the local build. Demonstrate static HTML generated with Python | E3, E7 |
+
+Optional Alpine.js and HTMX recipes should demonstrate external controls and
+teardown during swaps. Isolate any framework dependencies to those recipes,
+stage them locally with notices and keep the main site framework-free.
+Add a Web Component recipe only if that API ships. Apply the same example
+checks whenever an optional integration is included.
+
+## Showcases
+
+Build these from working example capabilities. The stage indicates when
+all required inputs should be available. A showcase may extend an earlier
+example without duplicating its implementation.
+
+| Showcase | Observable result | Stage |
+| --- | --- | --- |
+| Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
+| Composable controls | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
+| Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
+| Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks including the ISO cutout. Keep inspector graphics in the example | E4 |
+| Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
+| Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
+| Renderer comparison | Compare SVG, HTML and Canvas from one controller. Show which views support interaction | E6 |
+| Image studio | Preview and download SVG and PNG at a chosen size and background. Show an allocation error and recover | E6 |
+
+## Worked example and acceptance test
+
+**Route** `/keymaps/layer-switching/` · **Requirements** R04, R15, R17 · **Stage** E3.
+Use the [paired layout](examples/layout.json), [keymap](examples/keymap.json)
+and [independent expectations](examples/expectations.json). Start on Base
+with the single spacebar. Mount the built-in selector and a labeled host
+control bound to the same controller.
+
+| Action | What the reader and browser test should observe |
+| --- | --- |
+| Open the route directly | Both controls show Base, four bodies are active and k1 shows Q with Ctrl |
+| Select Navigation using the host control | Both controls show Navigation, k1 shows Home, geometry stays fixed and there is one layer transition |
+| Replace the map with a copy adding `legends: [{ text: 'Top', anchor: 'center' }]` to the Home binding on Navigation | Both controls still show Navigation. The visible and accessible label updates to Top. Restore the original map and check Home |
+| Return to Base using the built-in selector | The host follows. Selecting Base again programmatically triggers no extra transition |
+| Choose split, then Navigation | Five active bodies. Left is transparent, right shows Delete. The configuration panel shows both choices |
+| Reset twice and repeat the first change | The original state returns each time. One subsequent change still produces only one transition |
+
+At E3 the host can call `setChoice` directly for the spacebar. Add the
+standalone variant selector at E5. Use the public controller and
+[composable controls](15-controls.md).
+Verify the same behavior with keyboard input. The test should inspect visible
+output as well as controller state. Do not depend on internal renderer fields.
+
+## Staging and delivery
+
+Use ordinary static HTML, CSS and browser ES modules. A small development-time
+generator may prepare pages, but visitors need only a static HTTP server.
+Stage into `expo/public/` with a topic index, individual routes, local ESM and
+CSS under `lib/`, shared styles, reviewed fixtures and applicable notices.
+For example, the worked route contains `index.html`, `example.js`, optional
+`example.css` and local data or explicit relative references to shared data.
+Keep code samples reproducible outside the Expo shell.
+
+- Use only the [private package's supported exports](02-architecture.md#private-package).
+  No imports from library internals, catalog helpers or the playground.
+- Prefer small synthetic data. Stage only reviewed real inputs, keep applicable
+  source notices and distinguish approximations from measured geometry.
+  Never copy the fixture tree wholesale or include private mappings.
+- Keep the site offline apart from its local server. No CDN, registry
+  installation by name, publishing workflow or automatic deployment.
+  Exclude all of `expo/` from package output.
+- Follow the [E0–E7 checklist](12-roadmap.md#expo-delivery-track) and
+  [browser checks](11-testing.md#expo-browser-checks). Record the route,
+  action, expected result and test outcome alongside the implementation.

@@ -13,6 +13,8 @@ format accepted by the core should be renderable by any conforming backend.
 
 ## Example consumers
 
+- A developer exploring [Expo](17-expo.md) to learn one API, try a
+  configuration and copy a working example into a local project.
 - A keyboard collection website displaying standard and ergonomic layouts.
   Build the [personal catalog example](14-catalog-example.md) as a realistic
   plain-HTML consumer alongside the technical playground.
@@ -39,6 +41,9 @@ format accepted by the core should be renderable by any conforming backend.
 | R12 | Documented supported subsets and fixture coverage per format | All |
 | R13 | Logical keymap imports (QMK, VIA/Vial saves), exact matching to geometry | M8+ |
 | R14 | Image keycap sprites/textures as optional theme assets | M8+ |
+| R15 | [Composable controls](15-controls.md) for layers, appearance, named layouts and variants, with equivalent host APIs | M3/M5 |
+| R16 | [Configurable appearance](16-theming.md), live light/dark/system mode and replaceable themes across views and exports | M2/M3/M6 |
+| R17 | [Expo interactive documentation](17-expo.md) with runnable examples, showcases, actual source and browser checks for every user-facing capability | M0–M7 |
 
 The milestones are cumulative (see [roadmap](12-roadmap.md)). R07 makes the
 third renderer a real raster drawing backend. R14 is a separate extension: an
@@ -81,12 +86,26 @@ These are possible consumers or later extensions, not dependencies of the core.
    not fabricated positions; surface unsupported source properties as warnings.
 6. Build and test from a clean checkout; no network needed at runtime for local
    imports. Installable ES modules and CSS, with a vanilla JS example.
-  Demonstrate the public package in the [personal catalog](14-catalog-example.md)
+  Demonstrate the local build in the [personal catalog](14-catalog-example.md)
   without a runtime framework or application server.
 7. Preserve the MIT license, track provenance of any reused code/data/assets,
    document tested browser support and the bounds of compatibility.
+8. Switch layers using a built-in selector and an external control on the same
+   controller. Confirm both reflect programmatic changes, no duplicate events
+   fire and hosts may omit all controls.
+9. Configure an initial layer, theme, style and color mode. Change them at
+   runtime without remounting. A page-wide mode change preserves independent
+   board themes. Detached exports retain the captured appearance.
+10. Browse Expo locally, open any example by URL and reproduce its result
+    using the displayed source and inputs. Every shipped user-facing
+    capability is covered by a working example and a passing browser check.
 
 ## Constraints and assumptions
+
+The repository stays public and the package stays private. Every Keyviz
+package manifest must declare `"private": true`. No milestone includes
+publishing Keyviz to a registry. A version such as 0.1 is an internal
+compatibility milestone. See the [package policy](02-architecture.md#private-package).
 
 Modern evergreen browsers; TypeScript for the implementation, ES modules for
 consumers, plain DOM/Canvas APIs; no required UI framework. The library owns

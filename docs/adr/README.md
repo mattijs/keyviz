@@ -78,6 +78,8 @@ The initial 14 records were migrated from the proposed design dossier's
 original decision table. Their rationale, alternatives and validation plans
 are elaborated from that dossier; no implementation spikes are claimed to have
 passed and their status remains **proposed** pending individual review.
+Records 0015–0018 capture the second planning pass on controls, appearance,
+binding resolution and shape limits. All remain proposals.
 
 | ID | Decision | Status |
 | --- | --- | --- |
@@ -95,5 +97,11 @@ passed and their status remains **proposed** pending individual review.
 | ADR-0012 | [Audit code, layout data and visual assets separately](0012-license-and-provenance-policy.md) | proposed |
 | ADR-0013 | [Build HTML early and ship Canvas before the initial release](0013-prove-multiple-backends-early.md) | proposed |
 | ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | proposed |
+| ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | proposed |
+| ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | proposed |
+| ADR-0017 | [Validate declared targets and resolve active actions separately](0017-binding-resolution.md) | proposed |
+| ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | proposed |
+| ADR-0019 | [Enforce private local packaging](0019-private-package.md) | proposed |
+| ADR-0020 | [Test the same examples that Expo displays](0020-executable-examples.md) | proposed |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).
