@@ -166,6 +166,21 @@ list, display it as the current item without mutating the supplied array.
 Match by ID and always paint from the live theme. A single choice never forces
 a controller change. Exports never include controls.
 
+## Styling a selector
+
+In `keyviz/controls.css`, both the viewer and standalone layer selects
+inherit the host font and accept four optional CSS custom properties. Apply
+`--keyviz-control-bg` and `--keyviz-control-fg` to the closed field,
+`--keyviz-control-border` to its border and `--keyviz-control-focus` to
+the visible focus ring. Fall back to the control's resolved mode defaults.
+Leave the dropdown menu and keyboard behavior native. Respect forced colors.
+
+A host can scope values to one wrapper, even when two selectors share the
+same controller. Keep values across redraws. Allow a site to change them
+with its own light/dark styles. Neither the scene nor exported images read
+these properties. Use a [host control](#3-host-controls-only) for custom
+markup. No renderer DOM selectors or board-specific themes are required.
+
 ## Interaction contract
 
 - Use native labeled selects by default. LayerSelector also offers

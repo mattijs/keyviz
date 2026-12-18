@@ -151,6 +151,11 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
   same path. Rejection preserves state, focus and revision. Reject reentrant
   mutations during notification with INVALID_LIFECYCLE. Report subscriber
   exceptions after delivery without undoing commits or skipping listeners.
+- `replaceKeymap` compares binding content as well as IDs and names. A host
+  can replace one legend in a copy of the map and submit it. Refresh the
+  scene and accessible names together, retain selection and leave the prior
+  snapshot untouched. An invalid replacement preserves the last good map.
+  The host owns the source document and any edit history.
 - Unsubscribe and dispose are idempotent. Controller disposal releases
   subscriptions and browser preference cleanup. Detach caller-owned views
   and controls first. Further commands, subscriptions and exportScene reject

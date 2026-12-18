@@ -421,8 +421,204 @@
         "accent": "#8bb8b3",
         "accentLegend": "#182f2c"
       },
+      "layerPreview": {
+        "caption": "Example layers · Approximate thumb shapes",
+        "layers": {
+          "0": {
+            "name": "Base",
+            "labels": {
+              "k0": "Esc",
+              "k1": "1",
+              "k2": "2",
+              "k3": "3",
+              "k4": "4",
+              "k5": "5",
+              "k6": "6",
+              "k7": "7",
+              "k8": "8",
+              "k9": "9",
+              "k10": "0",
+              "k11": "Del",
+              "k12": "Tab",
+              "k13": "Q",
+              "k14": "W",
+              "k15": "E",
+              "k16": "R",
+              "k17": "T",
+              "k18": "Y",
+              "k19": "U",
+              "k20": "I",
+              "k21": "O",
+              "k22": "P",
+              "k23": "Bksp",
+              "k24": "Ctrl",
+              "k25": "A",
+              "k26": "S",
+              "k27": "D",
+              "k28": "F",
+              "k29": "G",
+              "k30": "H",
+              "k31": "J",
+              "k32": "K",
+              "k33": "L",
+              "k34": ";",
+              "k35": "'",
+              "k36": "Shift",
+              "k37": "Z",
+              "k38": "X",
+              "k39": "C",
+              "k40": "V",
+              "k41": "B",
+              "k42": "N",
+              "k43": "M",
+              "k44": ",",
+              "k45": ".",
+              "k46": "/",
+              "k47": "Shift",
+              "k48": "Alt",
+              "k49": "Cmd",
+              "k50": "Nav",
+              "k51": "Space",
+              "k56": "Enter",
+              "k57": "Sym",
+              "k58": "Cmd",
+              "k59": "Alt"
+            }
+          },
+          "1": {
+            "name": "Navigation",
+            "labels": {
+              "k19": "Home",
+              "k20": "↑",
+              "k21": "End",
+              "k22": "PgUp",
+              "k31": "←",
+              "k32": "↓",
+              "k33": "→",
+              "k34": "PgDn",
+              "k56": "Esc"
+            }
+          },
+          "2": {
+            "name": "Numbers",
+            "labels": {
+              "k19": "7",
+              "k20": "8",
+              "k21": "9",
+              "k31": "4",
+              "k32": "5",
+              "k33": "6",
+              "k43": "1",
+              "k44": "2",
+              "k45": "3",
+              "k56": "0"
+            }
+          },
+          "3": {
+            "name": "Symbols",
+            "labels": {
+              "k1": "!",
+              "k2": "@",
+              "k3": "#",
+              "k4": "$",
+              "k5": "%",
+              "k6": "^",
+              "k7": "&",
+              "k8": "*",
+              "k9": "(",
+              "k10": ")",
+              "k34": ":",
+              "k35": "\"",
+              "k44": "<",
+              "k45": ">",
+              "k46": "?"
+            }
+          },
+          "4": {
+            "name": "Function keys",
+            "labels": {
+              "k0": "F1",
+              "k1": "F2",
+              "k2": "F3",
+              "k3": "F4",
+              "k4": "F5",
+              "k5": "F6",
+              "k6": "F7",
+              "k7": "F8",
+              "k8": "F9",
+              "k9": "F10",
+              "k10": "F11",
+              "k11": "F12"
+            }
+          },
+          "5": {
+            "name": "Media",
+            "labels": {
+              "k19": "Prev",
+              "k20": "Play",
+              "k21": "Next",
+              "k31": "Vol−",
+              "k32": "Mute",
+              "k33": "Vol+"
+            }
+          },
+          "6": {
+            "name": "Editing",
+            "labels": {
+              "k25": "All",
+              "k37": "Undo",
+              "k38": "Cut",
+              "k39": "Copy",
+              "k40": "Paste",
+              "k41": "Redo"
+            }
+          },
+          "7": {
+            "name": "Windows",
+            "labels": {
+              "k19": "Tile L",
+              "k20": "Max",
+              "k21": "Tile R",
+              "k31": "Prev",
+              "k32": "Min",
+              "k33": "Next",
+              "k56": "Close"
+            }
+          },
+          "8": {
+            "name": "Browser",
+            "labels": {
+              "k16": "Reload",
+              "k17": "New",
+              "k19": "Back",
+              "k20": "Find",
+              "k21": "Fwd",
+              "k31": "Tab−",
+              "k33": "Tab+",
+              "k56": "Open"
+            }
+          },
+          "9": {
+            "name": "Code",
+            "labels": {
+              "k13": "[",
+              "k14": "]",
+              "k15": "{",
+              "k16": "}",
+              "k17": "`",
+              "k18": "~",
+              "k19": "(",
+              "k20": ")",
+              "k21": "=",
+              "k22": "\\",
+              "k34": "|",
+              "k35": "_"
+            }
+          }
+        }
+      },
       "introDraft": "The Sonsei is the ergonomic counterpoint to the traditional staggered boards. Its low-profile unibody arrangement, dedicated thumb keys and programmable layers fit in the same collection while representing a completely different approach to layout.",
-      "uniqueDraft": "Use a layer viewer for the thumb cluster without assuming the owner's actual keymap. Once available, add a reviewed redacted export and owner-provided photo.",
+      "uniqueDraft": "Try switching from Base to Navigation. The inner right thumb key changes from Enter to Esc and the arrows appear under your right hand.",
       "confirm": [
         "Case finish and actual switches",
         "Actual keycaps",

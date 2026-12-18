@@ -161,6 +161,17 @@ in isolation from separate pointer and focus transitions.
 | C07 · M5 | Named layout and option selectors beside host controls | Rebuild only affected options. Preserve valid choices on layer change. Incompatible map rejects layout change and restores control value. No stale focus or selection |
 | C08 · M6/M7 | Change theme, layer and OS mode during async PNG export, then dispose | Captured appearance in PNG and SVG, no controls or transient state. Static Canvas matches. Verify all three integrations from staged ESM without external traffic |
 
+Extend C01 by setting the [selector properties](15-controls.md#styling-a-selector)
+on only one wrapper. Check the closed field and keyboard focus before and
+after a layer change. The sibling selector keeps its own colors. Styling
+alone changes neither revision nor scene.
+
+For C02 replace a map with a copy that changes only the selected binding's
+explicit legend. Keep layer IDs, titles and raw values identical. Verify
+one revision, updated visible and accessible text in both views, stable
+selection and an unchanged previous snapshot. Submit a copy with a duplicate
+target. Expect `DUPLICATE_BINDING`, no revision and no partial repaint.
+
 Review the [visual checklist](16-theming.md#visual-review-before-baselines)
 before recording initial screenshots. Test a clean 15 × 5u board with 0.15u
 padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
@@ -224,6 +235,20 @@ mobile/desktop viewports and a no-JS editorial fallback. Test an independent
 plain-HTML embed consuming only built ESM/CSS. See the catalog plan for its
 page-level acceptance criteria. Treat vendor reference drawings as source
 checks, not renderer screenshot goldens.
+
+### Sonsei catalog check
+
+At C1 open `/boards/sonsei.html` in each DOM backend. Select the inner
+right thumb (`k56`) and use the dropdown by keyboard to switch from
+**0 · Base** to **1 · Navigation**. Check that Enter becomes Esc on that key
+and J becomes a left arrow on `k31`, including accessible names. Keep the
+thumb selected, focus on the picker and all 56 hit regions fixed. Switch site color mode
+and confirm the active layer and selection survive. Return to Base by
+pointer and check the original labels. Repeat with touch at phone width.
+Block the sample map and check the [fallback](14-catalog-example.md#preparing-the-example-layers).
+
+Keep the raw fixture check independent. The underlying action on `k56`
+still carries `1056` then `1116`. Only the catalog supplies readable legends.
 
 ## Accessibility
 

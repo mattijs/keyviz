@@ -167,7 +167,9 @@ Exploratory work can use draft defaults without promoting them to accepted.
 - [ ] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
-      public SVG and HTML imports; add standalone embed and layout navigation.
+      public SVG and HTML imports. Add standalone embed and layout navigation.
+      Include the [Sonsei layer preview](14-catalog-example.md#sonsei-layer-preview)
+      and pass its [catalog check](11-testing.md#sonsei-catalog-check).
 - Gate: two actual code paths, same fixture geometry within tolerance and layer/
   selection sync, full keyboard access, no one-backend leak into scene.
   Pass C01–C06 and the first visual review. Internal alpha only (R03/R04/R08/R15/R16).
@@ -251,8 +253,11 @@ Exploratory work can use draft defaults without promoting them to accepted.
 3. Semantic overlays: combos, heatmaps, finger assignments, multi-layer sheets.
 4. External formats: ZMK converted physical tuples, Keymap Drawer inputs,
    Ergogen resolved geometry, KiCad. Offline layout registry if needed.
-5. Lightweight editing interactions (move, resize, rotate, undo/redo) through
-   model commands; comparisons and layout export/conversion.
+5. Explore a separate host application for key reassignment, per-layer colors
+   and undo/redo. Start with selection events, `replaceKeymap` and appearance
+   updates. Keep drafts and history in the host. Evaluate geometry editing
+   (move, resize, rotate) and layout export separately. None of these are
+   needed for the catalog, Expo or 0.1.
 6. Optional headless Node/server renderer, web components enhancements and
    additional private workspace packages if justified. 3D only if useful.
 

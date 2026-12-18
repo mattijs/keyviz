@@ -59,7 +59,7 @@ example mappings.
 | `boards/fjell.html` | Purple case, GMK Laser, weighted classic tray design. | Styled HTML/CSS render and flat SVG alternate; same geometry and IDs, different visual styling. |
 | `boards/klippe-t.html` | Silver case, GMK Camping, quieter sample switch. | Themed SVG; sample ISO Enter and short shift; exact picking at concave outline. Link to actual-layout confirmation notes. |
 | `boards/salvation.html` | Leaf springs, FR4 plate, component choices. | Canvas static or interactive with accessible companion controls; provide native PNG download and SVG alternative. |
-| `boards/sonsei.html` | Low-profile ergonomic design, custom thumb keys and layer story. | Shared scene, responsive SVG/HTML mode and local synthetic layer selector; clearly label approximate thumb geometry and synthetic mapping. |
+| `boards/sonsei.html` | Low-profile ergonomic design, custom thumb keys and layer story. | [Bazecor-inspired keyboard and layer picker](#sonsei-layer-preview) in a read-only, responsive SVG or HTML view. |
 | `layouts/index.html` | Reference layout library, including layouts not owned by the author. | All eight real fixture cases, independent of build metadata; show inputs/diagnostics and visual references. Each card links to a focused layout page. |
 | `layouts/<case-id>.html` | Geometry and format notes (including ANSI/ISO or physical option choices); reference diagrams and a short explanation of why the format matters. | Explicit adapter selection using local fixture JSON. Provide native/format-specific alternatives without hiding differences. Render unsupported cases as diagnostics, not guesses. |
 | `compare.html` | Compare selected builds by layout, mount, case, switches, keycaps, and personal notes. Default is Fjell vs Klippe T vs Salvation. | Multiple independent viewers on one page. Same 60% PCB document/variant where applicable, different themes; common physical scale toggle, no shared state unless explicitly requested. |
@@ -161,6 +161,55 @@ rendering; the acquisition plan identifies exact upstream revisions. If an
 owner's geometry cannot be verified, display an explicitly labeled reference or
 a pending-layout state, never a random generic board.
 
+## Sonsei layer preview
+
+Keep the introduction, specs and navigation in the catalog style. Give just
+the diagram and layer picker a familiar [Bazecor](https://dygma.com/pages/sonsei-bazecor)
+look. A visitor should be able to answer “What changes under my thumbs when
+I switch layers?” without opening another page.
+
+- Place a compact, labeled **Layer** dropdown above the board. Show the
+  active name and number, for example **0 · Base**. Use the built-in viewer
+  selector with [scoped control styles](15-controls.md#styling-a-selector).
+  Keep the caption “Example layers · Approximate thumb shapes” visible.
+  Explain that these are illustrative assignments, independent of the
+  owner's settings and the factory layout.
+- Draw the angled groups on one continuous neutral panel. Keep the stagger,
+  center gap and eight thumb keys. Use low-profile rounded faces, thin edges,
+  centered high-contrast legends and restrained color groups for modifiers
+  and thumb keys. Use the profile palette, flat style and role overrides.
+  Use modifier colors for `k0`, `k11`, `k12`, `k23`, `k24`, `k36` and
+  `k47`, accents for all eight thumbs and alpha colors elsewhere. Keep
+  selection and focus distinct in light and dark modes.
+- Use live Keyviz geometry and picking. Keep the existing approximate thumb
+  rectangles and overlap rules until better contours are verified. No traced
+  assets, screenshot backgrounds, app navigation or inactive editor controls.
+  Switching layers and inspecting a key are the only board interactions.
+  Leave remapping, lighting edits, saving and device access out of this page.
+
+### Preparing the example layers
+
+At C1, read the Sonsei profile in [boards.json](../site/boards.json).
+The `layerPreview` field supplies the display names and labels. Keep the [synthetic keymap](../tests/fixtures/keyboards/sonsei/native-keymap-synthetic.json)
+and physical fixture unchanged.
+
+1. Copy the map. Follow its layer order and exact string IDs. Set the copy's
+   layer names from the ID and preview name. For every layer start with the
+   Base labels and apply only that layer's replacements. This is a site data
+   preparation step. Keyviz receives complete bindings with no inheritance.
+2. Join each binding's position target to the layout by its declared address,
+   then look up the label by element ID. Preserve `raw` and supply an explicit
+   center legend. Use the readable legend for the accessible name. Never use
+   LED numbers, binding array offsets or raw codes as key labels.
+3. Check ten layers and 56 distinct named targets per layer. Reject missing
+   Base labels, unknown keys or mismatched layers during staging. If the map
+   fails to load at runtime, leave the article readable, hide the picker and
+   show “Example layers unavailable” without exposing fixture numbers.
+
+Keep the [Expo explorer](17-expo.md#showcases) and the reference case on
+the original numeric map. The catalog styling and sample labels live in
+`site/` only.
+
 ## Integration examples and review
 
 Keep these [control integrations](15-controls.md) visible in the site plan.
@@ -168,7 +217,7 @@ Each example uses only public exports. The host can remove all optional UI.
 
 | Page | Integration | Observable result |
 | --- | --- | --- |
-| Sonsei | Viewer with built-in layer selector using the local synthetic keymap | Ten named layers. Changing 0 to 1 updates right thumb position 56 from 1056 to 1116 in both SVG and HTML without losing selection |
+| Sonsei | Viewer with built-in layer selector and `mountOptions: { selectOnActivate: true }` | Select k56. Switch Base → Navigation → Base. The same selected thumb reads Enter → Esc → Enter in SVG and HTML |
 | Jules | Custom, labeled HTML layer buttons outside the diagram, driven by subscribe and setLayer | Once WT65-F is staged, use an explicitly synthetic two-layer map. A programmatic change updates checked state. Until then show pending geometry, without fake controls |
 | Prophet | Standalone VariantSelector in the specifications panel at C3 | Start with WKL, retain blockers, label alternatives as references. Swap the C1 single-choice native input for the reviewed VIA definition before enabling options |
 | Compare | One host light/dark/system switch updates each participating keyboard | Fjell and Salvation keep the same ANSI geometry and distinct colorways. Klippe T illustrates a different ISO variant. Selection and layer remain local |
@@ -278,6 +327,9 @@ feature to complete C5.
 - On a phone, avoid horizontal page overflow and unreadably small diagrams;
   keyboard-accessible controls have meaningful labels. Verify fallback text
   for static images, no color-only selection and sensible screen-reader order.
+- Run the [Sonsei catalog check](11-testing.md#sonsei-catalog-check) in both
+  DOM renderers. Review the diagram and layer picker together at phone and
+  desktop widths. Judge legibility and familiarity, without a pixel-match goal.
 - Test the viewer, independent controls and host-only UI. Reload a page
   without JS. Changing the site mode never resets an active layer or board
   palette. Verify no duplicate handlers after remount.

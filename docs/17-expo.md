@@ -70,7 +70,7 @@ targets. A single working page can cover several related rows or actions.
 | Layouts | Inspect positions, rotations, pivots, gaps and ISO contours. Compare WT60-D ANSI/ISO, Planck, Lily58 and Sonsei. Try WKL blockers, displays and encoders | E2 numbers, E3–E5 views |
 | Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
 | Renderers | Mount SVG and HTML, resize, swap a view while retaining controller state, then compare static Canvas | E3, E6 |
-| Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically | E3, E5 physical choices |
+| Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
 | Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
 | Interaction | Inspect activation and focus, set pressed and selected IDs externally, subscribe, configure atomically, detach and remount | E3 |
 | Imports | Select native, KLE, QMK, VIA or Vial. Compare explicit and automatic detection, ambiguous inputs, unsupported cases and recovery | E1, E4, E5 |
@@ -91,7 +91,7 @@ example without duplicating its implementation.
 
 | Showcase | Observable result | Stage |
 | --- | --- | --- |
-| Keymap explorer | Sonsei switches among ten labeled synthetic layers. Index 56 changes from 1056 to 1116 on the first transition | E3 |
+| Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
 | Composable controls | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
 | Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks including the ISO cutout. Keep inspector graphics in the example | E4 |
@@ -112,6 +112,7 @@ control bound to the same controller.
 | --- | --- |
 | Open the route directly | Both controls show Base, four bodies are active and k1 shows Q with Ctrl |
 | Select Navigation using the host control | Both controls show Navigation, k1 shows Home, geometry stays fixed and there is one layer transition |
+| Replace the map with a copy adding `legends: [{ text: 'Top', anchor: 'center' }]` to the Home binding on Navigation | Both controls still show Navigation. The visible and accessible label updates to Top. Restore the original map and check Home |
 | Return to Base using the built-in selector | The host follows. Selecting Base again programmatically triggers no extra transition |
 | Choose split, then Navigation | Five active bodies. Left is transparent, right shows Delete. The configuration panel shows both choices |
 | Reset twice and repeat the first change | The original state returns each time. One subsequent change still produces only one transition |
