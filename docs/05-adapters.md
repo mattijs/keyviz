@@ -72,8 +72,8 @@ and custom markup as untrusted text and warn on unsupported rendering features.
 Preserve metadata and visual flags (nub, stepped, ghost, decal).
 Decals are noninteractive and omitted from key indices. Blank legends allowed.
 
-Recommended dependency spike: `@ijprest/kle-serial` versus
-adamws/kle-serial2 (see [packages](research/10-packages.md)). Use public
+[S01](research/s01-kle.md) found a cluster placement error in the original
+parser. [ADR-0024](adr/0024-kle-parser.md) proposes the fork for M4. Use public
 `Serial.deserialize`/equivalent with parsed JSON, then normalize output.
 Set strict security limits before deserializing. Confirm parser does not mutate
 the input or clone if necessary. Assert actual rotated positions and slot

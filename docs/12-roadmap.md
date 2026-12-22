@@ -123,7 +123,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       cases with provenance, explicit expected outputs and the paired example
       checks. Run the [real corpus](../tests/fixtures/keyboards/README.md)
       verifier independently of any UI framework.
-- [ ] P0.3 Run [S01](research/10-packages.md#s01--kle-parser-bake-off-051-day) for both parsers. Record exact package,
+- [x] P0.3 Run [S01](research/s01-kle.md) for both parsers. Record exact package,
       fixture results, imports, licenses and bundle.
 - [ ] P0.4 Run S02 (KLE NG, Keymap Layout Tools). Identify reusable source,
       dependency closure and provenance or decide clean implementation.

@@ -104,5 +104,6 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | accepted |
 | ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | accepted |
 | ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | accepted |
+| ADR-0024 | [Prefer the pinned KLE fork behind the M4 adapter](0024-kle-parser.md) | proposed |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

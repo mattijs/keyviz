@@ -91,6 +91,8 @@ only. A maintainer can still request changes.
 
 - **M0b · P0.6 · R01/R02/R12** · [Independent expectations](https://github.com/mattijs/keyviz/commit/c841ac78d2d64b16915670d1d1edf19df02300c56abe1209b9c2448f943c490c) preceded all parser comparisons. Review corrected the positions of KLE slots 9 and 10 using the original diagram. Two translated layouts share a 3u × 1u box but cover 3u² and 2u². Probe (1.5, 0.5) falls in the gap of the latter. The [fixture guide](tests/fixtures/synthetic/README.md) explains the cases. All 29 tests passed, including paired views and negative input recipes. The offline verifier passed eight cases and 16 upstream files.
 
+- **M0c · P0.3 · R05** · [S01](docs/research/s01-kle.md) compared both KLE parsers. Replayed both Node projections, strict imports and browser entries. The original misplaced every F06 key. The fork passed the valid projections but requires a source build. No caller mutation observed. [ADR-0024](docs/adr/0024-kle-parser.md) awaits review.
+
 ## Handoff template
 
 Copy this block for each checkpoint. Add one evidence row per assignment
