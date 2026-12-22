@@ -1,0 +1,22 @@
+{
+  "name": "Fixture pad",
+  "vendorId": "0x0000",
+  "productId": "0x0000",
+  "matrix": {
+    "rows": 2,
+    "cols": 3
+  },
+  "layouts": {
+    "keymap": [
+      [
+        {
+          "a": 0
+        },
+        "0,0",
+        "0,1",
+        "0,2"
+      ],
+      ["1,0", "1,1", "1,2"]
+    ]
+  }
+}

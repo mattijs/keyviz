@@ -1,0 +1,32 @@
+{
+  "name": "Fixture coverage",
+  "vendorId": "0x0000",
+  "productId": "0x0000",
+  "matrix": {
+    "rows": 1,
+    "cols": 2
+  },
+  "layouts": {
+    "labels": [["Coverage", "Full", "Gapped"]],
+    "keymap": [
+      [
+        {
+          "a": 0,
+          "w": 2
+        },
+        "0,0\n\n\n0,0",
+        "0,1\n\n\n0,0"
+      ],
+      [
+        {
+          "x": 4
+        },
+        "0,0\n\n\n0,1",
+        {
+          "x": 1
+        },
+        "0,1\n\n\n0,1"
+      ]
+    ]
+  }
+}

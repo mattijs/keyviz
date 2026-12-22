@@ -1,0 +1,111 @@
+{
+  "f01": {
+    "keyCount": 6,
+    "ids": ["a", "b", "c", "d", "e", "f"],
+    "worldOrigins": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]],
+    "localContour": [[0, 0], [1, 0], [1, 1], [0, 1]],
+    "contentBounds": [0, 0, 3, 2],
+    "defaultLegends": {
+      "native": ["A", "B", "C", "D", "E", "F"],
+      "kle": ["A", "B", "C", "D", "E", "F"],
+      "qmk": ["A", "B", "C", "D", "E", "F"],
+      "via": [null, null, null, null, null, null]
+    },
+    "matrix": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]
+  },
+  "f03": {
+    "localContour": [[-0.5, 0], [1, 0], [1, 2], [0, 2], [0, 1], [-0.5, 1]],
+    "contentBounds": [0, 0, 1.5, 2],
+    "area": 2.5,
+    "picks": [
+      { "world": [0.25, 0.5], "id": "enter" },
+      { "world": [0.25, 1.5], "id": null },
+      { "world": [0.75, 1], "id": "enter" }
+    ]
+  },
+  "f04": {
+    "entries": [
+      { "id": "caps", "originX": 0, "physicalWidth": 1.75, "faceWidth": 1.25, "flags": { "stepped": true, "ghost": true } },
+      { "id": "decal", "originX": 1.75, "physicalWidth": 1, "interactive": false, "flags": { "ghost": true } },
+      { "id": "home", "originX": 2.75, "physicalWidth": 1, "flags": { "nub": true } },
+      { "id": "plain", "originX": 3.75, "physicalWidth": 1, "flags": {} }
+    ],
+    "picks": [
+      { "world": [1.5, 0.5], "id": "caps" },
+      { "world": [2.25, 0.5], "id": null },
+      { "world": [3.25, 0.5], "id": "home" }
+    ]
+  },
+  "f06": {
+    "positions": [0, 2, 4, 7],
+    "contentBounds": [-3.75, -2.25, 3.25, 0.75],
+    "entries": [
+      { "id": "l0", "origin": [-2.5, -0.75], "angle": 90, "pivot": [-2, -1], "bounds": [-3.25, -1.5, -2.25, -0.5], "center": [-2.75, -1] },
+      { "id": "l2", "origin": [-1.25, -0.25], "angle": 90, "pivot": [-2, -1], "bounds": [-3.75, -0.25, -2.75, 0.75], "center": [-3.25, 0.25] },
+      { "id": "r4", "origin": [2.5, 0.25], "angle": -90, "pivot": [2, 0.5], "bounds": [1.75, -1, 2.75, 0], "center": [2.25, -0.5] },
+      { "id": "r7", "origin": [3.75, 0.75], "angle": -90, "pivot": [2, 0.5], "bounds": [2.25, -2.25, 3.25, -1.25], "center": [2.75, -1.75] }
+    ],
+    "gapPick": { "world": [0, 0], "id": null }
+  },
+  "f12": {
+    "legacy": {
+      "alignment": 4,
+      "color": "#ddeeff",
+      "textColor": "#112233",
+      "fontSizes": [4, 2],
+      "entries": [
+        { "origin": [0, 0], "size": [1.5, 1.25], "legends": ["Old", "↓"] },
+        { "origin": [1.5, 0], "size": [1, 1], "legends": ["Next", "Side"] },
+        { "origin": [0, 1], "size": [1, 1], "legends": [] }
+      ]
+    },
+    "modern": {
+      "metadata": { "name": "Twelve legends", "author": "Keyviz contributors", "backcolor": "#f0f0f0", "notes": "Fixture text <b>&</b>" },
+      "color": "#aaccee",
+      "textColor": "#123456",
+      "defaultFontSize": 3,
+      "slots": [
+        ["top-left", "↖", 1], ["bottom-left", "↓", 2], ["top-right", "↗", 3], ["bottom-right", "↘", 4],
+        ["front-left", "〈", 5], ["front-right", "〉", 6], ["center-left", "←", 7], ["center-right", "→", 8],
+        ["top-center", "Top", 9], ["center", "⌨️", 8], ["bottom-center", "Bottom", 7], ["front-center", "•", 6]
+      ],
+      "centerAfterAlignmentChange": "<b>& \"literal\"</b>",
+      "longCenter": "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
+      "literalMultiline": "first line\nsecond line ⌨️"
+    }
+  },
+  "f14": {
+    "invalidKle": [
+      { "file": "malformed.kle.txt", "failure": "strict JSON syntax" },
+      { "file": "bad-row.kle.json", "failure": "row item is neither a property object nor a label", "path": "/0/1" },
+      { "file": "nonfinite.kle.json", "failure": "nonfinite width after JSON decoding", "path": "/0/0/w" },
+      { "file": "prototype.kle.json", "failure": "reserved property names are rejected or inert without mutation", "path": "/0/0" }
+    ],
+    "nativePatches": [
+      { "path": "/layouts/0/elements/0/shape/w", "value": 0, "code": "INVALID_SHAPE" },
+      { "path": "/layouts/0/elements/0/shape", "value": { "type": "polygon", "points": [{"x":0,"y":0},{"x":3,"y":2},{"x":0,"y":2},{"x":2,"y":0}] }, "code": "INVALID_SHAPE" }
+    ],
+    "ambiguous": { "file": "ambiguous-definition.json", "possibleDialects": ["via","vial"], "expect": "require explicit dialect when both recognize it" },
+    "oversized": { "limitBytes": 2097152, "inputBytes": 2097153, "code": "INPUT_LIMIT" }
+  },
+  "f15": {
+    "padding": 0.15,
+    "views": [
+      { "layout": "positive", "ids": ["positive-key"], "contentBounds": [2,3,3.5,3.5], "bounds": [1.85,2.85,3.65,3.65], "pick": [2,3], "id": "positive-key", "paddedOnly": [1.9,3.2] },
+      { "layout": "negative", "ids": ["negative-key"], "contentBounds": [-4,-3,-2.5,-2.5], "bounds": [-4.15,-3.15,-2.35,-2.35], "pick": [-2.5,-2.5], "id": "negative-key", "paddedOnly": [-2.4,-2.8] },
+      { "layout": "empty", "ids": [], "contentBounds": null, "bounds": [0,0,1,1], "pick": [0.5,0.5], "id": null, "paddedOnly": null }
+    ]
+  },
+  "packed": {
+    "defaultRawBounds": [0,0,3,1],
+    "alternateRawBounds": [4,1,7,2],
+    "alternateTranslation": [-4,-1],
+    "alignedBounds": [0,0,3,1],
+    "defaultCoverage": [[0,0,2,1],[2,0,3,1]],
+    "alternateAlignedCoverage": [[0,0,1,1],[2,0,3,1]],
+    "sample": [1.5,0.5],
+    "defaultArea": 3,
+    "alternateArea": 2,
+    "expect": "reject alternate coverage"
+  }
+}

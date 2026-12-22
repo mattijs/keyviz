@@ -1,0 +1,17 @@
+{
+  "name": "Dialect unknown",
+  "matrix": {
+    "rows": 1,
+    "cols": 1
+  },
+  "layouts": {
+    "keymap": [
+      [
+        {
+          "a": 0
+        },
+        "0,0"
+      ]
+    ]
+  }
+}

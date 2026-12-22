@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-stepped",
+  "name": "fixture-stepped",
+  "units": "u",
+  "defaultLayout": "fixture",
+  "layouts": [
+    {
+      "id": "fixture",
+      "name": "Fixture",
+      "elements": [
+        {
+          "id": "caps",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1.75,
+            "h": 1
+          },
+          "appearance": {
+            "stepped": true,
+            "ghost": true
+          },
+          "legends": [
+            {
+              "text": "Caps",
+              "anchor": "center"
+            }
+          ]
+        },
+        {
+          "id": "decal",
+          "kind": "decal",
+          "pose": {
+            "x": 1.75,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "appearance": {
+            "ghost": true
+          },
+          "legends": [
+            {
+              "text": "Decal",
+              "anchor": "center"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "kind": "key",
+          "pose": {
+            "x": 2.75,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "appearance": {
+            "nub": true
+          },
+          "legends": [
+            {
+              "text": "Home",
+              "anchor": "center"
+            }
+          ]
+        },
+        {
+          "id": "plain",
+          "kind": "key",
+          "pose": {
+            "x": 3.75,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "legends": [
+            {
+              "text": "Plain",
+              "anchor": "center"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
