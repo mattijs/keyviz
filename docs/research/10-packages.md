@@ -32,11 +32,10 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 
 ## Build and test tooling
 
-- TypeScript strict mode (no implicit any; exact optional fields considered),
-  modern ES target agreed with browser test matrix. Use stable Node LTS and
-  npm (or pnpm only if workspace complexity makes it useful) with checked-in
-  lockfile; document supported versions in engines and setup. Do not guess latest
-  version; choose and pin in M0.
+- Strict TypeScript with exact optional fields and ES2022 output.
+  [fnm](https://fnm.vercel.app/) and CI read the same Node LTS pin from
+  `.node-version`. Keep the npm version in `packageManager`, match both pins
+  in `engines` and commit the npm lockfile. See [local setup](../19-development.md).
 - [Vite](https://vite.dev/) for development playground and potentially library
   build; tsc for declarations/type checks; compare tsc-only unbundled ESM with
   Vite library mode for clean subpath exports. Bundle only what entry needs.
@@ -48,8 +47,9 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
   affine/inverse/bounds tests; seed reproducibly and cap runs.
 - [axe-core](https://github.com/dequelabs/axe-core) for accessibility checks
   (dev only; confirm license/terms), plus manual keyboard/screen reader checks.
-- ESLint + Prettier (or equivalent single formatting/lint tool), CI typecheck,
-  unit, build and browser jobs; no user-facing runtime dependence on dev tools.
+- [Oxlint](https://oxc.rs/docs/guide/usage/linter) and
+  [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) provide development-only
+  lint and format checks. CI also runs typecheck, unit, build and browser checks.
 - Local [private package check](../11-testing.md#private-package-check) and
   npm pack inspection. Optionally inspect bundles for unintended framework,
   fixture or all-renderers dependency leakage.

@@ -2,8 +2,9 @@
 
 ## Prerequisites
 
-- Node.js 24.24.0 LTS and npm 11.21.3. `.nvmrc`, `engines` and `packageManager`
-  record the pins, and `.npmrc` makes npm enforce the engine versions.
+- Install [Fast Node Manager (fnm)](https://fnm.vercel.app/) and
+  [initialize it for your shell](https://github.com/Schniz/fnm#shell-setup).
+  Keyviz uses Node.js 24.24.0 LTS and npm 11.21.3.
 - Python 3 for the offline keyboard corpus verifier. It uses the standard
   library and the existing files under `tests/fixtures/keyboards/`.
 - Playwright 1.66.1 pins Chrome for Testing 161.0.8219.4 for the M0a smoke. The development
@@ -11,16 +12,32 @@
   manual Safari coverage are tracked in the
   [browser test plan](11-testing.md#browser-and-export-tests).
 
-From a clean checkout, select the pinned Node version with your version
-manager. The following example uses nvm. Install the pinned npm version if it
-differs from your current one, then install from the lockfile.
+## Clean checkout
+
+From the repository root, let fnm install or activate the Node version in
+`.node-version`. GitHub Actions reads the same file with `actions/setup-node`.
 
 ```sh
-nvm install
-nvm use
-npm install --global npm@11.21.3
+fnm use --install-if-missing
+fnm current
 node --version
 npm --version
+```
+
+The Node distribution includes npm. Compare `npm --version` with the version in
+`package.json`'s `packageManager` field. If they differ, run the following command
+in the fnm environment to update npm for that Node installation.
+
+```sh
+npm install --global "$(node -p 'require("./package.json").packageManager')"
+```
+
+Install dependencies from the lockfile. The project's `.npmrc` enables
+`engine-strict`, so `npm ci` rejects a mismatch with `engines.node` or
+`engines.npm`. When upgrading, change the relevant engine and its matching
+pin together and refresh `package-lock.json`. Unit tests check both pairs.
+
+```sh
 npm ci
 ```
 
@@ -46,8 +63,12 @@ python3 tests/fixtures/keyboards/tools/verify_fixtures.py
 npm run test:browser
 ```
 
-`npm run lint` checks ESLint and Prettier. Use `npm run format` to apply
-formatting to scaffold files. The Vitest suite exercises the same manifest
+`npm run lint` runs Oxlint with warnings treated as failures, followed by
+`npm run format:check` for Oxfmt. Use `npm run format` to apply formatting.
+Keep the keyboard fixtures, lockfile, generated output, Expo, catalog and
+design documents outside the formatter's scope. This guide is included.
+
+The Vitest suite exercises the same manifest
 guard run by CI. It uses temporary manifests to verify that boolean `true`
 passes and that boolean `false`, an absent field and string `"true"` fail.
 Run the corpus verifier by itself with Python or through `npm run test:fixtures`.
@@ -71,7 +92,7 @@ Vite runs and builds the standalone playground under `examples/playground/`.
 The playground build, fixtures, Expo and the catalog sit outside the package
 file allowlist.
 
-TypeScript, Vite, Vitest, Playwright, ESLint and Prettier are development-only
+TypeScript, Vite, Vitest, Playwright, Oxlint and Oxfmt are development-only
 tools. Vitest runs in Node, and Playwright launches an actual browser. The
 lockfile pins all transitive tooling versions. Format support and public library
 entry points are tracked in the [roadmap](12-roadmap.md).

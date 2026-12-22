@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "/*.md",
+    "/docs/*",
+    "!/docs/19-development.md",
+    "/expo/",
+    "/site/",
+    "/tests/fixtures/",
+    "/package-lock.json",
+    "node_modules/",
+    "dist/",
+    "playwright-report/",
+    "test-results/"
+  ]
+}

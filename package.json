@@ -22,18 +22,16 @@
     "test:browser": "npm run build && playwright test",
     "test:fixtures": "python3 tests/fixtures/keyboards/tools/verify_fixtures.py",
     "check:privacy": "node scripts/check-private.mjs",
-    "lint": "eslint . && npm run format:check",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "lint": "oxlint --deny-warnings . && npm run format:check",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
-    "eslint": "10.17.0",
-    "prettier": "3.10.3",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
     "vite": "8.4.5",
     "vitest": "5.1.2"
   }

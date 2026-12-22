@@ -18,9 +18,9 @@ Follow [PLAN.md](PLAN.md) for the current checkpoint and the
 
 ## Run locally
 
-Follow the [development guide](docs/19-development.md) to select the pinned
-Node and npm versions and install Chromium for browser tests. Run `npm ci`
-and `npm run dev`, then open the URL printed by Vite. Choose **Check package
+Use [fnm](https://fnm.vercel.app/) and the [development guide](docs/19-development.md)
+to select the pinned Node and npm versions and install Chromium for browser
+tests. Run `npm ci` and `npm run dev`, then open the URL printed by Vite. Choose **Check package
 privacy** to verify the playground is reading the package configuration.
 
 ## Design documentation
