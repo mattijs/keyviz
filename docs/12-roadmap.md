@@ -28,11 +28,21 @@ technical playground. The original estimates exclude catalog, Expo and the R18�
 | M7 | Expo, playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
 | M8+ | Bazecor-inspired editor, logical saves, assets, overlays, optional Node PNG | M7 | separate scope |
 
-Original M0–M7 estimate before controls and expanded gates was 22–39 focused days.
-Re-estimate after the M0 evidence. Uncertainty is greatest for packed alternative
-geometry, label fidelity and cross-browser edge cases. Milestones can overlap
-where contracts are stable, but do not build extensive app features before
-proving both SVG and HTML share one scene. Three backends ship before 0.1.
+The original M0–M7 range of 22–39 focused days excluded controls and expanded
+gates. Use these revised planning ranges for the next two checkpoints.
+They assume a single developer, exclude review time and supersede the
+corresponding baseline rows above.
+
+| Checkpoint | Focused days | What the estimate includes |
+| --- | ---: | --- |
+| M1 | 5–9 | 3–5 for native schema generation, diagnostics and mapping, 1–2 for E1 and 1–2 for C0 with pending board data clearly labeled |
+| M2 | 6–10 | 3–5 for transforms, union and picking, 2–3 for viewport, highlights and pure state, 1–2 for E2 |
+
+Revisit after M1 once full schema size and generation costs are known.
+The [S02 probes](research/s02-geometry.md) cover one rotation and a small
+number of contours. Preserve S04 and the independent viewport and picking
+checks in M2. Defer extensive application features until SVG and HTML share
+one scene. Three backends ship before 0.1.
 
 ## Expo delivery track
 
@@ -104,6 +114,7 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M3d · P3.5 · R03/R08 | M3v, M3s | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
 **Accepted decisions by milestone.** Follow ADRs 0001–0023.
+Review the proposed [M0 decisions](adr/README.md) 0024–0026 separately.
 Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
 evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
 the M1 model, then 0004–0005, 0010–0011, 0013, 0015–0016 and 0021–0022 for M2/M3.
@@ -127,7 +138,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       fixture results, imports, licenses and bundle.
 - [x] P0.4 Run [S02](research/s02-geometry.md) (KLE NG, Keymap Layout Tools). Identify reusable source,
       dependency closure and provenance or decide clean implementation.
-- [ ] P0.5 Run S03 validation spike; choose source of truth for JSON Schema and
+- [x] P0.5 Run [S03](research/s03-validation.md) validation spike. Choose source of truth for JSON Schema and
       TypeScript. Establish error/result contract.
 
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,

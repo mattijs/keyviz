@@ -14,6 +14,7 @@ node "$work/browser.mjs"
 node "$work/s02.mjs"
 node "$work/extract.mjs"
 node "$work/s03.mjs"
+node "$work/csp.mjs"
 ```
 
 Preparation prints the path of a fresh temporary directory. It copies the

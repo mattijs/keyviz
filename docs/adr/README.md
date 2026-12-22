@@ -106,5 +106,6 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | accepted |
 | ADR-0024 | [Prefer the pinned KLE fork behind the M4 adapter](0024-kle-parser.md) | proposed |
 | ADR-0025 | [Keep geometry and picking in Keyviz](0025-owned-geometry.md) | proposed |
+| ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | proposed |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

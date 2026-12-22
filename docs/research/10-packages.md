@@ -56,6 +56,11 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 
 ## Timeboxed spikes (M0, M2, M5 and M6)
 
+The candidate table above records the initial hypotheses. See the M0
+results for [KLE](s01-kle.md), [geometry reuse](s02-geometry.md) and
+[validation](s03-validation.md). [Replay the experiments](trials/README.md)
+in a temporary directory.
+
 Keep experiments in short-lived branches or research fixtures, not public API.
 
 ### S01 — KLE parser bake-off (0.5–1 day)

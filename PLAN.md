@@ -95,6 +95,8 @@ only. A maintainer can still request changes.
 
 - **M0d · P0.4 · R02/R03** · [S02](docs/research/s02-geometry.md) matched seven physical picks and keyboard activation in both disposable views. The extracted Canvas hit tester incorrectly included the encoder corner. Keep contour ownership in Keyviz.
 
+- **M0e · P0.5 · R01** · [S03](docs/research/s03-validation.md) matched all eight single-case outcomes in Node and Chromium. Browser-side compilation failed under CSP. The precompiled Ajv validator passed. The review also found that multiple simultaneous faults require explicit ordering in M1.
+
 ## Handoff template
 
 Copy this block for each checkpoint. Add one evidence row per assignment

@@ -43,9 +43,11 @@ Record the results and any unresolved issues with each assignment.
 
 ## Questions to resolve before freezing API
 
-- Which KLE parser passes actual legacy and modern fixtures with minimal bundle?
-- Whether native schema source-of-truth should be Ajv/JSON Schema, Zod or
-  another approach; choose in S03, not by preference alone.
+- Review the proposed [KLE fork](adr/0024-kle-parser.md) and verify clean
+  consumer packaging and font inheritance in M4.
+- Review [geometry ownership](adr/0025-owned-geometry.md) before S04 and
+  [schema generation](adr/0026-schema-generation.md) before M1a. Prove
+  type generation and deterministic multi-error ordering on the full model.
 - Which VIA v2, v3 and Vial dialect cases pass S05? Document only the verified
   subset. Reject ambiguous placement.
 - How much fidelity to KLE's stepped/ghost/nub/front labels is essential?
