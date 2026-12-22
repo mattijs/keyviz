@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M0a — private package and development setup
 
-**Status** · In progress
+**Status** · Awaiting maintainer review in [PR #2](https://github.com/mattijs/keyviz/pull/2)
 
 **Branch** · `m0a/private-package-and-workflow`
 
@@ -22,7 +22,7 @@ milestone checklists. E means Expo and C means catalog.
 
 | Checkpoint | Assignments in this PR | What the maintainer decides | Status |
 | --- | --- | --- | --- |
-| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | In progress |
+| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Awaiting maintainer review |
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Pending |
 | M1 | M1a–M1e, E1, finish C0 | Can we author and validate layouts, maps, layers and variants? | Pending |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
@@ -70,9 +70,20 @@ only. A maintainer can still request changes.
 
 - **Scope** · P0.1–2, R10/R12. Follow ADRs 0006, 0012 and 0019.
 - **Base** · [65beb73](https://github.com/mattijs/keyviz/commit/65beb7330f76f76b509ddd26a91f4c0198b8590901ad83bee591219b1ab6633e)
-- **Assignment** · Sol implements the private development scaffold. Keep runtime dependencies, models, parsers, renderers, Expo and the catalog out of this change.
-- **Evidence** · Pending independent clean-checkout review.
+- **Implementation** · Sol (high) built the private scaffold. The coordinator reviewed the diff and tested a clean checkout of [d15ebdc](https://github.com/mattijs/keyviz/commit/d15ebdc45f5aaa1f4e736b65e47cc56f40ef453ea2ff25ff8a617b80593f7c70). No runtime dependencies or public API. Expo is inapplicable to this tooling change.
+- **Reproduce** · Follow the [development guide](docs/19-development.md). Run `npm run dev`, open `/` and choose **Check package privacy**. Expect **Keyviz is a private package.** Reload to reset.
+
+| Independent check | Result |
+| --- | --- |
+| P0.1 · Environment | MIT, scaffold version `0.0.0`, Node 24.24.0 and npm 11.21.3. `npm ci` preserved the lockfile. |
+| P0.2 · Privacy | `npm run check:privacy` accepted boolean true. Missing, false, string `"true"` and numeric `1` failed in temporary copies. Restoring true passed. |
+| P0.2 · Tooling | Typecheck, lint, formatting, all five unit tests and build passed. Local pack dry run contained only JS, declarations, manifest, README and license. |
+| P0.2 · Fixtures | The offline verifier passed all eight records and 16 upstream files. |
+| P0.2 · Browser | The production smoke passed on Chromium 158.0.8127.0 via `KEYVIZ_CHROMIUM_PATH` after the pinned download returned HTTP 403 locally. In development, keyboard activation showed both success and failure with temporary manifests. Reload reset the status. |
+| P0.2 · CI | [GitHub Actions passed](https://github.com/mattijs/keyviz/actions/runs/51112838775), including installation and the production smoke with Playwright's pinned Chrome 161.0.8219.4. |
+
 - **Maintainer** · Pending. Use the [M0a review](docs/18-review-checkpoints.md#m0a-setup-review).
+- **Resume** · After explicit approval and merge, start M0b (P0.6) on a fresh M0 branch. Establish expected fixture results before comparing parsers.
 
 ## Handoff template
 
