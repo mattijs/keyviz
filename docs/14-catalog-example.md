@@ -185,7 +185,8 @@ I switch layers?” without opening another page.
   rectangles and overlap rules until better contours are verified. No traced
   assets, screenshot backgrounds, app navigation or inactive editor controls.
   Switching layers and inspecting a key are the only board interactions.
-  Leave remapping, lighting edits, saving and device access out of this page.
+  Leave remapping, lighting edits, saving and device access to a possible
+  [future application](12-roadmap.md#bazecor-inspired-keyboard-editor).
 
 ### Preparing the example layers
 
@@ -229,7 +230,9 @@ explicit sample keymap. The native Prophet has no legends and Zoom65 only
 has Vol. Do not infer alphas from positions or print matrix numbers as
 keycap labels. Keep a geometry-only fallback with meaningful accessible names.
 
-Map alpha, modifier and accent colors into shared theme swatches. Retain case
+Build [two complete palettes](16-theming.md#inputs-and-defaults) from the
+light and dark defaults. Copy the build's alpha, modifier and accent
+swatches into both. Preserve other roles and highlight styles. Retain case
 color in the site frame. Use mode-specific page backgrounds and state rings.
 For the draft Prophet palette, review these accessible alternatives before
 blessing screenshots. Ratios use opaque colors and need rechecking on screen.

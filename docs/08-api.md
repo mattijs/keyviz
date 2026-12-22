@@ -42,6 +42,77 @@ Failures expose `KeyvizError extends Error` with a readonly diagnostics array
 and code matching its first error. A malformed command fails before any change.
 [Browser helpers](15-controls.md#browser-api) live outside core.
 
+## Host-owned state
+
+**R20 · M2–M3.** Use `compileScene` alone for static inputs. For interactive
+hosts the public core also provides the pure transition used by the optional
+controller. `KeyboardOptions` is defined below. All returned data is deeply
+readonly. The complete input to a transition includes the documents needed
+to validate addresses and choices, even when the changed field is small.
+
+```ts
+interface KeyboardState {
+  layout: LayoutDocument;
+  keymap?: KeymapDocument;
+  state: ViewState;
+  appearance: AppearanceSnapshot;
+  systemMode: Mode;
+}
+type Patch = { layer?: Id; appearance?: AppearanceInput; highlights?: readonly Highlight[] };
+type Action =
+  | { type: 'setLayer'; layer: Id }
+  | { type: 'nextLayer' | 'previousLayer' }
+  | { type: 'replaceKeymap'; map: KeymapDocument | null }
+  | { type: 'setLayout'; layout: Id }
+  | { type: 'setChoice'; option: Id; choice: Id }
+  | { type: 'setSystemMode'; mode: Mode }
+  | { type: 'configure'; patch: Patch }
+  | { type: 'setHighlights'; highlights: readonly Highlight[] }
+  | { type: 'select' | 'setPressed'; ids: readonly Id[] }
+  | { type: 'setHover' | 'setFocus'; id?: Id };
+declare function createState(options: KeyboardOptions): KeyboardState;
+declare function reduceState(current: KeyboardState, action: Action): KeyboardState;
+```
+
+```ts
+import { createState, reduceState, compileScene, type Action } from 'keyviz/core';
+import { HtmlRenderer } from 'keyviz/renderers/html';
+import 'keyviz/renderers/html.css';
+
+let current = createState({ layout, keymap });
+const view = new HtmlRenderer();
+function dispatch(action: Action) {
+  const next = reduceState(current, action);
+  if (next === current) return;
+  const scene = compileScene(next);
+  current = next;
+  view.update(scene);
+}
+view.mount(host, compileScene(current), {
+  interactive: true,
+  onEvent(event) {
+    if (event.type === 'activate') dispatch({ type: 'select', ids: [event.elementId] });
+  }
+});
+dispatch({ type: 'setLayer', layer: 'nav' });
+// On teardown
+view.dispose();
+```
+
+The example handles activation only. Hosts own subscriptions and translate
+events into actions. Keep a single authoritative state per keyboard. Each
+transition validates the entire proposed change, returns the same reference
+on a no-op, or throws without touching the old value. Preserve old snapshots
+and never read the DOM, preferences or clocks. Setters for theme, style and
+color mode translate to `configure` with one appearance field. An OS signal
+is explicit input. Retain the latest signal even if the resolved colors stay
+the same. An internal signal-only update produces no public revision. The pure state
+has an updated `systemMode` for the next command. Use the same defaults and
+validation as [appearance resolution](16-theming.md#pure-resolution).
+`compileScene` accepts the result of `createState` or `reduceState` directly
+and derives the effective mode from the explicit signal. A resolved snapshot
+is never accepted as a partial theme patch.
+
 ## Renderer interface
 
 ```ts
@@ -67,12 +138,25 @@ interface MountOptions {
   interactive?: boolean;
   onEvent?: (event: KeyEvent) => void;
 }
-interface Renderer {
+interface Renderer extends ViewportControls {
   readonly capabilities: RendererCapabilities;
   mount(container: HTMLElement, scene: Scene, options?: MountOptions): void;
   update(scene: Scene): void;
   dispose(): void;
 }
+```
+
+The mounted renderer implements [viewport controls](04-geometry.md#viewport-operations).
+Keep the renderer reference passed to `attach` or `createViewer`. Before mount
+and after disposal, viewport calls raise `INVALID_LIFECYCLE`.
+
+```ts
+// Two mounted renderers already sharing the Sonsei controller
+detail.setVisibleKeys(['k48', 'k49', 'k50', 'k51']);
+detail.fitKeys(['k48', 'k49', 'k50', 'k51'], { padding: 0.5 });
+overview.setZoom(2);
+overview.panBy(100, 50);
+overview.resetViewport();
 ```
 
 Each renderer instance has one mount target. Constructor may be imported in
@@ -86,13 +170,17 @@ host closure if consumer needs it. Errors categorized:
 `INCOMPATIBLE_KEYMAP`, `UNSUPPORTED_FEATURE`, `EXPORT_LIMIT`,
 `EXPORT_FAILED`, `INVALID_LIFECYCLE`. See [model errors](03-model.md#diagnostics) for finer codes.
 
-Separate optional export functions consume scene. SVG can expose
+Separate export functions consume a scene. SVG must expose
 `renderSvg(scene, options): string` using safe serializer; Canvas
 `renderImage(scene, options): Promise<Blob>`; optional HTML
 `renderHtml(scene, options): string`. Browser-required functions document
 requirements. Export functions use precompiled scene and do not mutate mount.
 
 ## Controller contract
+
+Import `KeyboardOptions`, `KeyboardState`, `Action`, `Patch` and `Highlight`
+as types from `keyviz/core`. Import `Keyboard` and `Snapshot` as types from
+`keyviz/controller`. `Viewport` and `ViewportControls` live in `keyviz/geometry`.
 
 These signatures use [model](03-model.md), [scene](06-scene.md) and
 [appearance](16-theming.md) types. The public snapshot is recursively readonly.
@@ -104,6 +192,7 @@ interface KeyboardOptions {
   layer?: Id;
   appearance?: AppearanceInput;
   systemMode?: Mode;
+  highlights?: readonly Highlight[];
 }
 interface Snapshot {
   revision: number;
@@ -128,17 +217,22 @@ interface Keyboard {
   setSystemMode(mode: Mode): void;
   setTheme(theme: Theme): void;
   setStyle(style: Appearance['style']): void;
-  configure(patch: { layer?: Id; appearance?: AppearanceInput }): void;
+  configure(patch: Patch): void;
+  setHighlights(highlights: readonly Highlight[]): void;
   select(ids: readonly Id[]): void;
   setPressed(ids: readonly Id[]): void;
   setHover(id?: Id): void;
   setFocus(id?: Id): void;
-  exportScene(options?: { includeInteractionState?: boolean }): Scene;
+  exportScene(options?: { includeInteractionState?: boolean; includeHighlights?: boolean }): Scene;
   dispose(): void;
 }
 declare function createKeyboard(options: KeyboardOptions): Keyboard;
 ```
 
+- Import `createKeyboard` from `keyviz/controller`. It wraps `createState`
+  and `reduceState` and compiles the resulting scene. Add subscription
+  management and revision counting here. Use the same reducer for host
+  and managed use, including errors and [highlights](06-scene.md#highlights-and-binding-queries).
 - Copy and validate inputs. Layout labels fall back to IDs, absent options
   to an empty list. Layer queries return ordered metadata and the current ID.
   See [layer transitions](03-model.md#layer-transitions).
@@ -164,7 +258,7 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 ## Multiple synchronized views
 
 ```ts
-import { createKeyboard } from 'keyviz/core';
+import { createKeyboard } from 'keyviz/controller';
 import { attach } from 'keyviz/viewer';
 import { SvgRenderer, renderSvg } from 'keyviz/renderers/svg';
 import { HtmlRenderer } from 'keyviz/renderers/html';
@@ -204,14 +298,54 @@ belong to the host in 0.1. Activation never invents a turn or a push.
 ## Export convenience
 
 `exportScene()` recompiles with focus, hover, press and selection cleared
-before resolving paint. Opt in with includeInteractionState. Low-level
+before resolving paint. Opt in with `includeInteractionState`. Highlights
+are independent and omitted unless `includeHighlights: true`. A host using
+pure state can compile a copy with the same fields cleared. Low-level
 renderSvg and renderImage serialize the supplied snapshot as-is. Capture
 before async work so later edits, disposal or OS changes cannot alter it.
 
-Export defaults are explicit. Return Blob, not surprise browser download;
+Browser image export returns a Blob without triggering a download. The
 consumer handles download or preview and revokes object URL. Use requested
 pixel density or target width (derive height), preserve padded bounds.
 Provide typed diagnostics for allocation, fonts, unsupported asset/CORS errors.
+
+### Output bounds and headless use
+
+```ts
+interface OutputOptions {
+  width?: number;
+  pixelsPerUnit?: number;
+  background?: Color | null;
+  crop?: Bounds;
+  visibleKeys?: readonly Id[];
+}
+declare function renderSvg(scene: Scene, options?: OutputOptions): string;
+declare function renderImage(scene: Scene, options?: OutputOptions & {
+  mimeType?: 'image/png';
+}): Promise<Blob>;
+```
+
+The M6 baseline is SVG text without a DOM and PNG from a browser raster
+target without mounting. Default to the full padded scene. Use `crop` for
+an explicit world rectangle and `visibleKeys` for isolation within it.
+These use the [viewport rules](04-geometry.md#viewport-operations) and
+[export sizing](07-renderers.md#canvas--raster-renderer). A filter alone
+keeps the original dimensions. Empty isolation draws background only.
+No implicit capture of a live zoom, pan, CSS size or device pixel ratio.
+When exporting a detail pass the intended world bounds explicitly.
+
+```ts
+// Runs in Node with no browser or native graphics package.
+import { compileScene, createState } from 'keyviz/core';
+import { renderSvg } from 'keyviz/renderers/svg';
+
+const scene = compileScene(createState({ layout, keymap }));
+const svg = renderSvg(scene, { width: 1272, background: null });
+```
+
+Verify the SVG entry's runtime import and string output without browser
+globals. Keep renderer mount types browser-facing. A future `keyviz/node`
+adapter could return PNG bytes without a browser. It is not a 0.1 export.
 
 ## Web component (after core works)
 

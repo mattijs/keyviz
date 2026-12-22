@@ -43,6 +43,30 @@
     ],
     "export": {"pixelsPerUnit": 120, "width": 636, "height": 456}
   },
+  "viewport": {
+    "spacebar": "split",
+    "hostCssPx": [530, 380],
+    "fit": [100, 0, 0, 100, 65, 15],
+    "worldPoint": [0.5, 3],
+    "zoom": 2,
+    "anchorCssPx": [115, 315],
+    "panByCssPx": [10, -5],
+    "afterPan": [200, 0, 0, 200, 25, -290],
+    "pickCssPx": [125, 310],
+    "pick": "space-right",
+    "isolated": ["space-left"],
+    "isolatedPick": "space-left",
+    "crop": {"minX": -0.5, "minY": 2.5, "maxX": 1.5, "maxY": 3.5},
+    "exportAt120": [240, 120]
+  },
+  "bindingQueries": [
+    {"layer": "base", "spacebar": "one", "query": {"tap": "Backspace"}, "ids": []},
+    {"layer": "base", "spacebar": "split", "query": {"tap": "Backspace"}, "ids": ["space-right"]},
+    {"layer": "base", "spacebar": "one", "query": {"hold": "Ctrl"}, "ids": ["k1"]},
+    {"layer": "base", "spacebar": "one", "query": {"cw": "Vol+"}, "ids": ["encoder-0"]},
+    {"layer": "nav", "spacebar": "split", "query": {"transparent": true}, "ids": ["space-left"]},
+    {"layer": "nav", "spacebar": "split", "query": {"tap": "Enter"}, "ids": []}
+  ],
   "invalid": [
     {"input": "keymap", "replace": "/layers/0/bindings/3/target/col", "value": 99, "code": "UNKNOWN_TARGET", "path": "/layers/0/bindings/3/target"},
     {"input": "keymap", "replace": "/layers/1/id", "value": "base", "code": "DUPLICATE_ID", "path": "/layers/1/id"},

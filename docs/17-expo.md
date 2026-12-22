@@ -72,6 +72,9 @@ targets. A single working page can cover several related rows or actions.
 | Renderers | Mount SVG and HTML, resize, swap a view while retaining controller state, then compare static Canvas | E3, E6 |
 | Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
 | Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
+| Viewports | Show overview and detail. Zoom at a point, pan, fit, crop, isolate and reset without changing the other view | E2 math, E3 DOM, E6 Canvas |
+| Highlights | Query an action or name several physical keys. Change palette, layer and selection independently | E2 matches, E3 DOM, E6 output |
+| Controlled use | Replay the same actions with a host store and the optional controller | E2 pure, E3 comparison |
 | Interaction | Inspect activation and focus, set pressed and selected IDs externally, subscribe, configure atomically, detach and remount | E3 |
 | Imports | Select native, KLE, QMK, VIA or Vial. Compare explicit and automatic detection, ambiguous inputs, unsupported cases and recovery | E1, E4, E5 |
 | Exports | Preview standalone SVG and transparent PNG, control scale or width, export an active layer and theme without transient state | E6 |
@@ -99,6 +102,24 @@ example without duplicating its implementation.
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
 | Renderer comparison | Compare SVG, HTML and Canvas from one controller. Show which views support interaction | E6 |
 | Image studio | Preview and download SVG and PNG at a chosen size and background. Show an allocation error and recover | E6 |
+
+## Additional example checks
+
+Use the [paired data and operations](11-testing.md#additional-contract-checks).
+Each row can extend an existing page. Register the URL and checks in the
+inventory. Stage real code for every step and preserve reset behavior.
+
+| Route | Requirements and stage | Action and result |
+| --- | --- | --- |
+| `/views/overview-detail/` | R18 · E2/E3/E6 | Inspect fit and inverse math, then select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
+| `/interaction/highlights/` | R19 · E2/E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
+| `/interaction/controlled/` | R20 · E2/E3 | Replay F34, first with a host reducer then beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
+| `/appearance/themes/` | R16 · E3 | Edit complete light and dark palettes. Submit an incomplete inactive palette and check rollback. Restore defaults and switch modes |
+| `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
+
+Keep the Node raster trial in the engineering report until a supported
+adapter exists. For E3 showcase the Sonsei read-only design through the
+catalog link. Keep editor workflows out of the 0.1 inventory.
 
 ## Worked example and acceptance test
 

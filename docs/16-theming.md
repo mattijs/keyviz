@@ -27,10 +27,8 @@ interface Palette {
   stroke: Color;
   focus: Color;
   selected: Color;
+  highlights: Record<string, Swatch & { stroke: Color }>;
 }
-type PalettePatch = Partial<Omit<Palette, 'roles'>> & {
-  roles?: Partial<Record<Role, Partial<Swatch>>>;
-};
 interface Metrics {
   inset: number; radius: number; strokeWidth: number;
   legendPadding: number; fontSize: number; bevel: number;
@@ -38,9 +36,8 @@ interface Metrics {
 interface Theme {
   id: Id;
   name: string;
-  shared?: PalettePatch;
-  light?: PalettePatch;
-  dark?: PalettePatch;
+  light: Palette;
+  dark: Palette;
   metrics?: Partial<Metrics>;
 }
 interface KeyOverride {
@@ -56,6 +53,13 @@ type AppearanceInput = Partial<Appearance>;
 type AppearanceSnapshot = Appearance & { resolvedColorMode: Mode };
 ```
 
+Both palettes are complete, even if they use the same colors. Require every
+role and the same set of named highlight styles in both modes, including
+`shortcut` and `secondary`. Reject missing fields, a legacy `shared` property,
+or incomplete swatches. Use own properties for style lookup. Metrics remain
+optional and use the reference measurements for omitted fields. Authors
+can reuse ordinary objects or spread a default palette when creating a theme.
+
 The public input accepts data only. Validate all supplied branches, including
 the inactive palette. Normalize hex case for equality. Reject unknown style,
 mode, role, invalid colors, duplicate or unknown override targets and nonfinite
@@ -69,19 +73,22 @@ fields retain their values during updates.
 
 1. Resolve the requested mode using an explicit `systemMode` input when needed.
    Default to light without a signal. Save both requested and resolved modes.
-2. Start from the built-in palette for the resolved mode, apply the supplied
-   theme's shared fields, then its matching mode fields. Merge by role and swatch
-   field. A missing field inherits. An explicit null background is transparent.
+2. Select exactly `theme[resolvedColorMode]`. A missing theme on creation
+   uses `themes.default`. A null background means transparent. Never merge
+   palettes across modes or with a previous theme.
 3. Resolve the role from kind (ordinary key → alpha), valid element role,
    then scoped consumer role. Get that swatch. Apply element fill and individual
    legend colors, then explicit consumer fill/text. A consumer role override
    intentionally replaces source fill with its role swatch. Keep inactive
    overrides dormant. The site owns mappings from fixture IDs to roles.
-4. Apply state indicators last. Hover strengthens the inner edge, press lowers
+4. Apply the winning [highlight](06-scene.md#highlights-and-binding-queries)
+   swatch to fill, all legend text and stroke. Keep the group marker inside
+   the outline. Check contrast with the final colors.
+5. Apply state indicators last. Hover strengthens the inner edge, press lowers
    the face within its outline, selection adds an inset mark and focus adds a
    distinct ring. Preserve simultaneous selection and focus. Provide a contrasting
    backing for the ring on conflicting fills. Respect forced colors in DOM views.
-5. Compile concrete paint and local text boxes once. Renderers use resolved
+6. Compile concrete paint and local text boxes once. Renderers use resolved
    values. Appearance may affect visual padding, never the physical outline,
    source IDs, address resolution or the picking region. Controls use the
    resolved mode and scoped styles without changing the document root.
@@ -102,6 +109,13 @@ first comparison. Any intentional change should update the visual review.
 | blocker | #6A7482 / #FFFFFF | #1C232D / #E2E8F0 |
 | stroke / focus / selected | #536276 / #1243AD / #922D00 | #A7B4C6 / #FFDA72 / #8FDDFF |
 
+Default highlight swatches use fill / text / stroke order.
+
+| Name | Light | Dark |
+| --- | --- | --- |
+| shortcut | #2563EB / #FFFFFF / #173B85 | #93C5FD / #101926 / #DBEAFE |
+| secondary | #F59E0B / #111827 / #92400E | #FCD34D / #111827 / #FEF3C7 |
+
 ### Reference measurements
 
 All distances are in u. Start with inset 0.035 per edge, radius 0.07,
@@ -118,12 +132,15 @@ legend region before slot allocation. Physical hit width remains 1u.
 ## Browser preference and updates
 
 ```ts
-import { createKeyboard, themes } from 'keyviz/core';
+import { themes } from 'keyviz/core';
+import { createKeyboard } from 'keyviz/controller';
 
+const alpha = { fill: '#223C59', text: '#F3CD62' };
+const { light, dark } = themes.default;
 const ocean = {
   id: 'ocean', name: 'Ocean',
-  shared: { roles: { alpha: { fill: '#223C59', text: '#F3CD62' } } },
-  dark: { background: '#101926' }
+  light: { ...light, roles: { ...light.roles, alpha } },
+  dark: { ...dark, background: '#101926', roles: { ...dark.roles, alpha } }
 };
 const keyboard = createKeyboard({
   layout, keymap, layer: 'base',

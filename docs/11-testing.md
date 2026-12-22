@@ -44,6 +44,26 @@ keyboard data; do not bundle an entire GPL firmware corpus just for tests.
 | F17 overlapping active | Native | diagnostic and deterministic topmost pick, mapping ambiguity |
 | F18 large IDs | future Vial | preserve 64-bit UID string precision, refuse unsafe numeric coercion |
 | F19 Meletrix Zoom65 Standard | QMK/VIA/native | top-right knob in staggered 65% layout, push address, blocker, arrow cluster, legacy VIA definition without e0 |
+| F20 Full-size | Native synthetic ANSI and ISO | 104 and 105 keys, separated navigation island, 17-key numpad, tall Enter and Plus. Pick gaps and last column |
+| F21 TKL | F20 ANSI minus numpad | 87 keys, reduced bounds, same surviving IDs and positions, no picks in removed region |
+| F22 Alice-style | Native synthetic | Two splayed alpha groups, split space, two B legends with distinct IDs, fixed outer columns. Pick both transformed centers |
+| F23 40% | Native synthetic | Four short rows, two thumb spaces, missing number row. Switch to digits without changing geometry |
+| F24 JIS-style | Native synthetic | Short spacebar between conversion keys, literal Japanese legends, extra bottom-row targets with independent names |
+| F25 Multiple encoders | Native synthetic | Two turn addresses, independent push matrices. Changing one direction leaves both pushes and the other encoder intact |
+| F26 Southpaw | F20 with left numpad | Translate numpad into negative x, keep address and source order. Check leftmost pick, gap, bounds and navigation |
+| F27 Portrait macro pad | Native synthetic | 2 × 8 grid in a wide host. Height limits fit, side margins pick nothing, export stays upright |
+| F28 Viewport | Paired example | Zoom at anchor, pan, fit, resize, clip, inverse pick and reset |
+| F29 Isolation | Paired split and F17 | Filter before overlap picking, exclude hidden focus targets, empty subset, invalid target rollback |
+| F30 Highlights | Paired example | Overlapping chord and action groups, theme switch, selection, independent export flags |
+| F31 Binding queries | Paired example and F22/F25 | Multiple matches, inactive, transparent, disabled, tap/hold, raw and turn actions |
+| F32 Independent views | Sonsei | One overview and one thumb detail share layer and selection. Local zoom and filtering stay independent |
+| F33 Headless output | Paired example | Bare Node SVG, detached browser PNG and Node raster feasibility report |
+| F34 Controlled state | Paired example | Compare host and controller transitions, immutable old states, errors, no-ops and notifications |
+
+F20–F27 are planned synthetic cases. Write the inputs and expected counts,
+picks and bounds before the corresponding implementation test. F28–F34
+reuse existing data with explicit operations. These rows add no vendor files
+or new owned boards. Use the same native cases in all applicable backends.
 
 The [real keyboard fixture collection](../tests/fixtures/keyboards/README.md)
 contains eight scenarios: WT60-D ANSI, WT60-D ISO, Prophet WKL, Planck rev6,
@@ -87,6 +107,50 @@ Do not regenerate these expectations from the implementation under test.
   "0" → "1" and assert physical index 56 (LED 52) shows 1056 → 1116,
   including accessible text. Positions 52–55 stay absent. At M6 test the
   indicated export size at both DPRs and preserve the captured palette.
+
+## Additional contract checks
+
+Use the [paired expectations](examples/expectations.json) as independent
+inputs to assertions. Run the pure cases without a DOM, then repeat against
+the public browser build. Include Canvas display and explicit output at M6.
+
+- **F28–F29.** Start split in a 530 × 380 CSS px host. Fit, zoom at the
+  given anchor, verify the same world point stays under it, then pan.
+  Check both matrices and the shared-edge pick. Isolate only the left space
+  and retry the same pick. Clear the filter. With zero padding, fitting both
+  spaces yields the crop bounds but leaves other bodies eligible. Crop to
+  the same bounds and check letterbox exclusion. Resize through zero, reset
+  and verify the original fit. At DPR 2 CSS picks and export size are unchanged.
+  Reject zoom 0, inverted crops and unknown IDs without altering the view.
+  An empty filter has no hits, tab stops or companion entries.
+- **F30–F31.** Use the [two groups](06-scene.md#highlights-and-binding-queries).
+  On Base, k1 has shortcut paint and k2 has secondary paint with both labels.
+  On Navigation, k2 retains only the physical group. Select and focus k2,
+  switch mode and clear groups. Selection and focus remain. Reject an unknown
+  style and an incomplete dark palette even while light is active. Run all
+  `bindingQueries`. Give both B keys the same tap action and expect both IDs
+  in document order. Change one to disabled and verify it matches only that
+  flag. A matching legend without an action never counts. Test one raw-only
+  Sonsei value and both encoder directions on F25.
+- **F32.** Share one controller across SVG and HTML. Isolate and fit k48–k51
+  in one. In the overview select k56 and change layer. Keep k56 selected in
+  shared state and absent from the detail's drawing, tab order and hits.
+  Restoring all IDs and resetting reveals the selection. Reversing the
+  backends must give the same result.
+- **F33.** Run [S07](research/10-packages.md#s07--headless-raster-feasibility).
+  Assert full and cropped sizes and the four combinations of interaction
+  and highlight inclusion in SVG and PNG. A highlighted key remains visibly
+  marked in a clean export only when requested. A failed target releases
+  resources and leaves mounted views untouched.
+- **F34.** Start one/Base. Select k1 and space, switch to split, choose
+  Navigation, replace the map with a copy renaming nav to Movement, then
+  submit an invalid layer and repeat the current layer. Compare state, ordered IDs, actions, names, paint and
+  diagnostics after every step. Only k1 stays selected after splitting.
+  Mutate caller input after a successful replacement and verify prior and
+  current snapshots remain unchanged. No-op actions retain reference
+  identity. Rejections throw the same code and path in both paths and
+  produce zero controller notifications. A successful visible change emits
+  exactly once. Repeat with a highlight and a color mode change.
 
 ## Source comparisons
 
@@ -318,7 +382,11 @@ Never test the guard by attempting publication. At M7, run `npm pack` into
 a temporary directory, assert the archive excludes `expo/` and its staged
 assets, verify the archived manifest also has boolean
 `private: true`, inspect the file list and install the local tarball in a
-disposable consumer. Assert ESM imports, CSS and types resolve there.
+disposable consumer. Verify every implemented [entry point](02-architecture.md#entry-points),
+stylesheet and declaration. Compile a Node consumer without DOM libraries
+for core, geometry and controller. Verify importing core pulls in no store,
+controls, CSS, native graphics library or renderer. In a separate bare Node
+process call the SVG serializer with no browser globals.
 Keep the tarball out of Git, CI uploads and release assets.
 
 ## CI gates

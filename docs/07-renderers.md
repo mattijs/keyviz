@@ -22,9 +22,21 @@ Three renderer implementations are required for M6. Changing a style within
 one renderer is not a substitute for another. The visual differences should
 be intentional, not geometry differences.
 
+## Applying a viewport
+
+Use [one fit and clip calculation](04-geometry.md#viewport-operations)
+for drawing, interaction and accessibility. Filter IDs before hit testing.
+Apply the view matrix outside element transforms. Clip to the host and
+optional world crop. SVG uses a viewBox or outer transform and clip path,
+HTML uses a clipped viewport and transformed board, and Canvas applies the
+clip and matrix inside the display pixel ratio transform. Keep the scene
+unchanged. A renderer may cache its own projection. It must not change a
+sibling view. Project highlight markers from the same scene data in each
+backend. Gestures and zoom toolbars belong to the host.
+
 ## SVG renderer
 
-1. Create namespace-aware root svg with viewBox from padded u-space scene
+1. By default create a namespace-aware root svg with viewBox from padded scene
    bounds; set width/height via responsive container. Use a wrapper only for
    styling or accessibility.
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
@@ -41,7 +53,10 @@ be intentional, not geometry differences.
 5. Reconcile by element ID on state-only updates; avoid wholesale innerHTML
    replacement and loss of focus. Event delegation or per-element listeners
    are both fine if disposals are tested.
-6. Static export: serialize a detached SVG with XML namespace, explicit
+6. Static export: `renderSvg` must work in bare Node at M6. Serialize from
+   scene values and explicit font metrics or deterministic fallback without
+   DOM construction, browser measurement, CSS, Canvas or a mounted view.
+   Emit a detached SVG with XML namespace, explicit
    dimensions/viewBox, inline resolved presentation (no reliance on document
    stylesheet), sanitized literal text and self-contained resources. Omit
    focusability and hit targets in exported art unless requested. Unique IDs;
@@ -82,12 +97,52 @@ Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
 escape all strings, inline or package CSS; no scripts unless explicitly
 requested by a trusted integration.
 
+## Portable raster drawing
+
+**R07 and R21 · M6.** A raster renderer paints a scene. A target allocates
+the surface and supplies font metrics. An encoder turns the finished pixels
+into a file. PNG is the required format. See [ADR-0023](adr/0023-raster-targets.md).
+
+```ts
+// Internal boundary. Nothing here requires browser globals or native imports.
+interface RasterTarget {
+  open(width: number, height: number): Promise<RasterSurface>;
+}
+interface RasterSurface {
+  context: RasterContext;
+  readyFonts(): Promise<void>;
+  encode(mime: string): Promise<{ bytes: Uint8Array; mime: string }>;
+  dispose(): void;
+}
+```
+
+Define `RasterContext` structurally in the drawing module. Restrict it to
+operations used by the painter for save/restore, affine transforms, paths
+(move, line, arc, close), clipping, fill, stroke, dashes, font settings,
+text measurement and text drawing. Emit paths from scene primitives.
+Keep DOM types, `Path2D` globals, file I/O and browser-only font loading
+in adapters. Validate the minimum operations against two targets in
+[S07](research/10-packages.md#s07--headless-raster-feasibility).
+
+1. Capture the scene and calculate validated output dimensions before opening
+   the target. Await font readiness with a documented fallback. Paint once
+   with the same drawing routine used for the mounted canvas.
+2. The browser target uses a detached canvas or a supported OffscreenCanvas.
+   Check requested vs actual MIME before wrapping bytes as a browser Blob.
+   A failed open, draw or encoding reports `EXPORT_FAILED`. Report an
+   unavailable target as `UNSUPPORTED_FEATURE` and unsafe dimensions as
+   `EXPORT_LIMIT`. Release the surface in a finally block after any successful
+   open. Never resize a live view for export.
+3. Prove portable drawing with a disposable Node adapter before finalizing
+   M6. The experiment may use a locally reviewed dependency. A production
+   Node PNG adapter, binary distribution and any `keyviz/node` export need
+   a separate M8+ decision. No Node graphics dependency in the browser build.
+
 ## Canvas / raster renderer
 
 A genuinely distinct drawing backend. Consume the same Scene and draw shapes,
 legends and optional visual effects with CanvasRenderingContext2D. Use a canvas
-element for interactive display or detached/OffscreenCanvas if supported for
-export. Core imports must not depend on OffscreenCanvas or browser globals.
+element for interactive display and the portable target for export. Core imports must not depend on OffscreenCanvas or browser globals.
 
 1. Compute CSS viewport fit; resize backing buffer to ceil(width*pixelRatio),
    ceil(height*pixelRatio) with allocation checks. Default display ratio from

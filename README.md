@@ -22,7 +22,11 @@ rationale are documented in the [ADRs](docs/adr/README.md).
 Start implementation planning with the [early assignments](docs/12-roadmap.md#early-assignments)
 and [expected examples](docs/11-testing.md#first-contract-cases).
 The [controls](docs/15-controls.md) and [theming](docs/16-theming.md)
-specifications show how an application can own its UI.
+specifications show how an application can own its UI. Review the
+[public entry points](docs/02-architecture.md#entry-points),
+[host state](docs/08-api.md#host-owned-state), [viewports](docs/04-geometry.md#viewport-operations)
+and [highlight groups](docs/06-scene.md#highlights-and-binding-queries)
+before implementing interactive views.
 
 Three planned consumers serve different purposes.
 

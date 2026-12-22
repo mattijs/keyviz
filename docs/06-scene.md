@@ -12,6 +12,7 @@ interface ViewState {
   layout: Id;                       // named physical layout
   choices: Record<Id, Id>;          // option -> choice
   layer?: Id;
+  highlights: readonly Highlight[]; // ordered, initially empty
   selected: readonly Id[];          // scoped to active named layout
   pressed: readonly Id[];
   hovered?: Id;
@@ -41,6 +42,8 @@ interface SceneElement {
   actions?: { tap?: string; hold?: string; raw?: string;
               transparent?: boolean; disabled?: boolean;
               turn?: { cw?: string; ccw?: string } }; // resolved inspector data
+  highlightIds: readonly Id[]; // all matching groups in declaration order
+  highlightLabels: readonly string[]; // same order, accessible descriptions
   paint: Paint;
   accessibleName: string;
   selected: boolean;
@@ -56,7 +59,8 @@ Compile steps:
 3. Transform local outlines into a common world coordinate system.
 4. Resolve the active layer using the [binding rules](03-model.md#binding-resolution)
    and legend precedence below. Resolve push and turns separately.
-5. Apply the [appearance pipeline](16-theming.md#pure-resolution) once.
+5. Match highlights against resolved actions and physical IDs.
+   Apply the [appearance pipeline](16-theming.md#pure-resolution) once.
 6. Resolve semantic anchors (text, allowed line count, box, alignment, baseline,
    font size) in local coordinates and rotate with key by default.
 7. Add visual padding and compute final bounds. Reserve overlays for later.
@@ -126,10 +130,70 @@ checks and system preference policy. A scene contains only the resolved
 background, paint, legends and state. Never read browser settings during
 pure compilation.
 
+## Highlights and binding queries
+
+**R19 · M2–M3 and M6.** A highlight explains a key or group, such as a
+shortcut. It never simulates input. Keep groups independent of selection,
+focus, hover, presses and the physical layout. See [ADR-0022](adr/0022-highlights.md).
+
+```ts
+type BindingQuery =
+  | { tap: string } | { hold: string } | { raw: string }
+  | { cw: string } | { ccw: string }
+  | { transparent: true } | { disabled: true };
+type Highlight = { id: Id; style: Id; label: string } & (
+  | { keys: readonly Id[]; query?: never }
+  | { query: BindingQuery; keys?: never }
+);
+declare function findKeysByBinding(scene: Scene, query: BindingQuery): readonly Id[];
+```
+
+```ts
+import { findKeysByBinding } from 'keyviz/core';
+
+keyboard.setHighlights([
+  { id: 'pair', label: 'Example chord', keys: ['k1', 'k2'], style: 'shortcut' },
+  { id: 'return', label: 'Enter binding', query: { tap: 'Enter' }, style: 'secondary' }
+]);
+const ids = findKeysByBinding(keyboard.getSnapshot().scene, { hold: 'Ctrl' });
+```
+
+1. Validate exactly one query field. Match literal, case-sensitive equality
+   against active resolved actions, including turn directions. Ignore printed
+   legends, physical labels, missing bindings and inactive positions. Return
+   all matching IDs once in scene order, or `[]`. No firmware interpretation,
+   fuzzy matching or automatic transparent fallback. A query sees the whole
+   scene regardless of a particular viewport.
+2. `setHighlights` replaces the ordered list. Pass `[]` to clear. Require
+   unique nonempty group IDs, accessible plain-text labels and an existing
+   style in both palettes. Explicit groups need at least one key or encoder
+   ID declared in the named layout. Deduplicate IDs. Keep inactive members
+   dormant across variant changes. Physical groups survive layer and map
+   changes. Re-evaluate queries on layer, map or physical changes. Clear
+   physical groups on named layout changes and re-evaluate query groups.
+3. Compute membership after binding resolution using the same predicate as
+   the public helper. The last matching group wins paint. Retain all matching
+   IDs and expose all labels as accessible descriptions alongside the key
+   name. Add an inset dashed outline for membership, distinct from focus
+   and selection. Provide a host text legend when explaining multiple groups.
+   Hidden members never cause a visible group to lose its styling.
+   To dim unrelated keys, a host can supply low-emphasis fill and text
+   overrides for the board and let highlights win. Keep readable contrast,
+   preserve the original override list for restoration and update both
+   fields together via `configure`.
+4. Unknown IDs, empty groups, duplicate group IDs, malformed queries and
+   missing styles reject atomically. Use `INVALID_HIGHLIGHT` with a path
+   to the group or query. Use `configure` to replace a theme and groups
+   together if a custom style disappears. Never mutate the base swatches.
+5. Export [with highlights](08-api.md#export-convenience) independently of
+   selection. Group paint and the marker stay inside each outline. No
+   geometry, picking or bounds changes. Lines between keys and behavioral
+   combo recognition remain optional extensions.
+
 ## Interaction and state
 
-Controller owns ViewState plus layout, keymap and theme. It validates commands
-and emits snapshots. Renderers can also draw a standalone Scene with no controller
+A host can own [immutable state](08-api.md#host-owned-state). Alternatively
+the optional controller stores it and emits snapshots after pure transitions. Renderers can also draw a standalone Scene with no controller
 and delegate events to the consumer. Use small observer/subscription API; an
 action commits once or throws a typed error without partial mutation.
 Coalesce successive mouse hover updates via requestAnimationFrame in view layer
@@ -157,8 +221,8 @@ create click->state->render->click feedback loops.
 
 ## Overlays and future visualization
 
-Start with key state and semantic color overrides; a heatmap is a scalar value
-per ID with calibrated palette, not a new renderer. Later combo links span
+Key highlights use resolved paint from M2. A future heatmap can map a scalar
+per ID through a calibrated palette. Later combo links span
 world-space anchor points, layers can be placed as multiple separate scenes,
 and finger/effort annotations can use declarative overlay primitives.
 An overlay must not affect picking, must declare bounds or explicit clipping,

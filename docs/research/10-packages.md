@@ -112,6 +112,25 @@ Evaluate optional image asset painter separately with local original asset.
 Reject DOM screenshot library unless exact HTML image fidelity becomes a
 specific consumer requirement.
 
+### S07 — Headless raster feasibility
+
+Run at the start of M6 before finalizing the painter interface. Use the
+[paired example](../examples/expectations.json) and a pinned local font.
+Run a real browser detached target and one disposable Node Canvas-compatible
+target through the same painter. No DOM shim, browser process or browser
+globals in the Node case. Render self-contained SVG in bare Node too.
+
+Record versions, license, platform and binary requirements, install size,
+font setup, context differences, any unsupported methods and cleanup on
+failure. Decode both PNGs independently. Check 636 × 456 at 120 px/u,
+transparent corners, known outline samples, text presence and marker export.
+Check fallback metrics with the font unavailable. Compare geometry across
+targets and record text differences. Exercise a rejected allocation before
+opening any surface. Record evidence even on failure. If a candidate fails,
+isolate platform assumptions and try another viable target or document the
+remaining blocker for review before freezing the interface. Keep trial
+dependencies outside the runtime and do not claim production Node support.
+
 ## Dependency adoption checklist
 
 - [ ] Exact version/commit, reproducible install, lockfile and license verified.

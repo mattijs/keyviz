@@ -44,6 +44,10 @@ format accepted by the core should be renderable by any conforming backend.
 | R15 | [Composable controls](15-controls.md) for layers, appearance, named layouts and variants, with equivalent host APIs | M3/M5 |
 | R16 | [Configurable appearance](16-theming.md), live light/dark/system mode and replaceable themes across views and exports | M2/M3/M6 |
 | R17 | [Expo interactive documentation](17-expo.md) with runnable examples, showcases, actual source and browser checks for every user-facing capability | M0–M7 |
+| R18 | [Per-view zoom, pan, fit, crop and isolation](04-geometry.md#viewport-operations) | M2/M3/M6 |
+| R19 | [Themed highlights and binding queries](06-scene.md#highlights-and-binding-queries) independent of selection | M2/M3/M6 |
+| R20 | [Pure host transitions](08-api.md#host-owned-state) with equivalent optional controller | M2/M3 |
+| R21 | [Portable raster target](07-renderers.md#portable-raster-drawing), DOM-free SVG and Node feasibility check | M6 |
 
 The milestones are cumulative (see [roadmap](12-roadmap.md)). R07 makes the
 third renderer a real raster drawing backend. R14 is a separate extension: an
@@ -99,6 +103,15 @@ These are possible consumers or later extensions, not dependencies of the core.
 10. Browse Expo locally, open any example by URL and reproduce its result
     using the displayed source and inputs. Every shipped user-facing
     capability is covered by a working example and a passing browser check.
+11. Show a keyboard overview and independently zoomed detail. Isolate keys
+    without moving them. Verify picking, focus and explicit crop exports.
+12. Highlight a shortcut and matching bindings across modes and layers.
+    Preserve selection and allow independent inclusion in exports.
+13. Replay identical actions with host-owned state and the optional controller.
+    Assert matching scenes and errors using the isolated package imports.
+14. Serialize SVG in Node and PNG in a browser with no mounted view. Run
+    the Node raster trial and record its limits. Shipping a Node PNG adapter
+    remains optional after 0.1.
 
 ## Constraints and assumptions
 

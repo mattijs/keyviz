@@ -13,7 +13,7 @@ The target is a browser library that works from vanilla HTML/CSS/JavaScript and 
 
 ## Decision
 
-Use strict TypeScript and ESM, with declarations and explicit subpath exports for core, adapters and renderers. Start with one private npm package and enforce module dependency directions. Browser-specific modules must be safe to import without accessing DOM globals at module evaluation.
+Use strict TypeScript and ESM, with declarations and explicit subpath exports for the [public modules](../02-architecture.md#entry-points), including separate geometry, controller and UI imports. Start with one private npm package and enforce module dependency directions. Browser-specific modules must be safe to import without accessing DOM globals at module evaluation.
 
 ## Rationale
 

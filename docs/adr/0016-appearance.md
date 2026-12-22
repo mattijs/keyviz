@@ -19,6 +19,10 @@ Resolve named themes, style, overrides and the requested color mode into
 concrete scene values. Keep mode preference observation in a browser helper.
 Expose requested and resolved modes. Let the host decide persistence.
 
+Require complete light and dark palettes. Include named highlight swatches
+in both modes. Keep shared measurements in the theme metrics. Use ordinary
+object composition to reuse identical colors.
+
 ## Rationale
 
 The draft treats flat and keycap as themes while the catalog uses theme
@@ -26,6 +30,10 @@ for a keycap palette. Distinguishing these axes makes switching either one
 predictable and keeps pure compilation reproducible.
 
 ## Alternatives considered
+
+A shared palette patch would introduce another precedence rule and make
+a theme depend on implicit defaults. Requiring full palettes makes the
+result inspectable before rendering.
 
 Rely on inherited CSS and media queries. This would leave non-DOM outputs
 without resolved colors. Provide a theme per combination. This would multiply
@@ -40,8 +48,9 @@ A site can apply one mode across different board themes.
 
 ### Negative
 
-Resolution order and state indicators become shared contracts. The browser
-bridge must track OS changes and release listeners.
+Authors must supply both palettes. All renderers must agree on resolution
+order and state indicators. The browser bridge must track OS changes and
+release listeners.
 
 ## Validation
 

@@ -99,9 +99,12 @@ binding resolution and shape limits. All remain proposals.
 | ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | proposed |
 | ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | proposed |
 | ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | proposed |
-| ADR-0017 | [Validate declared targets and resolve active actions separately](0017-binding-resolution.md) | proposed |
+| ADR-0017 | [Preserve key bindings across physical layout changes](0017-binding-resolution.md) | proposed |
 | ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | proposed |
 | ADR-0019 | [Enforce private local packaging](0019-private-package.md) | proposed |
 | ADR-0020 | [Test the same examples that Expo displays](0020-executable-examples.md) | proposed |
+| ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | proposed |
+| ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | proposed |
+| ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | proposed |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

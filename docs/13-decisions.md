@@ -36,7 +36,10 @@ contract. A proposed default guides an experiment without marking an ADR accepte
 | Mode and themes | Independent style, palette and requested mode. Explicit light default, opt-in system following | [ADR-0016](adr/0016-appearance.md), C04–C05 and C08 |
 | Inactive addresses | Dormant when declared. Unknown and conflicting active actions fail | [ADR-0017](adr/0017-binding-resolution.md), paired examples and sparse indices |
 | Shape scope | One simple exterior per element, separate decorations for islands | [ADR-0018](adr/0018-single-contour.md), M1 validity and S04 contour cases |
-| Export mode | Static Canvas default, clean captured inputs, PNG and SVG at explicit pixel size | C08 and S06 with mobile results |
+| Independent views | Per-view frame, zoom, crop and filter | [ADR-0021](adr/0021-viewports.md), F28–F29 and F32 |
+| Highlight membership | Physical IDs or active binding query, ordered paint | [ADR-0022](adr/0022-highlights.md), F30–F31 |
+| State ownership | Same public pure transition for host and optional store | [ADR-0010](adr/0010-immutable-core-optional-controller.md), F34 |
+| Export mode | DOM-free SVG, browser PNG, portable painter | [ADR-0023](adr/0023-raster-targets.md), C08, F33, S06 and S07 |
 
 ## Questions to resolve before freezing API
 
@@ -48,8 +51,8 @@ contract. A proposed default guides an experiment without marking an ADR accepte
 - How much fidelity to KLE's stepped/ghost/nub/front labels is essential?
 - Keep R14 asset skins in the backlog unless a demonstrated consumer need
   changes priorities. Canvas and PNG are already in the 0.1 scope.
-- Are optional custom element, server-side Node export and exact HTML screenshot
-  output useful enough to accelerate? Not necessary for initial interactive web.
+- Which font and platform differences remain after S07? Keep a production
+  Node PNG adapter optional. Node SVG is part of M6.
 - Which Node and browser versions should M0 pin for local builds and testing?
 - Do we want a large local definition catalog as a separate dataset package?
   Decide licensing and update workflow before shipping. Initial local imports.

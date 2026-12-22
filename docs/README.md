@@ -1,6 +1,6 @@
 # Keyviz design dossier
 
-**Status:** proposed architecture, 2026-12-16. These documents are the starting
+**Status:** proposed architecture, 2026-12-22. These documents are the starting
 specification, not claims about an existing implementation. Revise them when
 spikes reveal better approaches. The roadmap defines release gates; the
 [architecture decision records](adr/README.md) record rationale and decision
@@ -11,11 +11,11 @@ history.
 | [01 Scope](01-scope.md) | Goals, users, priorities, non-goals, acceptance criteria |
 | [02 Architecture](02-architecture.md) | Module boundaries, data flow, package layout |
 | [03 Canonical model](03-model.md) | Versioned physical model, bindings, identities, variants |
-| [04 Geometry](04-geometry.md) | Coordinates, shapes, matrices, bounds, picking |
+| [04 Geometry](04-geometry.md) | Coordinates, shapes, bounds, picking, zoom, pan, fit, crop and isolation |
 | [05 Format adapters](05-adapters.md) | KLE, QMK, VIA, Vial, future formats and diagnostic contracts |
-| [06 Scene, themes and state](06-scene.md) | Shared rendering input, layout versus presentation, interactions |
-| [07 Rendering backends](07-renderers.md) | SVG, HTML/CSS, Canvas, image assets and exports |
-| [08 API and integration](08-api.md) | Public TS/JS contracts, usage, lifecycle, web component |
+| [06 Scene, themes and state](06-scene.md) | Scene data, binding queries, highlight groups and interactions |
+| [07 Rendering backends](07-renderers.md) | SVG, HTML/CSS, Canvas, portable raster targets and headless exports |
+| [08 API and integration](08-api.md) | Public TS/JS contracts, pure state transitions, optional controller and lifecycle |
 | [09 Existing project research](research/09-projects.md) | Source-level comparison and reuse strategy |
 | [10 Dependency research](research/10-packages.md) | Packages, licensing, selection gates and experiments |
 | [11 Testing and quality](11-testing.md) | Fixture matrix, unit and browser tests, accessibility, security |
@@ -30,7 +30,7 @@ history.
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
 | [Example physical layout](examples/layout.json) | Draft native format illustrating variants and rotation |
 | [Example keymap](examples/keymap.json) | Separate binding data |
-| [Paired example expectations](examples/expectations.json) | Ordered IDs, layer legends, geometry, picks, exports and failures |
+| [Paired example expectations](examples/expectations.json) | Ordered IDs, layer legends, geometry, picks, viewports, queries, exports and failures |
 | [Catalog site directory](../site/README.md) | Planned static consumer site and editable build data |
 | [Draft catalog profiles and research](examples/catalog/README.md) | Sample component choices and pinned source research |
 

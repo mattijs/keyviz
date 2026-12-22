@@ -233,5 +233,7 @@ the equivalent options object, e.g. `/layer` or `/appearance/colorMode`.
 | DUPLICATE_BINDING / AMBIGUOUS_TARGET | Conflicting assignments or multiple active matches |
 | DUPLICATE_ADDRESS / OVERLAP | Geometry warnings for shared addresses or positive-area intersections |
 | INVALID_APPEARANCE / LOW_CONTRAST | Invalid appearance input or a contrast warning |
+| INVALID_VIEWPORT | Invalid camera operation, bounds, dimensions or target set |
+| INVALID_HIGHLIGHT | Invalid group, target, style reference or binding query |
 
 See [expected examples](examples/expectations.json).

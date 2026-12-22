@@ -16,7 +16,8 @@ can also bring their own framework or use plain HTML.
 ## Decision
 
 Offer an opt-in viewer, separately mounted controls and host-only integration.
-All consume the same controller snapshot and commands. Keep DOM attachment,
+The supplied controls consume controller snapshots and commands. Host
+controls can use those commands or drive the pure reducer directly. Keep DOM attachment,
 controls and their CSS outside core. A view owns its own browser resources.
 
 ## Rationale

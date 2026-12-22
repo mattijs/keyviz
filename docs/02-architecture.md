@@ -28,10 +28,11 @@ flowchart TD
     HTML --> Events
     Canvas --> Events
     Pick --> Events
-    Events --> Controller[Optional state controller]
-    Controls[Optional controls] --> Controller
-    Host[Host controls] --> Controller
-    Controller --> Snapshot[State snapshot]
+    Events --> Owner[Host or optional controller]
+    Owner --> Reduce[Pure transition]
+    Reduce --> Snapshot[State snapshot]
+    Controls[Optional controls] --> Owner
+    Host[Host controls] --> Owner
     Snapshot --> Controls
     Snapshot --> Host
     Snapshot --> Style
@@ -50,10 +51,14 @@ fresh scene with transient state removed by default.
 | model | TS contracts, native parsing, validation, versioning | none |
 | geometry | shape normalization, affine math, bounds, hit tests | model |
 | bindings | keymap validation, address resolution, labels | model |
-| scene | variant selection, resolved paint, legend/overlay positions | model, geometry, bindings |
-| controller | immutable snapshots, commands, subscriptions | model, scene |
+| appearance data | palette types, validation and defaults | model |
+| scene | variant selection, matching highlights, paint, legends | model, geometry, bindings, appearance data |
+| state | pure initialization, validated actions, immutable transitions | model, bindings, appearance data |
+| controller | optional store, snapshots, subscriptions | state, scene |
+| raster painter | draw primitives into portable context | scene types, geometry |
+| raster targets | surface creation, fonts, encoding | painter contracts, platform APIs |
 | adapters | format detection, external import and warnings | model, optional parser |
-| render-svg/html/canvas | drawing, events, mount/dispose, export | scene types, geometry picking where needed |
+| render-svg/html/canvas | drawing, events, mount/dispose, export | scene types, geometry, raster modules for Canvas only |
 | controls | independent DOM controls and scoped CSS | controller public contract |
 | viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
@@ -75,7 +80,9 @@ keyviz/
     geometry/                   # primitives, affine, bounds, pick
     bindings/                   # mappings, addresses
     scene/                      # compile, style, legends, overlays
-    controller/                 # store, events
+    state/                      # public pure transitions in core
+    controller/                 # optional store, events
+    raster/                     # portable painter and target contract
     adapters/{native,kle,qmk,via,vial}/
     renderers/{svg,html,canvas}/
     controls/                   # optional selectors and color mode toggle
@@ -116,6 +123,25 @@ Each owns its own pages and navigation. Expo runs against the local package
 build and stages only the assets needed by its examples. No library module
 depends on an example application. Keep all three outside package output.
 
+### Entry points
+
+| Subpath | Scope |
+| --- | --- |
+| `keyviz/core` | Model, pure `createState`, `reduceState`, `compileScene`, themes and `findKeysByBinding` |
+| `keyviz/geometry` | Affine math, outlines, bounds, viewport resolution and picking |
+| `keyviz/controller` | Optional `createKeyboard` with immutable snapshots and subscriptions |
+| `keyviz/controls` and `keyviz/controls.css` | Standalone DOM controls and opt-in styles |
+| `keyviz/viewer` | Browser attachment, system preference bridge and composed viewer |
+| `keyviz/renderers/svg`, `keyviz/renderers/html`, `keyviz/renderers/canvas` | Independent backends, SVG string and browser PNG export in their respective modules |
+| `keyviz/renderers/html.css` | Scoped HTML renderer styles |
+| `keyviz/adapters` and `keyviz/adapters/*` | Registry, native parsing and supported individual format adapters |
+
+Keep core, geometry and controller safe for Node and declarations without DOM
+types. Core never imports the controller. State types live in core. Geometry
+accepts plain data and has no dependency on the scene compiler. Browser
+helpers never enter pure modules. Export only implemented paths. Reserve
+`keyviz/node` for a separately reviewed M8+ optional adapter.
+
 ## End-to-end flow
 
 1. Accept text or parsed unknown input; explicit adapter is preferred; auto
@@ -127,8 +153,9 @@ depends on an example application. Keep all three outside package output.
 5. Resolve each active element to board-space geometry in canonical units.
 6. Match a keymap to layout identity, variant and addresses, then compile scene
    using selected layer, theme and state. A geometry-only scene is valid.
-7. Renderer consumes scene; emits key activation/hover/focus/pointer semantics
-   only. Optional controller subscribes, updates state and produces new scene.
+7. Each renderer projects the scene into its own viewport and emits semantic
+   events. The host or optional controller reduces actions and compiles the
+   next scene. Local viewport changes can reuse the scene.
 8. Export uses the same scene compiler, explicitly controlling appearance,
    bounding box and output pixel dimensions.
 

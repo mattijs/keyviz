@@ -78,7 +78,7 @@ mount. Dispose is idempotent. A disposed viewer cannot be mounted again.
 ### 2. Controls anywhere on the page
 
 ```ts
-import { createKeyboard } from 'keyviz/core';
+import { createKeyboard } from 'keyviz/controller';
 import { attach, connectSystemColorMode } from 'keyviz/viewer';
 import { LayerSelector, ColorModeToggle } from 'keyviz/controls';
 import { SvgRenderer } from 'keyviz/renderers/svg';
@@ -144,7 +144,10 @@ A host theme picker calls `keyboard.setTheme(theme)`. A site-wide mode switch
 calls `keyboard.setColorMode(mode)` on each participating controller. Use
 `getSnapshot().appearance` to initialize a custom control. Writing values back
 to the DOM must never synthesize a change event. A host that already manages
-state can also call `compileScene` and `renderer.update` directly.
+state can [reduce actions](08-api.md#host-owned-state), compile a scene
+and call `renderer.update` directly. Use ordinary host inputs in that flow.
+The shipped controls expect a `Keyboard`. Never mirror host state into a
+second independent store to use them.
 
 ## Shipped controls
 

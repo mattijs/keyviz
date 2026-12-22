@@ -5,52 +5,54 @@ date: 2026-12-16
 tags: [model, bindings, variants]
 ---
 
-# Validate declared targets and resolve active actions separately
+# Preserve key bindings across physical layout changes
 
 ## Context
 
-The example keymap targets (1,1) even when the single spacebar hides the
-right half. A rotary body can have two independent addresses. A single
-active-element uniqueness test would reject useful maps.
+The [sample keyboard](../examples/layout.json) has a choice of one large
+spacebar or two small ones. The same [keymap](../examples/keymap.json)
+should work for both.
+
+| Address | Single spacebar | Split spacebar |
+| --- | --- | --- |
+| (1,0) | Space | Space on the left |
+| (1,1) | No switch | Backspace on the right |
 
 ## Decision
 
-Validate the target domain across declared alternatives, then resolve
-selected elements per action. Retain dormant bindings. Reject undeclared
-targets and ambiguous active mappings atomically. Keep explicit positional
-aliases separate from diagnostic provenance.
+Keep the Backspace binding while the right switch is absent. Resolve it
+again when the split layout becomes active. Reject addresses the layout
+never declares and reject ambiguous active assignments before changing state.
 
 ## Rationale
 
-Both shipped spacebar choices share one keymap. The Sonsei fixture also
-demonstrates why a declared position may differ from a compact array index.
-An explicit alias preserves that distinction for matrix-bearing QMK keys.
+Switching physical options should never discard the user's map. Checking
+all declared alternatives lets us distinguish a hidden key from a typo.
 
 ## Alternatives considered
 
-Restrict keymaps to active switches and replace them on each choice change.
-This duplicates layer data. Silently discard unmatched targets. That hides
-typos and mismatched boards.
+Rejecting every absent switch would require different maps per variant.
+Ignoring all missing addresses would hide incompatible maps.
 
 ## Consequences
 
 ### Positive
 
-Switches can appear and disappear without losing their mappings. A knob
-can carry independent push and turn assignments.
+A round trip through either choice preserves both assignments.
 
 ### Negative
 
-Changes to a physical selection need compatibility checks across layers.
-An ambiguous transition may fail even if the old selection was valid.
+The resolver must check compatibility again when a choice changes.
+The [model](../03-model.md#binding-resolution) defines the details for
+multiple layers, positional aliases and independent encoder actions.
 
 ## Validation
 
-Run the paired example, synthetic duplicate bindings and Sonsei and MacroPad
-cases. Revisit before importing saved maps with firmware-specific fallbacks.
+Switch single → split → single. Backspace appears only in the middle.
+Reject (1,99) even in the single layout. Revisit for firmware formats
+that cannot identify every possible switch in advance.
 
 ## References
 
-- [Resolution](../03-model.md#binding-resolution)
 - [Expected results](../examples/expectations.json)
 - [ADR-0002](0002-separate-geometry-bindings-theme-state.md)

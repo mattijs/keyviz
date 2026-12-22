@@ -9,7 +9,7 @@ Every assignment includes tests or reproducible evidence.
 Two companion tracks follow the core milestones. The [personal catalog](14-catalog-example.md)
 uses Keyviz in a collection site (C0–C5). [Expo](17-expo.md) teaches the
 supported API through working examples (E0–E7). Both are separate from the
-technical playground. The original estimates exclude catalog and Expo work.
+technical playground. The original estimates exclude catalog, Expo and the R18–R21 additions. Re-estimate these before assigning M2.
 
 ## Milestone overview
 
@@ -23,7 +23,7 @@ technical playground. The original estimates exclude catalog and Expo work.
 | M5 | VIA/Vial variants and encoders | M4 | 3–6 days |
 | M6 | Independent Canvas/raster renderer and SVG export | M3/M5 | 3–5 days |
 | M7 | Expo, playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
-| M8+ | Logical saves, assets, overlays, further formats | M7 | separate scope |
+| M8+ | Bazecor-inspired editor, logical saves, assets, overlays, optional Node PNG | M7 | separate scope |
 
 Original M0–M7 estimate before controls and expanded gates was 22–39 focused days.
 Re-estimate after the M0 evidence. Uncertainty is greatest for packed alternative
@@ -35,7 +35,7 @@ proving both SVG and HTML share one scene. Three backends ship before 0.1.
 
 R17 is part of each matching milestone. Review [ADR-0020](adr/0020-executable-examples.md) at E0. Keep this checklist as the progress
 record for [Expo](../expo/README.md). Work on one relevant example at a time.
-A stage when its pages meet the [Expo checks](11-testing.md#expo-browser-checks).
+Complete a stage when its pages meet the [Expo checks](11-testing.md#expo-browser-checks).
 E0 establishes the infrastructure. E1 and E2 can show structured output from
 the built core before a renderer is available. Keep browser code in Expo.
 
@@ -47,16 +47,19 @@ the built core before a renderer is available. Keep browser code in Expo.
       its diagnostic path and recovery. Do not wait for a visual renderer.
 - [ ] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
+      Add viewport math, binding matches and pure state replay (R18–R20).
 - [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
       resize, layers, styles, themes, external state, events and disposal.
       Cover viewer, standalone and host controls. Complete the layer-switching
-      walkthrough and E3 showcases.
+      walkthrough and E3 showcases. Exercise the [new examples](17-expo.md#additional-example-checks)
+      for overview/detail, shortcut highlighting and external state.
 - [ ] **E4 · M4** — Demonstrate KLE and QMK import, format detection, named
       layouts, diagnostics, ISO anatomy and common-scale layout comparison.
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
       encoder turn/push identities, ambiguous definitions and the configurator.
 - [ ] **E6 · M6** — Add Canvas to the renderer comparison, show static versus
       interactive capability, and verify SVG and transparent PNG in Image Studio.
+      Include explicit crops, highlight flags and a tested Node SVG example.
 - [ ] **E7 · M7** — Finish the [inventory and showcases](17-expo.md#example-inventory),
       integration recipes, source fidelity, navigation, accessibility, responsive
       review and clean local package checks. Run every ready route offline.
@@ -86,15 +89,22 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M2b · P2.2 · R02 | M2a | S04 and canonical contours. Verify area, winding, seam removal, maximum size and F03 against independent expectations |
 | M2c · P2.3 · R02 | M2b | [Bounds and picks](04-geometry.md#bounds). F06/F07/F15/F17, analytic circles, overlap and shared-edge picks |
 | M2d · P2.4–5 · R02/R04/R16 | M2c | [Scene](06-scene.md) and [appearance](16-theming.md). Review one complete numeric scene, labels, immutable outputs, light/dark modes and deterministic recompilation |
+| M2p · P2.9 · R12 | M2c | Prepare [F20–F27](11-testing.md#fixture-matrix) in small batches. Keep vendor data separate |
+| M2e · P2.6 · R18 | M2d | [Viewport operations](04-geometry.md#viewport-operations). Verify F28–F29 numeric examples and failures |
+| M2f · P2.7 · R19 | M2d, M2p | [Highlight rules](06-scene.md#highlights-and-binding-queries). F30–F31 membership, ordered paint and all query cases |
+| M2g · P2.8 · R20 | M2f | [Pure actions](08-api.md#host-owned-state). Run host half of F34. Retain identity on repeats |
 | M3a · P3.1–2 · R03 | M2 gate | Draw the same minimal scene in both DOM backends before styling. Run the first unbundled ESM and CSS browser smoke test |
 | M3b · P3.3 · R04/R08 | M3a | [Controller](08-api.md#controller-contract), browser attach and disposal. Verify two-view focus and press ownership, rollback and C06 |
 | M3c · P3.4/P3.6 · R15/R16 | M3b | [Controls](15-controls.md) and browser preference bridge. Pass C01–C05, including host-only and mixed integration |
-| M3d · P3.5 · R03/R08 | M3c | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
+| M3v · P3.7 · R18/R19 | M3c | Mount the overview and detail, check clipping, focus and highlight descriptions in both views. F28–F32 |
+| M3s · P3.8 · R20 | M3b | Replay F34 against both public paths and test subpath isolation |
+| M3d · P3.5 · R03/R08 | M3v, M3s | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
 **Maintainer review points.** ADRs remain proposals until individually
 accepted. Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
 evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
-the M1 model, then 0004–0005, 0010–0011, 0013 and 0015–0016 for M2/M3.
+the M1 model, then 0004–0005, 0010–0011, 0013, 0015–0016 and 0021–0022 for M2/M3.
+Review 0023 before the M6 raster trial.
 Record evidence and unresolved choices with the [decision index](adr/README.md).
 Exploratory work can use draft defaults without promoting them to accepted.
 
@@ -149,8 +159,18 @@ Exploratory work can use draft defaults without promoting them to accepted.
       flat theme paint, padding and optional inert decals/blockers.
 - [ ] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
       nondefault pivot, stable ID/order, mapping and view selection.
+- [ ] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
+      Use F28–F29, including the shared-edge filter case.
+- [ ] P2.7 Resolve highlight groups and binding queries in the scene.
+      Require complete light/dark palettes. Test F30–F31 before adding UI.
+- [ ] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
+      [F34](11-testing.md#additional-contract-checks) with frozen inputs.
+- [ ] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
+      assignments with independent expectations. Split into small batches
+      before the corresponding feature, including F22/F25 before P2.7.
 - Gate: deterministic shared scene for F01/F03/F06/F07/F15, picking notch and
-  circle correct; no browser APIs in pure core (R02).
+  circle correct. Pass F20–F31 pure cases and the host half of F34.
+  No browser APIs in core (R02/R18/R19/R20).
 
 ## M3 — Two independent interactive renderers
 
@@ -166,13 +186,18 @@ Exploratory work can use draft defaults without promoting them to accepted.
       keyboard navigation, pointer interaction, resize, multi-instance tests.
 - [ ] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
+- [ ] P3.7 Integrate per-view controls and themed groups with both DOM
+      backends. Verify F20–F32 where applicable, including keyboard access.
+- [ ] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
+      Compare controlled and managed results in F34. Test module isolation.
 - [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
       public SVG and HTML imports. Add standalone embed and layout navigation.
       Include the [Sonsei layer preview](14-catalog-example.md#sonsei-layer-preview)
       and pass its [catalog check](11-testing.md#sonsei-catalog-check).
 - Gate: two actual code paths, same fixture geometry within tolerance and layer/
   selection sync, full keyboard access, no one-backend leak into scene.
-  Pass C01–C06 and the first visual review. Internal alpha only (R03/R04/R08/R15/R16).
+  Pass C01–C06, F28–F32, F34 and the first visual review.
+  Internal alpha only (R03/R04/R08/R15/R16/R18/R19/R20).
 
 ## M4 — KLE and QMK geometry imports
 
@@ -208,18 +233,24 @@ Exploratory work can use draft defaults without promoting them to accepted.
 
 ## M6 — Independent raster renderer, exports
 
+- [ ] P6.0 Run [S07](research/10-packages.md#s07--headless-raster-feasibility)
+      first. Document a portable target, font handling and the Node trial
+      before freezing the interface. Keep experimental dependencies local.
 - [ ] P6.1 Canvas renderer maps same scene outlines, transforms, paint and text
-      to 2D context. Render/resize DPR and lifecycle test.
+      to the [portable drawing context](07-renderers.md#portable-raster-drawing).
+      Verify F20–F32 projections, highlights, DPR and lifecycle.
 - [ ] P6.2 Shared hit test for optional Canvas pointer interaction; accessible
       companion controls (or explicit static mode by default).
 - [ ] P6.3 Export PNG from detached scene with width or pixels/u, transparency,
       allocation limits, safe Blob handling. Optional JPEG/WebP after PNG test.
-- [ ] P6.4 Export self-contained static SVG from clean scene, safe serializer.
+- [ ] P6.4 Export self-contained static SVG from a clean scene in bare Node.
+      Verify F33, explicit crops and both inclusion flags in SVG and PNG.
       Optional standalone HTML export if M3 foundation supports it.
 - [ ] P6.5 Run S06, test dimension/alpha/text/clip, WebKit and mobile memory,
       three-way comparison, contrast, F16 stress and C08 captured appearance (R16).
 - Gate: three backends conform to geometry, export SVG+PNG opens independently,
-  no selection/focus by default, interaction capability honest (R07/R08/R11).
+  clean output by default, interaction capability honest. Require F33 and
+  recorded S07 evidence (R07/R08/R11/R18/R19/R21).
 - [ ] C4 Generate Keyviz SVG/PNG illustrations and thumbnails, finish example
       exports and compare page; show independent Canvas alongside DOM views.
 
@@ -239,7 +270,7 @@ Exploratory work can use draft defaults without promoting them to accepted.
 - [ ] C5 Complete catalog build and reference pages, static server README,
       local package smoke checks, cross-browser/mobile and content review.
       See [consumer example acceptance checks](14-catalog-example.md#consumer-acceptance-checks).
-- Gate: R01–R12 and R15–R17 requirements and [acceptance tests](01-scope.md)
+- Gate: R01–R12 and R15–R21 requirements and [acceptance tests](01-scope.md)
   satisfied or explicitly deferred with user-facing limitation. Every shipped
   capability needs its working example and passing browser check. Keyviz remains
   private. No package publication, release upload or deployment step.
@@ -250,16 +281,25 @@ Exploratory work can use draft defaults without promoting them to accepted.
    identity; catalogs and tap/hold/transparent labels.
 2. Local keycap assets and sprites, nine-slice/tint/size policy; texture painter
    across HTML/Canvas, fallback for irregular caps.
-3. Semantic overlays: combos, heatmaps, finger assignments, multi-layer sheets.
+3. Add connectors between combo keys, firmware combo interpretation,
+   heatmaps, finger assignments and multi-layer sheets. Simple themed
+   groups and binding queries already belong to R19.
 4. External formats: ZMK converted physical tuples, Keymap Drawer inputs,
    Ergogen resolved geometry, KiCad. Offline layout registry if needed.
-5. Explore a separate host application for key reassignment, per-layer colors
-   and undo/redo. Start with selection events, `replaceKeymap` and appearance
-   updates. Keep drafts and history in the host. Evaluate geometry editing
-   (move, resize, rotate) and layout export separately. None of these are
-   needed for the catalog, Expo or 0.1.
-6. Optional headless Node/server renderer, web components enhancements and
-   additional private workspace packages if justified. 3D only if useful.
+5. [Bazecor-inspired keyboard editor](#bazecor-inspired-keyboard-editor).
+6. Optional `keyviz/node` PNG adapter after S07 and dependency review.
+   Consider web components and additional private packages independently.
+
+### Bazecor-inspired keyboard editor
+
+Future standalone consumer, separate from the [read-only Sonsei catalog
+preview](14-catalog-example.md#sonsei-layer-preview) at C1. Start with a
+local draft, key reassignment, layer names and ordering, per-layer colors,
+undo/redo and discard. Keep application history outside Keyviz and prove
+the editing loop using public actions, selection events, `replaceKeymap`
+and appearance updates. Evaluate backup import/export after the logical
+adapter is available. Device communication, firmware writes, geometry
+editing and 3D each require separate decisions. No editor work blocks 0.1.
 
 ## Workflow and definition of done
 
@@ -280,6 +320,9 @@ For every implementation task, complete the following checks.
   A screenshot, code snippet or playground demo alone cannot close it.
 - Internal-only tooling, research and refactors with unchanged public behavior
   need no new page. Run affected example checks for regressions.
+- For shared features record the applicable [F20–F34 cases](11-testing.md#fixture-matrix)
+  and compare controlled and managed use, independent views and clean
+  exports. Include the bare Node command for any headless claim.
 - Run affected tests, typecheck/build, and relevant browser/export checks.
 - Commit reviewable changes with descriptive message. Record any architecture
   deviation in a [proposed ADR](adr/README.md); respect accepted ADRs and
