@@ -50,10 +50,11 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
   (dev only; confirm license/terms), plus manual keyboard/screen reader checks.
 - ESLint + Prettier (or equivalent single formatting/lint tool), CI typecheck,
   unit, build and browser jobs; no user-facing runtime dependence on dev tools.
-- Optional bundle inspector and npm pack test to verify no unintended framework,
-  test fixture or all-renderers dependency leakage.
+- Local [private package check](../11-testing.md#private-package-check) and
+  npm pack inspection. Optionally inspect bundles for unintended framework,
+  fixture or all-renderers dependency leakage.
 
-## Timeboxed spikes (M0, M2 and M5)
+## Timeboxed spikes (M0, M2, M5 and M6)
 
 Keep experiments in short-lived branches or research fixtures, not public API.
 
@@ -91,9 +92,9 @@ size. Need cross-reference semantic validator regardless of package. Pick
 one source of truth for schema, no two drifting handwritten representations.
 
 ### S04 — Shape union (M2, 0.5 day)
-Compare local two-rectangle union/edge trace against polygon-clipping. Test ISO L,
+Compare orthogonal edge tracing against polygon-clipping for 1–32 rectangles. Test ISO L,
 stepped, touching, overlap, disconnected and malformed shapes at fractional
-coordinates. Confirm winding, no interior seams and stable point membership.
+coordinates, including invalid rings rejected by M1. Confirm winding, no interior seams and stable point membership.
 Select minimal reliable solution and benchmark 200 elements.
 
 ### S05 — VIA/Vial packed choices (M5, 1–2 days)
@@ -110,6 +111,25 @@ test SVG serialization independent of CSS, Canvas DPR and WebKit memory cap.
 Evaluate optional image asset painter separately with local original asset.
 Reject DOM screenshot library unless exact HTML image fidelity becomes a
 specific consumer requirement.
+
+### S07 — Headless raster feasibility
+
+Run at the start of M6 before finalizing the painter interface. Use the
+[paired example](../examples/expectations.json) and a pinned local font.
+Run a real browser detached target and one disposable Node Canvas-compatible
+target through the same painter. No DOM shim, browser process or browser
+globals in the Node case. Render self-contained SVG in bare Node too.
+
+Record versions, license, platform and binary requirements, install size,
+font setup, context differences, any unsupported methods and cleanup on
+failure. Decode both PNGs independently. Check 636 × 456 at 120 px/u,
+transparent corners, known outline samples, text presence and marker export.
+Check fallback metrics with the font unavailable. Compare geometry across
+targets and record text differences. Exercise a rejected allocation before
+opening any surface. Record evidence even on failure. If a candidate fails,
+isolate platform assumptions and try another viable target or document the
+remaining blocker for review before freezing the interface. Keep trial
+dependencies outside the runtime and do not claim production Node support.
 
 ## Dependency adoption checklist
 

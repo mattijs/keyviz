@@ -44,6 +44,26 @@ keyboard data; do not bundle an entire GPL firmware corpus just for tests.
 | F17 overlapping active | Native | diagnostic and deterministic topmost pick, mapping ambiguity |
 | F18 large IDs | future Vial | preserve 64-bit UID string precision, refuse unsafe numeric coercion |
 | F19 Meletrix Zoom65 Standard | QMK/VIA/native | top-right knob in staggered 65% layout, push address, blocker, arrow cluster, legacy VIA definition without e0 |
+| F20 Full-size | Native synthetic ANSI and ISO | 104 and 105 keys, separated navigation island, 17-key numpad, tall Enter and Plus. Pick gaps and last column |
+| F21 TKL | F20 ANSI minus numpad | 87 keys, reduced bounds, same surviving IDs and positions, no picks in removed region |
+| F22 Alice-style | Native synthetic | Two splayed alpha groups, split space, two B legends with distinct IDs, fixed outer columns. Pick both transformed centers |
+| F23 40% | Native synthetic | Four short rows, two thumb spaces, missing number row. Switch to digits without changing geometry |
+| F24 JIS-style | Native synthetic | Short spacebar between conversion keys, literal Japanese legends, extra bottom-row targets with independent names |
+| F25 Multiple encoders | Native synthetic | Two turn addresses, independent push matrices. Changing one direction leaves both pushes and the other encoder intact |
+| F26 Southpaw | F20 with left numpad | Translate numpad into negative x, keep address and source order. Check leftmost pick, gap, bounds and navigation |
+| F27 Portrait macro pad | Native synthetic | 2 × 8 grid in a wide host. Height limits fit, side margins pick nothing, export stays upright |
+| F28 Viewport | Paired example | Zoom at anchor, pan, fit, resize, clip, inverse pick and reset |
+| F29 Isolation | Paired split and F17 | Filter before overlap picking, exclude hidden focus targets, empty subset, invalid target rollback |
+| F30 Highlights | Paired example | Overlapping chord and action groups, theme switch, selection, independent export flags |
+| F31 Binding queries | Paired example and F22/F25 | Multiple matches, inactive, transparent, disabled, tap/hold, raw and turn actions |
+| F32 Independent views | Sonsei | One overview and one thumb detail share layer and selection. Local zoom and filtering stay independent |
+| F33 Headless output | Paired example | Bare Node SVG, detached browser PNG and Node raster feasibility report |
+| F34 Controlled state | Paired example | Compare host and controller transitions, immutable old states, errors, no-ops and notifications |
+
+F20–F27 are planned synthetic cases. Write the inputs and expected counts,
+picks and bounds before the corresponding implementation test. F28–F34
+reuse existing data with explicit operations. These rows add no vendor files
+or new owned boards. Use the same native cases in all applicable backends.
 
 The [real keyboard fixture collection](../tests/fixtures/keyboards/README.md)
 contains eight scenarios: WT60-D ANSI, WT60-D ISO, Prophet WKL, Planck rev6,
@@ -62,13 +82,107 @@ integrity and structural assertions. Full conformance tests still need to be
 implemented as Keyviz is built. Keep synthetic malformed/rotation/turn-only
 fixtures in addition to real boards.
 
+## First contract cases
+
+[expectations.json](examples/expectations.json) is hand-authored test data
+for the paired [layout](examples/layout.json) and [keymap](examples/keymap.json).
+Use the first two fields of each view to select state, then compare ordered
+IDs and each element's ordered visible legend strings. Assert geometry for
+every view at default settings. Points are in board u, contour tuples in
+local u. For each invalid case start fresh, replace exactly one JSON Pointer
+or submit the configure patch. Assert the first error code and path. Conflicting
+resolved bindings are checked at attachment. A rejected command preserves
+snapshot identity, revision, selection, DOM focus and notification count.
+Do not regenerate these expectations from the implementation under test.
+
+- M1 loads the pair in default state, then resolves all four cases. Inactive
+  matrix (1,1) is legal in the one-spacebar view. Select k1 and space, switch
+  to split and retain only k1. Add a valid encoder push and turn on the same
+  body, then a second push to verify DUPLICATE_BINDING. Reject a push on the
+  original turn-only element. Verify no-map and one-layer behavior.
+- M2 checks the contour, bounds and picks, including the shared edge at
+  (0.5,3). F15 checks empty, all-negative and all-positive independently.
+  Define F17 separately from the approximate Sonsei overlaps.
+- M3 drives all four views through the public API. On Sonsei switch layer
+  "0" → "1" and assert physical index 56 (LED 52) shows 1056 → 1116,
+  including accessible text. Positions 52–55 stay absent. At M6 test the
+  indicated export size at both DPRs and preserve the captured palette.
+
+## Additional contract checks
+
+Use the [paired expectations](examples/expectations.json) as independent
+inputs to assertions. Run the pure cases without a DOM, then repeat against
+the public browser build. Include Canvas display and explicit output at M6.
+
+- **F28–F29.** Start split in a 530 × 380 CSS px host. Fit, zoom at the
+  given anchor, verify the same world point stays under it, then pan.
+  Check both matrices and the shared-edge pick. Isolate only the left space
+  and retry the same pick. Clear the filter. With zero padding, fitting both
+  spaces yields the crop bounds but leaves other bodies eligible. Crop to
+  the same bounds and check letterbox exclusion. Resize through zero, reset
+  and verify the original fit. At DPR 2 CSS picks and export size are unchanged.
+  Reject zoom 0, inverted crops and unknown IDs without altering the view.
+  An empty filter has no hits, tab stops or companion entries.
+- **F30–F31.** Use the [two groups](06-scene.md#highlights-and-binding-queries).
+  On Base, k1 has shortcut paint and k2 has secondary paint with both labels.
+  On Navigation, k2 retains only the physical group. Select and focus k2,
+  switch mode and clear groups. Selection and focus remain. Reject an unknown
+  style and an incomplete dark palette even while light is active. Run all
+  `bindingQueries`. Give both B keys the same tap action and expect both IDs
+  in document order. Change one to disabled and verify it matches only that
+  flag. A matching legend without an action never counts. Test one raw-only
+  Sonsei value and both encoder directions on F25.
+- **F32.** Share one controller across SVG and HTML. Isolate and fit k48–k51
+  in one. In the overview select k56 and change layer. Keep k56 selected in
+  shared state and absent from the detail's drawing, tab order and hits.
+  Restoring all IDs and resetting reveals the selection. Reversing the
+  backends must give the same result.
+- **F33.** Run [S07](research/10-packages.md#s07--headless-raster-feasibility).
+  Assert full and cropped sizes and the four combinations of interaction
+  and highlight inclusion in SVG and PNG. A highlighted key remains visibly
+  marked in a clean export only when requested. A failed target releases
+  resources and leaves mounted views untouched.
+- **F34.** Start one/Base. Select k1 and space, switch to split, choose
+  Navigation, replace the map with a copy renaming nav to Movement, then
+  submit an invalid layer and repeat the current layer. Compare state, ordered IDs, actions, names, paint and
+  diagnostics after every step. Only k1 stays selected after splitting.
+  Mutate caller input after a successful replacement and verify prior and
+  current snapshots remain unchanged. No-op actions retain reference
+  identity. Rejections throw the same code and path in both paths and
+  produce zero controller notifications. A successful visible change emits
+  exactly once. Repeat with a highlight and a color mode change.
+
+## Source comparisons
+
+Compare one scene across renderers in its actual coordinates. Across source
+formats, keep original coordinates and IDs, join by verified matrix or an
+explicit correspondence and test only declared differences. Measured x
+offsets below are source VIA minus QMK for the pinned cases before any
+viewport fit. Do not globally rebase the model or sort by coordinates.
+
+| Case | Expected assertions |
+| --- | --- |
+| WT60-D ANSI | All 61 matrix matches at +2.5u x, same y and sizes, 15 × 5u content |
+| WT60-D ISO | QMK rectangular Enter and derived KLE lip differ. At (13.625,1.5) only KLE Enter hits. At (13.625,2.5) both boards hit #, QMK matrix (2,12). Order differs |
+| Lily58 | 58 matches at +0.5u x for VIA and Vial. Equal parsed layouts exercise ambiguous detection. Add a distinct synthetic Vial option and encoder |
+| Planck | Explicit QMK LAYOUT_planck_1x2uC gives 47, first name gives 48. VIA choices give 47/48/46/44. Do not equate matrix and geometry dimensions |
+| Prophet | Right Shift option 1 is one 2.75u key despite the Split label. WKL has 58 active and two inert blockers. Check raw VIA order independently of the grouped reference |
+| Sonsei | k50/k51 and k56/k57 overlap by 9/65 × 35/65 and 7/65 × 35/65 u before rotation. Test transformed interior overlap picks k51 and k57 respectively |
+| Zoom65 | Explicit QMK blocker 67 vs first layout 71 vs legacy VIA default 69. Only the native enhancement supplies a circle and turn index with push (0,14) |
+| MacroPad | Explicit VIA e0 plus matrix (0,2). Native adds a display. Thirteen interactive bodies, display inert |
+
+Add synthetic QMK off-center rotation, matrix and position alias, VIA v2,
+VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
+gap, a translated pivot, unknown option and unsupported rotated choices.
+Document the subset proven per dialect and an explicit diagnostic for the rest.
+
 ## Exact geometry and state contract tests
 
 - Rotate local points with off-center pivot: p=(2,1), pivot=(1,1), 90 degrees
   yields local (0,0)->(1,2) and (1,0)->(1,3). Verify inverse round trip and
   transformed bounds by known extrema. Test 0, negative, 360, random angles.
 - Circle analytic bounds independent of rotation (only center moves). Composite
-  outline union area equals sum minus overlap. Hit notch of ISO L returns none;
+  outline union area equals sum minus overlap. An isolated ISO notch returns none, a populated board may hit a neighbor,
   boundary is inclusive by explicit policy. Pointer in clipped CSS corner still
   picks physical shape only if region policy says so.
 - Scene geometry excludes hidden choices and matches source expected alignment;
@@ -93,6 +207,39 @@ measure visible transformed anchor points/shape extrema against scene. Do not
 compare HTML getBoundingClientRect of clipped shape as if it were precise polygon.
 Canvas inspect drawing data/hit tests and rendered pixel bounds.
 
+## Composable controls and appearance
+
+Exercise [R15](15-controls.md) and [R16](16-theming.md). Run state assertions
+without a DOM, then exercise actual controls in the browser. Test each change
+after establishing the initial snapshot. Count notifications for the command
+in isolation from separate pointer and focus transitions.
+
+| ID | Action | Required evidence |
+| --- | --- | --- |
+| C01 · M3 | Viewer with layer controls, second standalone selector and host select bound to one keyboard | Change each in turn and call setLayer. All display the same ID and both views update. One revision per effective change, zero on repeat. Focus stays with initiator |
+| C02 · M3 | Remove map, install single layer, restore multiple, reorder, rename and remove active ID | No phantom layer. Controls hidden below two, preserve ID when possible, otherwise first. Next and previous wrap. No duplicate listeners |
+| C03 · M3 | Host-only UI and a second independent board | No built-in toolbar or CSS required. Changing one never changes the other. An explicit page-wide mode switch preserves distinct palettes and selected layers |
+| C04 · M3 | System dark at mount, switch to explicit light, signal light then dark, return to system | Requested mode and resolved mode both observable. Ignore signals during explicit mode for rendering. Resolve latest dark immediately on return. Node fallback light. Last disconnect removes listener |
+| C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Switch style and change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. Invalid patch commits neither |
+| C06 · M3 | Keyboard activation, simultaneous press owners, cancel, detach one view and dispose twice | Enter/Space activates once. Remaining press persists until its own release. No mirrored focus theft, stale callbacks or host DOM removal |
+| C07 · M5 | Named layout and option selectors beside host controls | Rebuild only affected options. Preserve valid choices on layer change. Incompatible map rejects layout change and restores control value. No stale focus or selection |
+| C08 · M6/M7 | Change theme, layer and OS mode during async PNG export, then dispose | Captured appearance in PNG and SVG, no controls or transient state. Static Canvas matches. Verify all three integrations from staged ESM without external traffic |
+
+Extend C01 by setting the [selector properties](15-controls.md#styling-a-selector)
+on only one wrapper. Check the closed field and keyboard focus before and
+after a layer change. The sibling selector keeps its own colors. Styling
+alone changes neither revision nor scene.
+
+For C02 replace a map with a copy that changes only the selected binding's
+explicit legend. Keep layer IDs, titles and raw values identical. Verify
+one revision, updated visible and accessible text in both views, stable
+selection and an unchanged previous snapshot. Submit a copy with a duplicate
+target. Expect `DUPLICATE_BINDING`, no revision and no partial repaint.
+
+Review the [visual checklist](16-theming.md#visual-review-before-baselines)
+before recording initial screenshots. Test a clean 15 × 5u board with 0.15u
+padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
+
 ## Browser and export tests
 
 - Chromium, Firefox, WebKit stable Playwright projects; document exact versions.
@@ -111,13 +258,38 @@ Canvas inspect drawing data/hit tests and rendered pixel bounds.
   before allocation. Test closed/detached views and missing assets.
 - Test vanilla JS bundled and unbundled consumption, static page via HTTP
   (not file:// assumption), TS consumer declarations, CSS import, tree-shaking
-  smoke. npm pack inspection rejects fixtures, dev secrets, source maps with
+  smoke. npm pack inspection rejects Expo, catalog and playground files,
+  fixtures, dev secrets, source maps with
   unnecessary content and unintended third-party assets.
+
+## Expo browser checks
+
+Use the [Expo inventory](17-expo.md#example-inventory) and the
+[worked layer example](17-expo.md#worked-example-and-acceptance-test)
+as the first complete walkthrough. Start the harness in E0 with the index.
+Discover every ready route from the staged inventory. Keep the expected
+result in the test independent of the demo's output.
+
+| Check | Required evidence |
+| --- | --- |
+| Discovery | Unique route, requirement and browser test mapping. Every ready example and showcase is linked from the index and reloads directly over local HTTP |
+| Isolation | Serve only the staged Expo root. Block external requests, reject missing assets and unexpected console or page errors. No access to project source paths |
+| Behavior | For every route assert an initial result, exercise its main action and assert a meaningful visible change or expected diagnostic. Verify recovery for failure examples |
+| Source | Compare displayed source with the files actually loaded or their declared markup region, allowing line ending normalization. Check paths, input data and copy output. Smoke-test the minimal copied embed outside the Expo shell |
+| State | For stateful pages reset twice and repeat the action. Verify initial values, focus, synchronized controls and no duplicate events. Verify cleanup on unmount |
+| Accessibility | Keyboard operation, readable labels, visible focus and phone/desktop layouts. Keep wide code or diagrams from widening the page |
+| Export | Decode the actual downloads, verify the captured layer, theme, bounds and transparency, and confirm no control UI or transient state leaks into the file |
+
+Run affected routes during development and the full ready index in Chromium
+on pull requests. Include Firefox and WebKit in the existing broader matrix.
+At E7 compare documented capabilities with the inventory so missing routes
+cannot silently reduce coverage. Test optional integrations when included.
+These checks supplement the lower-level geometry, API and renderer tests.
 
 ## Catalog consumer integration (M3–M7)
 
 Use the planned [personal keyboard catalog](14-catalog-example.md) to test
-public package consumption on realistic static pages, distinct from the
+local package consumption on realistic static pages, distinct from the
 technical playground and geometry fixture tests. Cover all eight fixture
 cases and the owner's sample builds, including multi-instance comparisons,
 local JSON source loading, generated thumbnail assets, accessible deep links,
@@ -127,6 +299,20 @@ mobile/desktop viewports and a no-JS editorial fallback. Test an independent
 plain-HTML embed consuming only built ESM/CSS. See the catalog plan for its
 page-level acceptance criteria. Treat vendor reference drawings as source
 checks, not renderer screenshot goldens.
+
+### Sonsei catalog check
+
+At C1 open `/boards/sonsei.html` in each DOM backend. Select the inner
+right thumb (`k56`) and use the dropdown by keyboard to switch from
+**0 · Base** to **1 · Navigation**. Check that Enter becomes Esc on that key
+and J becomes a left arrow on `k31`, including accessible names. Keep the
+thumb selected, focus on the picker and all 56 hit regions fixed. Switch site color mode
+and confirm the active layer and selection survive. Return to Base by
+pointer and check the original labels. Repeat with touch at phone width.
+Block the sample map and check the [fallback](14-catalog-example.md#preparing-the-example-layers).
+
+Keep the raw fixture check independent. The underlying action on `k56`
+still carries `1056` then `1116`. Only the catalog supplies readable legends.
 
 ## Accessibility
 
@@ -149,6 +335,11 @@ with defaults: JSON text <=2 MiB, nesting depth <=64, <=2,000 elements per named
 layout and <=10,000 total, <=128 layout options/choices per group, <=128 layers,
 <=128 polygon vertices or <=32 union rects per element, abs coordinate <=10,000u,
 legend <=512 code points, <=16M raster pixels and max 8192px dimension.
+Count text as UTF-8 bytes. For already parsed input require plain JSON data
+and apply the same structural limits, including 100,000 total bindings and
+50,000 total legend entries per document. Reject accessors, cycles, unknown
+native fields and XML-invalid characters. Bound normalization before invoking
+a third-party parser. Validate appearance with the same constrained hex grammar.
 These are initial protective policy, not wireless keyboard standards; reject
 or document override before expensive work, verify limits on mobile in M6.
 Bound traversal before parsing via input length and after parse with iterative
@@ -177,10 +368,31 @@ If failing, profile before optimizing; key node reconciliation, batching,
 memoized geometric scene independent of layer/theme, then worker/dirty rects
 only if necessary.
 
+## Private package check
+
+From M0a, run this assertion in the package directory in CI before building.
+Apply it to every first-party package if the repository later uses workspaces.
+
+```sh
+node -e "require('node:assert/strict').equal(require('./package.json').private, true)"
+```
+
+Missing, false or string values must fail. Verify with temporary copies.
+Never test the guard by attempting publication. At M7, run `npm pack` into
+a temporary directory, assert the archive excludes `expo/` and its staged
+assets, verify the archived manifest also has boolean
+`private: true`, inspect the file list and install the local tarball in a
+disposable consumer. Verify every implemented [entry point](02-architecture.md#entry-points),
+stylesheet and declaration. Compile a Node consumer without DOM libraries
+for core, geometry and controller. Verify importing core pulls in no store,
+controls, CSS, native graphics library or renderer. In a separate bare Node
+process call the SVG serializer with no browser globals.
+Keep the tarball out of Git, CI uploads and release assets.
+
 ## CI gates
 
-On pull requests: formatting/lint, typecheck, unit and contract tests, build,
-packaging smoke, Chromium browser tests; full Firefox/WebKit and visual tests
+On pull requests: package privacy, formatting/lint, typecheck, unit and contract tests, build,
+packaging smoke, Chromium browser tests including ready Expo routes; full Firefox/WebKit and visual tests
 before release or on nightly CI (expand if fast enough). Verify docs links and
 JSON fixture syntax. Track contract coverage across adapters and renderers
 rather than chasing line percent. No accepted implementation milestone without

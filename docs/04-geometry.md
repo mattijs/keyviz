@@ -53,6 +53,18 @@ until offset geometry is validated. If HTML needs its polygon shape and cannot
 faithfully round a concave corner, document a sharp-corner appearance difference;
 physical bounds and hit region must still match.
 
+## Outline validation
+
+M1 model validation owns a pure shape-checking module with no imports from
+geometry, scene or the browser. Geometry reuses it. Validate all shapes,
+including inactive choices. A union can have up to 32 rectangles. Test
+containment, a shared edge, a corner-only join, duplicates, three overlapping
+rectangles, a four-strip ring and the maximum count. Reject disconnected
+or holed results at M1 even if the outline drawing algorithm is chosen at M2.
+For deterministic contours remove internal seams and redundant collinear
+vertices, order clockwise in y-down space and start at the smallest (y,x).
+Use an implicit closing segment. Preserve the original document for round trips.
+
 ## Bounds
 
 Given active elements, transform all polygon boundary vertices and take min/max
@@ -61,7 +73,9 @@ radius; avoid bounding a rotated square around a circle. Bounds is
 {minX,minY,maxX,maxY}; width = maxX-minX; height = maxY-minY. Do not initialize
 extrema at zero; first element can be positive, or all may be negative. A layout
 without visible elements returns explicit empty bounds; renderers render an empty
-scene with a small safe default viewport.
+scene with contentBounds null and final bounds (0,0)–(1,1) u, no further
+padding and no pick. A zero-sized host suspends fit, drawing and pointer
+mapping until resize supplies a positive viewport. Never invert zero scale.
 
 Geometry bounds exclude theme effects. Scene adds declared uniform padding and
 explicit stroke/overlay/shadow extents where required. Default 0.15u padding;
@@ -88,13 +102,88 @@ board-level transform or computed CSS pixel dimensions, SVG uses viewBox,
 Canvas uses draw transform. They map the same board-space point to same
 normalized viewport position.
 
+## Viewport operations
+
+**R18 · M2 math, M3 DOM, M6 Canvas and exports.** Each mounted renderer
+has its own viewport. Keep physical poses, binding addresses and scene bounds
+unchanged. See [ADR-0021](adr/0021-viewports.md).
+
+```ts
+interface Viewport {
+  frame?: Bounds;                 // world units, default padded scene bounds
+  crop?: Bounds;                  // hard clip in world units
+  visibleKeys?: readonly Id[];    // absent = all, [] = none
+  zoom: number;                   // 1 = fit
+  pan: Point;                     // CSS px after scaling
+}
+interface ViewportControls {
+  getViewport(): Viewport;
+  setZoom(factor: number, anchor?: Point): void;
+  panBy(dx: number, dy: number): void;
+  fitKeys(ids: readonly Id[], options?: { padding?: number }): void;
+  cropTo(bounds: Bounds | null): void;
+  setVisibleKeys(ids: readonly Id[] | null): void;
+  resetViewport(): void;
+}
+```
+
+Use `keyviz/geometry` for pure functions. `fitViewport(bounds, size)` returns
+the fit matrix above. `resolveViewport(viewport, sceneBounds, size)` returns
+`{ matrix, inverse, clip }` where clip is the visible board-space rectangle
+intersected with the crop (null for no intersection). Both functions return
+null for a zero-sized host. Size is `{ width, height }` in CSS pixels.
+Geometry takes bounds and IDs from the caller and never imports the scene.
+
+- Start with zoom 1, pan (0,0), no frame, crop or filter. Fit the frame or
+  padded scene to the host. A 2× zoom doubles the fitted pitch inside that
+  host. To double the whole diagram's footprint, double the host dimensions.
+  Export density and device pixel ratio are independent of zoom.
+- Let C be the CSS center, F the fit transform and P the current pan. Map a
+  world point q to `C + P + zoom * (F(q) - C)`. For absolute zoom z about
+  CSS anchor A (default C), set `P' = A - C - (z/zoom) * (A - C - P)`.
+  Positive pan moves the drawing right/down. On resize retain frame, crop,
+  zoom and CSS pan and recompute fit. Suspend input at zero size.
+- `fitKeys` stores a frame from the union of transformed world bounds of
+  active, allowed keys or encoders plus padding (default 0.15u per edge).
+  Clear the previous crop, reset zoom/pan and retain the filter. Other keys
+  in that area remain visible. `cropTo` sets both frame and hard clip,
+  resets zoom/pan and retains the filter. Null clears both rectangles.
+  Clip even in the letterbox margins. Off-board areas show background.
+- `setVisibleKeys` replaces the allowed IDs without moving the frame. Show
+  only those active bodies and their legends. Omit all other elements,
+  including decorations. Pass null to remove isolation. To isolate and fill
+  the host, filter first, then fit. Never compact gaps. Frames are numeric
+  snapshots. On variant changes intersect the filter with active IDs, so a
+  hidden key cannot reappear unexpectedly. On named layout change or
+  `resetViewport()` restore all defaults. Layer or theme changes keep the view.
+- Validate before applying. Reject unknown, inactive or noninteractive IDs,
+  a fit with no keys or a filtered-out target, unordered or zero-area bounds,
+  nonpositive zoom, negative padding, nonfinite inputs or noninvertible
+  results. Deduplicate IDs. Return immutable viewport data. Rejection raises
+  `INVALID_VIEWPORT` and keeps the previous view. Creating a frame from
+  existing bounds is valid while suspended. Reject anchored zoom until
+  a positive size exists.
+
+### Clipping and input
+
+Clip each physical outline to the visible rectangle. Require positive
+intersection area for keyboard navigation and Canvas companions. A fully
+hidden item cannot be focused, picked or activated. Reject pointer events
+outside the host or hard clip before inverse mapping. Skip excluded IDs
+before resolving overlapping hits. Partially visible keys accept hits only
+on the visible part. For focus loss follow the [focus rule](06-scene.md#interaction-and-state)
+within the affected mount and release only its own presses. Never clear
+shared selection or change another view's camera. Viewport updates alone
+do not dispatch keyboard commands. Real blur and release events still apply.
+
 ## Hit testing
 
 Map pointer from CSS viewport to world using inverse V; then to element local
 space using inverse M. Check actual shape (polygon point-in-polygon with
 boundary-inclusive policy, union of rects, distance to circle center).
 Choose topmost active interactive item by explicit scene draw order, with
-reverse traversal; decals, blockers and overlays are noninteractive. Overlap
+reverse traversal of active elements in document order. Last wins, including
+shared edges. Decals, blockers and overlays are noninteractive. Overlap
 between valid active keys is diagnosable and picking order deterministic.
 Default interaction region is the full physical shape, including visible cap
 gap. If visual-only hit testing is wanted later, define separate shared region.

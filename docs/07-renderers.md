@@ -11,7 +11,7 @@ emit typed events and are not the canonical state owner.
 | Feature | SVG | HTML/CSS | Canvas (raster) |
 | --- | --- | --- | --- |
 | Independent geometry backend | yes | yes | yes |
-| Interactive key identity | SVG elements + keyboard events | native buttons | scene hit test + accessible alternate controls |
+| Interactive key identity | SVG elements + keyboard events | native buttons | static by default, accessible companion if interactive |
 | Ideal appearance | vector diagram / overlays | layered CSS cap styles | raster imagery / exports |
 | Exact flat contour | rect/circle/path | border radius or clip-path polygon | Path2D/drawing primitives |
 | Vector export | native SVG | not native | no |
@@ -22,9 +22,21 @@ Three renderer implementations are required for M6. Changing a style within
 one renderer is not a substitute for another. The visual differences should
 be intentional, not geometry differences.
 
+## Applying a viewport
+
+Use [one fit and clip calculation](04-geometry.md#viewport-operations)
+for drawing, interaction and accessibility. Filter IDs before hit testing.
+Apply the view matrix outside element transforms. Clip to the host and
+optional world crop. SVG uses a viewBox or outer transform and clip path,
+HTML uses a clipped viewport and transformed board, and Canvas applies the
+clip and matrix inside the display pixel ratio transform. Keep the scene
+unchanged. A renderer may cache its own projection. It must not change a
+sibling view. Project highlight markers from the same scene data in each
+backend. Gestures and zoom toolbars belong to the host.
+
 ## SVG renderer
 
-1. Create namespace-aware root svg with viewBox from padded u-space scene
+1. By default create a namespace-aware root svg with viewBox from padded scene
    bounds; set width/height via responsive container. Use a wrapper only for
    styling or accessibility.
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
@@ -41,7 +53,10 @@ be intentional, not geometry differences.
 5. Reconcile by element ID on state-only updates; avoid wholesale innerHTML
    replacement and loss of focus. Event delegation or per-element listeners
    are both fine if disposals are tested.
-6. Static export: serialize a detached SVG with XML namespace, explicit
+6. Static export: `renderSvg` must work in bare Node at M6. Serialize from
+   scene values and explicit font metrics or deterministic fallback without
+   DOM construction, browser measurement, CSS, Canvas or a mounted view.
+   Emit a detached SVG with XML namespace, explicit
    dimensions/viewBox, inline resolved presentation (no reliance on document
    stylesheet), sanitized literal text and self-contained resources. Omit
    focusability and hit targets in exported art unless requested. Unique IDs;
@@ -82,12 +97,52 @@ Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
 escape all strings, inline or package CSS; no scripts unless explicitly
 requested by a trusted integration.
 
+## Portable raster drawing
+
+**R07 and R21 · M6.** A raster renderer paints a scene. A target allocates
+the surface and supplies font metrics. An encoder turns the finished pixels
+into a file. PNG is the required format. See [ADR-0023](adr/0023-raster-targets.md).
+
+```ts
+// Internal boundary. Nothing here requires browser globals or native imports.
+interface RasterTarget {
+  open(width: number, height: number): Promise<RasterSurface>;
+}
+interface RasterSurface {
+  context: RasterContext;
+  readyFonts(): Promise<void>;
+  encode(mime: string): Promise<{ bytes: Uint8Array; mime: string }>;
+  dispose(): void;
+}
+```
+
+Define `RasterContext` structurally in the drawing module. Restrict it to
+operations used by the painter for save/restore, affine transforms, paths
+(move, line, arc, close), clipping, fill, stroke, dashes, font settings,
+text measurement and text drawing. Emit paths from scene primitives.
+Keep DOM types, `Path2D` globals, file I/O and browser-only font loading
+in adapters. Validate the minimum operations against two targets in
+[S07](research/10-packages.md#s07--headless-raster-feasibility).
+
+1. Capture the scene and calculate validated output dimensions before opening
+   the target. Await font readiness with a documented fallback. Paint once
+   with the same drawing routine used for the mounted canvas.
+2. The browser target uses a detached canvas or a supported OffscreenCanvas.
+   Check requested vs actual MIME before wrapping bytes as a browser Blob.
+   A failed open, draw or encoding reports `EXPORT_FAILED`. Report an
+   unavailable target as `UNSUPPORTED_FEATURE` and unsafe dimensions as
+   `EXPORT_LIMIT`. Release the surface in a finally block after any successful
+   open. Never resize a live view for export.
+3. Prove portable drawing with a disposable Node adapter before finalizing
+   M6. The experiment may use a locally reviewed dependency. A production
+   Node PNG adapter, binary distribution and any `keyviz/node` export need
+   a separate M8+ decision. No Node graphics dependency in the browser build.
+
 ## Canvas / raster renderer
 
 A genuinely distinct drawing backend. Consume the same Scene and draw shapes,
 legends and optional visual effects with CanvasRenderingContext2D. Use a canvas
-element for interactive display or detached/OffscreenCanvas if supported for
-export. Core imports must not depend on OffscreenCanvas or browser globals.
+element for interactive display and the portable target for export. Core imports must not depend on OffscreenCanvas or browser globals.
 
 1. Compute CSS viewport fit; resize backing buffer to ceil(width*pixelRatio),
    ceil(height*pixelRatio) with allocation checks. Default display ratio from
@@ -100,21 +155,26 @@ export. Core imports must not depend on OffscreenCanvas or browser globals.
 3. Pick using inverse viewport transform and shared pickElement; account for
    boundingClientRect, CSS display scale and device pixels. Store current scene,
    not a stale geometry cache. Redraw on relevant changes, batch with one RAF,
-   cancel on dispose. Keep canvas event surface initially pointer-only unless
-   accessible companion UI provided.
+   cancel on dispose. Keep Canvas static unless an accessible
+   companion is provided. Reject an unsupported interactive mount.
 4. Accessibility: a mounted interactive canvas must have a keyboard-reachable
    semantic list/grid of active keys and a way to announce selection/legends;
    default viewer can provide it. Static canvas can have role=img and accessible
    description plus optional textual keymap. Do not claim canvas alone exposes
    keys to assistive technology.
-5. Export from detached target using same scene and explicit width/height or
-   pixelsPerUnit. Preserve aspect ratio; reject conflicting dimensions unless
-   letterboxing requested. PNG preserves alpha; JPEG requires explicit opaque
-   background. Use toBlob/convertToBlob, check null/taint/unsupported formats,
-   return requested actual MIME; fallback only with explicit option. Default
-   export without focus/hover/pressed/selected. Reject huge allocations before
-   resizing; provisional 16 million pixels and max dimension 8192, adjust on
-   mobile tests. Deterministic dimensions; optional physical DPI metadata later
+5. Export from a detached target. PNG preserves alpha. JPEG requires an
+   explicit opaque background. Use toBlob/convertToBlob and check null,
+   taint and unsupported formats. Report the actual MIME type. Allow fallback
+   only with explicit permission. The controller prepares a clean scene by
+   default. Low-level exporters draw the supplied scene. In 0.1 accept either
+   positive integer width or positive finite pixelsPerUnit. Reject both
+   together and use 120 px/u if neither is supplied. Before resizing enforce
+   the provisional limits of 16 million pixels and 8192 px per dimension.
+   Round derived dimensions to nearest integer with halves up, minimum 1 px.
+   Preserve uniform scale within the rounded target, center any leftover
+   fraction. Apply allocation checks to final dimensions. Display DPR never
+   changes export dimensions. Apply the same sizing rule to static SVG.
+   Optional physical DPI metadata later
    (pixel dimensions, not a DPI setting alone, determine printable resolution).
 
 Images may be previewed using object URLs; revoke them when replaced or disposed.

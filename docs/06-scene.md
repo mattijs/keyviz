@@ -12,6 +12,7 @@ interface ViewState {
   layout: Id;                       // named physical layout
   choices: Record<Id, Id>;          // option -> choice
   layer?: Id;
+  highlights: readonly Highlight[]; // ordered, initially empty
   selected: readonly Id[];          // scoped to active named layout
   pressed: readonly Id[];
   hovered?: Id;
@@ -22,13 +23,15 @@ interface Scene {
   bounds: Bounds;                   // padded world-space bounds (u)
   contentBounds: Bounds | null;     // physical shapes only
   elements: readonly SceneElement[];// deterministic draw order
-  overlays: readonly Overlay[];
+  diagnostics: readonly Diagnostic[];
+  overlays: readonly never[];        // reserved, empty in 0.1
   background: string | null;        // null => transparent
 }
 interface SceneElement {
   id: Id;
   kind: Element['kind'];
   address?: Element['address'];
+  position?: PositionAddress;
   encoder?: Element['encoder'];
   outline: Outline;                 // resolved local primitive/contour
   transform: Affine;
@@ -36,6 +39,11 @@ interface SceneElement {
   worldBounds: Bounds;
   interactive: boolean;
   legends: readonly ResolvedLegend[];
+  actions?: { tap?: string; hold?: string; raw?: string;
+              transparent?: boolean; disabled?: boolean;
+              turn?: { cw?: string; ccw?: string } }; // resolved inspector data
+  highlightIds: readonly Id[]; // all matching groups in declaration order
+  highlightLabels: readonly string[]; // same order, accessible descriptions
   paint: Paint;
   accessibleName: string;
   selected: boolean;
@@ -49,67 +57,150 @@ Compile steps:
 1. Resolve declared named layout and choices (required defaults).
 2. Filter inactive elements before geometry or binding resolution.
 3. Transform local outlines into a common world coordinate system.
-4. Match binding targets by element ID, matrix, encoder or qualified source
-   order. Detect ambiguous targets. Resolve label content: binding explicit
-   legends > generated tap/hold labels > element default legends. An explicit
-   empty legend list means blank; unknown keycodes displayed literally.
-5. Resolve theme defaults, element hints, per-key presentation override and
-   interactive state style, in that order. Validate overrides.
+4. Resolve the active layer using the [binding rules](03-model.md#binding-resolution)
+   and legend precedence below. Resolve push and turns separately.
+5. Match highlights against resolved actions and physical IDs.
+   Apply the [appearance pipeline](16-theming.md#pure-resolution) once.
 6. Resolve semantic anchors (text, allowed line count, box, alignment, baseline,
    font size) in local coordinates and rotate with key by default.
-7. Add optional overlay geometry, compute visual padding and final bounds.
+7. Add visual padding and compute final bounds. Reserve overlays for later.
 
-`Outline` is rect/circle/polygon contour data, including composite union result;
-`Paint` holds fill, stroke, width, text fill, opacity, corner radius and
-optional cap-bevel descriptor. No raw CSS or SVG strings in untrusted inputs.
-Paint width/radius in u; colors resolved before rendering so Canvas and SVG
-don't need CSS variables to interpret themes. CSS custom properties can be
-provided by the HTML backend as an intentional host styling interface, but
-they must not change physical coordinates.
+## Drawing data
+
+```ts
+type Affine = readonly [number, number, number, number, number, number];
+type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
+type Outline = Exclude<Shape, { type: 'rect-union' }>; // merged unions become polygons
+interface Paint {
+  fill: Color; stroke: Color; text: Color; strokeWidth: number;
+  radius: number; inset: number; bevel: number;
+  focus: Color; selected: Color;
+}
+interface ResolvedLegend {
+  text: string; anchor: Anchor; box: Rect; color: Color;
+  align: 'left' | 'center' | 'right'; baseline: 'middle';
+  fontSize: number; maxLines: number;
+}
+```
+
+All dimensions are in u. A view receives resolved colors and local boxes.
+The outline is the physical pick region. Effects and legends use a separate
+visual face clipped to it. No backend consults firmware data or host CSS to
+compute bounds or role colors.
+
+## Legend precedence
+
+1. Explicit binding legends win, including [] for a deliberately blank face.
+2. Disabled shows a blank face with an accessible "Disabled" description.
+   Transparent shows ▽ and "Transparent" without falling through to another layer.
+3. Otherwise display tap at center and hold at bottom-center when supplied.
+   If neither exists, display a raw-only token literally at center.
+4. Absent push binding uses physical legends or a blank face. Preserve the
+   knob's physical legend when only turns are bound. Append named clockwise
+   and counterclockwise actions to the accessible description.
+5. Supply full untruncated text as the accessible name. If visual labels
+   are intentionally empty use logical action text when available, then a
+   kind and stable ID fallback. Never manufacture a visible keycode.
 
 ## Fonts and legend layout
 
 Native anchors use a 3x3 top surface and 3 front slots; v1 front labels are
 rendered in a distinct bottom band (document approximation in flat style).
-Multiple labels in same slot: ordered lines, stable clipping and overflow
-policy. Tap label center, hold bottom center unless explicitly overridden.
-Scale font relative to u; define renderer-neutral align/baseline and text
-bounding box. Use textContent/Canvas fillText, not innerHTML. No html parsing.
-Support Unicode, linebreaks, unknown glyph fallback, bidi where possible.
-Clip/ellipsis for long labels; provide full logical label via accessible name.
+Allocate a bottom band of 20% of the padded legend region only when a front
+legend exists. Split that band into equal thirds. For top legends align
+each anchor to its row and column in the remaining region. A lone center
+label may use the whole top region. With several occupied top anchors use
+a 3×3 grid. Within a slot use input order, split literal newlines, and show
+at most two lines centered vertically with 1.2× font-size spacing. Align
+left, center or right by column. Clip overflow to the box and face.
+For a rect-union use the first rectangle for the legend region. For circles
+use an inscribed square. For simple polygons clip the bounding-box grid
+to the contour. Test thin concavities explicitly. Use textContent or
+Canvas fillText. Keep Unicode and full names even when clipping.
 At first use common system fonts, browser may measure differently. Introduce
 explicit font measurement service only if deterministic wrap/truncation cannot
 be achieved otherwise. No promise of pixel-identical font rendering across
 platforms. Export waits for selected local font readiness or uses fallback and
 reports it. Do not bundle third-party fonts without rights.
 
-## Theme model
+## Appearance
 
-A theme is an ordinary typed object:
-- Background (null supported), palette (base/modifier/accent/encoder/decal),
-  text color and contrast states.
-- Key gap/inset, corner radius, stroke width, font family and size, legend
-  padding, focus and selected colors.
-- Optional bevel, shadow, nub, texture descriptor and per-role overrides.
-- Overlay paint for heatmaps, combos, finger markers.
+[Theming](16-theming.md) owns the token grammar, reference values, visual
+checks and system preference policy. A scene contains only the resolved
+background, paint, legends and state. Never read browser settings during
+pure compilation.
 
-Start with 'flat' and 'keycap' plus dark/light palette variants. Flat is the
-cross-backend reference style. Theme modes are not renderer names. Let all
-three backends implement flat and meaningful keycap style where feasible.
-Physical outline unaffected by theme; visual surface/inset separate from hit
-region. Clamp extreme decorative sizes. No dependence on network-hosted images.
+## Highlights and binding queries
+
+**R19 · M2–M3 and M6.** A highlight explains a key or group, such as a
+shortcut. It never simulates input. Keep groups independent of selection,
+focus, hover, presses and the physical layout. See [ADR-0022](adr/0022-highlights.md).
+
+```ts
+type BindingQuery =
+  | { tap: string } | { hold: string } | { raw: string }
+  | { cw: string } | { ccw: string }
+  | { transparent: true } | { disabled: true };
+type Highlight = { id: Id; style: Id; label: string } & (
+  | { keys: readonly Id[]; query?: never }
+  | { query: BindingQuery; keys?: never }
+);
+declare function findKeysByBinding(scene: Scene, query: BindingQuery): readonly Id[];
+```
+
+```ts
+import { findKeysByBinding } from 'keyviz/core';
+
+keyboard.setHighlights([
+  { id: 'pair', label: 'Example chord', keys: ['k1', 'k2'], style: 'shortcut' },
+  { id: 'return', label: 'Enter binding', query: { tap: 'Enter' }, style: 'secondary' }
+]);
+const ids = findKeysByBinding(keyboard.getSnapshot().scene, { hold: 'Ctrl' });
+```
+
+1. Validate exactly one query field. Match literal, case-sensitive equality
+   against active resolved actions, including turn directions. Ignore printed
+   legends, physical labels, missing bindings and inactive positions. Return
+   all matching IDs once in scene order, or `[]`. No firmware interpretation,
+   fuzzy matching or automatic transparent fallback. A query sees the whole
+   scene regardless of a particular viewport.
+2. `setHighlights` replaces the ordered list. Pass `[]` to clear. Require
+   unique nonempty group IDs, accessible plain-text labels and an existing
+   style in both palettes. Explicit groups need at least one key or encoder
+   ID declared in the named layout. Deduplicate IDs. Keep inactive members
+   dormant across variant changes. Physical groups survive layer and map
+   changes. Re-evaluate queries on layer, map or physical changes. Clear
+   physical groups on named layout changes and re-evaluate query groups.
+3. Compute membership after binding resolution using the same predicate as
+   the public helper. The last matching group wins paint. Retain all matching
+   IDs and expose all labels as accessible descriptions alongside the key
+   name. Add an inset dashed outline for membership, distinct from focus
+   and selection. Provide a host text legend when explaining multiple groups.
+   Hidden members never cause a visible group to lose its styling.
+   To dim unrelated keys, a host can supply low-emphasis fill and text
+   overrides for the board and let highlights win. Keep readable contrast,
+   preserve the original override list for restoration and update both
+   fields together via `configure`.
+4. Unknown IDs, empty groups, duplicate group IDs, malformed queries and
+   missing styles reject atomically. Use `INVALID_HIGHLIGHT` with a path
+   to the group or query. Use `configure` to replace a theme and groups
+   together if a custom style disappears. Never mutate the base swatches.
+5. Export [with highlights](08-api.md#export-convenience) independently of
+   selection. Group paint and the marker stay inside each outline. No
+   geometry, picking or bounds changes. Lines between keys and behavioral
+   combo recognition remain optional extensions.
 
 ## Interaction and state
 
-Controller owns ViewState plus layout, keymap and theme. It validates commands
-and emits snapshots. Renderers can also draw a standalone Scene with no controller
+A host can own [immutable state](08-api.md#host-owned-state). Alternatively
+the optional controller stores it and emits snapshots after pure transitions. Renderers can also draw a standalone Scene with no controller
 and delegate events to the consumer. Use small observer/subscription API; an
-action either updates once or returns diagnostic without partial mutation.
+action commits once or throws a typed error without partial mutation.
 Coalesce successive mouse hover updates via requestAnimationFrame in view layer
 if necessary (not core). A subscriber error must not corrupt state.
 
-Events: activate, pointerenter/leave, focus/blur, press/release, optionally
-encoder-turn request via accessible explicit controls, not wheel hijacking.
+Events include activate, enter/leave, focus/blur and press/release.
+Host-owned accessible turn controls can use the separate encoder address.
 Event target = named layout + element ID + semantic address, plus board-space
 coordinates when pointer driven. Modifiers optional; no live keymap keyboard
 capture. Host decides click action; default viewer selection is opt-in.
@@ -117,7 +208,12 @@ Escape clears viewer selection (only while focused). Preserve native Tab and
 Enter/Space; avoid stealing application shortcuts.
 
 When variants change, intersect selection/pressed sets with visible IDs,
-clear stale hover/focus, move DOM focus predictably if old key disappears.
+clear stale hover/focus, move focus only in the owning
+view if the old key disappears. Prefer the next surviving element in prior
+source order, then the previous one, then the labeled container. A mirrored
+focus indicator never calls focus() on another view. Layer and appearance
+changes preserve keyed nodes and focus. Track presses by view and pointer
+or keyboard token. Removing one press owner leaves the others active.
 When layout changes, clear scoped IDs; no accidental rebind by index.
 Clear pressed state on pointercancel, blur/dispose (using per-view tracking to
 avoid releasing a press initiated elsewhere). Renderer synchronization must not
@@ -125,8 +221,8 @@ create click->state->render->click feedback loops.
 
 ## Overlays and future visualization
 
-Start with key state and semantic color overrides; a heatmap is a scalar value
-per ID with calibrated palette, not a new renderer. Later combo links span
+Key highlights use resolved paint from M2. A future heatmap can map a scalar
+per ID through a calibrated palette. Later combo links span
 world-space anchor points, layers can be placed as multiple separate scenes,
 and finger/effort annotations can use declarative overlay primitives.
 An overlay must not affect picking, must declare bounds or explicit clipping,

@@ -8,6 +8,10 @@ normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
 
 **Status:** design and implementation planning; no runtime library is implemented yet.
 
+**Package policy.** The repository is public. The Keyviz package stays
+private and is built locally. There is no registry publication step.
+Examples such as `keyviz/core` refer to the [local package exports](docs/02-architecture.md#private-package).
+
 ## Design documentation
 
 Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)
@@ -15,7 +19,19 @@ and [implementation roadmap](docs/12-roadmap.md). The full documentation index
 is in [docs/README.md](docs/README.md). Significant design decisions and their
 rationale are documented in the [ADRs](docs/adr/README.md).
 
-The planned [personal keyboard catalog](site/README.md) is a standalone
-consumer example in `site/`.
+Start implementation planning with the [early assignments](docs/12-roadmap.md#early-assignments)
+and [expected examples](docs/11-testing.md#first-contract-cases).
+The [controls](docs/15-controls.md) and [theming](docs/16-theming.md)
+specifications show how an application can own its UI. Review the
+[public entry points](docs/02-architecture.md#entry-points),
+[host state](docs/08-api.md#host-owned-state), [viewports](docs/04-geometry.md#viewport-operations)
+and [highlight groups](docs/06-scene.md#highlights-and-binding-queries)
+before implementing interactive views.
+
+Three planned consumers serve different purposes.
+
+- [Expo](expo/README.md) teaches the API through working examples and showcases.
+- The [personal keyboard catalog](site/README.md) demonstrates a collection site.
+- The [playground](docs/08-api.md#playground) helps developers inspect inputs and debug rendering.
 
 The project is licensed under [MIT](LICENSE).
