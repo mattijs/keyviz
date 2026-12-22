@@ -1,12 +1,12 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M0a — private package and development setup
+**Current checkpoint** · M0 — fixtures, reuse experiments and Expo setup
 
-**Status** · Awaiting maintainer review in [PR #2](https://github.com/mattijs/keyviz/pull/2)
+**Status** · In progress
 
-**Branch** · `m0a/private-package-and-workflow`
+**Branch** · `m0/foundation-and-reuse`
 
-**Next decision** · Review the setup before starting M0b or E0.
+**Next decision** · Review the [M0 handoff](#m0-handoff) before starting M1.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -22,8 +22,8 @@ milestone checklists. E means Expo and C means catalog.
 
 | Checkpoint | Assignments in this PR | What the maintainer decides | Status |
 | --- | --- | --- | --- |
-| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Awaiting maintainer review |
-| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Pending |
+| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
+| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | In progress |
 | M1 | M1a–M1e, E1, finish C0 | Can we author and validate layouts, maps, layers and variants? | Pending |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
@@ -83,8 +83,14 @@ only. A maintainer can still request changes.
 | P0.2 · Browser | The production smoke passed on Chromium 158.0.8127.0 via `KEYVIZ_CHROMIUM_PATH` after the pinned download returned HTTP 403 locally. In development, keyboard activation showed both success and failure with temporary manifests. Reload reset the status. |
 | P0.2 · CI | [GitHub Actions passed](https://github.com/mattijs/keyviz/actions/runs/51159462103), including installation and the production smoke with Playwright's pinned Chrome 161.0.8219.4. |
 
-- **Maintainer** · Pending. Use the [M0a review](docs/18-review-checkpoints.md#m0a-setup-review).
-- **Resume** · After explicit approval and merge, start M0b (P0.6) on a fresh M0 branch. Establish expected fixture results before comparing parsers.
+- **Maintainer** · Approved after tooling changes. [PR #2](https://github.com/mattijs/keyviz/pull/2) merged at [1b53deb](https://github.com/mattijs/keyviz/commit/1b53debf146c43490719b321cf9b302b0e88ee2914723d4b95898de86be3f255).
+
+## M0 handoff
+
+Start with M0b (P0.6). Commit the expected results before testing candidate
+parsers. Review each experiment independently. Keep experimental dependencies
+outside the private package. Complete the [M0 checklist](docs/18-review-checkpoints.md#m0--can-we-build-this-reproducibly)
+and request review before M1.
 
 ## Handoff template
 
