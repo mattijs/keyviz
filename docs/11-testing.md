@@ -84,6 +84,12 @@ fixtures in addition to real boards.
 
 ## First contract cases
 
+The [synthetic corpus](../tests/fixtures/synthetic/README.md) includes
+hand-calculated [expected results](../tests/fixtures/synthetic/expectations.json)
+and input files for the M0 experiments. Run `npm test` to check their internal
+consistency and the paired example. These tests exercise the data before
+production adapters, model validation and renderers are available.
+
 [expectations.json](examples/expectations.json) is hand-authored test data
 for the paired [layout](examples/layout.json) and [keymap](examples/keymap.json).
 Use the first two fields of each view to select state, then compare ordered

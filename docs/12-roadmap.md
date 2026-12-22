@@ -119,7 +119,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       Set up strict TS, source directories, lint/format, Vite demo and fixtures.
       Commit minimal CI for the private manifest assertion, typecheck,
       test and build. Scripts: dev, build, typecheck, test, test:browser, lint.
-- [ ] P0.6 Before S01, add synthetic F01/F03/F06/F15 and relevant F04/F12/F14
+- [x] P0.6 Before S01, add synthetic F01/F03/F06/F15 and relevant F04/F12/F14
       cases with provenance, explicit expected outputs and the paired example
       checks. Run the [real corpus](../tests/fixtures/keyboards/README.md)
       verifier independently of any UI framework.
