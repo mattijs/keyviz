@@ -6,6 +6,9 @@ excluding review, upstream complications and optional features. Re-estimate
 after M0; not a calendar commitment. Each milestone is a review gate covering smaller
 changesets. Use the [early assignments](#early-assignments) for M0–M3.
 Every assignment includes tests or reproducible evidence.
+Track assignments and approval in [PLAN.md](../PLAN.md). Review each
+checkpoint with the [maintainer checklist](18-review-checkpoints.md).
+The checkboxes below track technical completion.
 Two companion tracks follow the core milestones. The [personal catalog](14-catalog-example.md)
 uses Keyviz in a collection site (C0–C5). [Expo](17-expo.md) teaches the
 supported API through working examples (E0–E7). Both are separate from the

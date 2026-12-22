@@ -12,6 +12,9 @@ normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
 private and is built locally. There is no registry publication step.
 Examples such as `keyviz/core` refer to the [local package exports](docs/02-architecture.md#private-package).
 
+Follow [PLAN.md](PLAN.md) for the current checkpoint and the
+[maintainer checklist](docs/18-review-checkpoints.md) for review steps.
+
 ## Design documentation
 
 Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)

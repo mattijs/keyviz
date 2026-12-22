@@ -25,6 +25,8 @@ history.
 | [15 Composable controls](15-controls.md) | Viewer, independent controls, host integration and accessibility |
 | [16 Appearance and theming](16-theming.md) | Color modes, palettes, styles, resolution and visual review |
 | [17 Expo](17-expo.md) | Interactive documentation, focused examples, showcases and source conventions |
+| [18 Review checkpoints](18-review-checkpoints.md) | Maintainer checks and expected outcomes |
+| [Implementation plan](../PLAN.md) | Current assignment, independent review and approval status |
 | [Expo directory](../expo/README.md) | Authoring guide and local preview |
 | [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |
 | [Real keyboard fixture corpus](../tests/fixtures/keyboards/README.md) | Eight board configurations, source layouts, reference diagrams, provenance and checks |
@@ -37,7 +39,7 @@ history.
 ## Starting an assignment
 
 Use the [roadmap task table](12-roadmap.md#early-assignments) to find the
-smallest relevant contract and test cases. Begin with M0a. For changes that
+smallest relevant contract and test cases. Resume from [the plan](../PLAN.md). For changes that
 cross boundaries, model rules live in 03, scene data in 06, controller
 semantics in 08, control behavior in 15 and appearance in 16. Resolve conflicts
 against accepted ADRs and report ambiguities before changing expectations.
