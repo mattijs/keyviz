@@ -93,6 +93,8 @@ only. A maintainer can still request changes.
 
 - **M0c · P0.3 · R05** · [S01](docs/research/s01-kle.md) compared both KLE parsers. Replayed both Node projections, strict imports and browser entries. The original misplaced every F06 key. The fork passed the valid projections but requires a source build. No caller mutation observed. [ADR-0024](docs/adr/0024-kle-parser.md) awaits review.
 
+- **M0d · P0.4 · R02/R03** · [S02](docs/research/s02-geometry.md) matched seven physical picks and keyboard activation in both disposable views. The extracted Canvas hit tester incorrectly included the encoder corner. Keep contour ownership in Keyviz.
+
 ## Handoff template
 
 Copy this block for each checkpoint. Add one evidence row per assignment

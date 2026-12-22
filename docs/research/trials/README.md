@@ -12,6 +12,7 @@ work=$(bash docs/research/trials/prepare.sh)
 node "$work/s01.mjs"
 node "$work/browser.mjs"
 node "$work/s02.mjs"
+node "$work/extract.mjs"
 node "$work/s03.mjs"
 ```
 

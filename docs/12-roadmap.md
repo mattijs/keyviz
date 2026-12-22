@@ -125,7 +125,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       verifier independently of any UI framework.
 - [x] P0.3 Run [S01](research/s01-kle.md) for both parsers. Record exact package,
       fixture results, imports, licenses and bundle.
-- [ ] P0.4 Run S02 (KLE NG, Keymap Layout Tools). Identify reusable source,
+- [x] P0.4 Run [S02](research/s02-geometry.md) (KLE NG, Keymap Layout Tools). Identify reusable source,
       dependency closure and provenance or decide clean implementation.
 - [ ] P0.5 Run S03 validation spike; choose source of truth for JSON Schema and
       TypeScript. Establish error/result contract.
