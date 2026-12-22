@@ -6,6 +6,9 @@ excluding review, upstream complications and optional features. Re-estimate
 after M0; not a calendar commitment. Each milestone is a review gate covering smaller
 changesets. Use the [early assignments](#early-assignments) for M0–M3.
 Every assignment includes tests or reproducible evidence.
+Track assignments and approval in [PLAN.md](../PLAN.md). Review each
+checkpoint with the [maintainer checklist](18-review-checkpoints.md).
+The checkboxes below track technical completion.
 Two companion tracks follow the core milestones. The [personal catalog](14-catalog-example.md)
 uses Keyviz in a collection site (C0–C5). [Expo](17-expo.md) teaches the
 supported API through working examples (E0–E7). Both are separate from the
@@ -110,8 +113,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M0 — Establish foundation and validate reuse
 
-- [ ] P0.1 Confirm proposed MIT policy, browser baseline and internal versioning.
-- [ ] P0.2 Create the local `keyviz` package with `"private": true` and a lockfile.
+- [x] P0.1 Confirm MIT policy, browser baseline and internal versioning.
+      See [local development](19-development.md).
+- [x] P0.2 Create the local `keyviz` package with `"private": true` and a lockfile.
       Set up strict TS, source directories, lint/format, Vite demo and fixtures.
       Commit minimal CI for the private manifest assertion, typecheck,
       test and build. Scripts: dev, build, typecheck, test, test:browser, lint.
@@ -328,10 +332,7 @@ For every implementation task, complete the following checks.
   deviation in a [proposed ADR](adr/README.md); respect accepted ADRs and
   update the contract when a change is approved.
 
-First implementation assignment is M0a only. From a clean checkout show
-`npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`
-and `python3 tests/fixtures/keyboards/tools/verify_fixtures.py`. Document
-browser setup and run `npm run test:browser` for the demo smoke check.
-Keep tests/fixtures outside package compilation. Leave parser choice, models,
-renderers, Expo scaffolding and catalog to their assigned tasks. This plan
-claims no runtime implementation.
+For M0a, reproduce the [development checks](19-development.md#verification)
+from a clean checkout, including the offline corpus and browser smoke test.
+Keep tests and fixtures outside package compilation. See the
+[checkpoint handoff](../PLAN.md#m0a-handoff) for evidence and approval status.

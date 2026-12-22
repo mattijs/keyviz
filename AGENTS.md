@@ -16,6 +16,20 @@ npm or any other registry. Keep builds, `npm pack` and consumer tests local.
 Do not add publishing credentials, scripts or workflows.
 See the [privacy check](docs/11-testing.md#private-package-check).
 
+## Checkpoint workflow
+
+- Read [PLAN.md](PLAN.md) and the open checkpoint PR before resuming.
+  Use one branch and one draft PR per checkpoint. Never implement on main.
+- The coordinator assigns one roadmap task at a time to GPT-6.2 Sol at
+  high reasoning effort. Sol reports implementation and test evidence.
+  The coordinator independently inspects changes and reruns the checks.
+  Return findings to Sol, fix them and repeat the affected checks.
+- Update the active handoff and technical checklist with each assignment.
+  Follow the [maintainer review checklist](docs/18-review-checkpoints.md).
+  Mark the PR ready after technical review. Stop for explicit maintainer
+  approval before merge and before starting the next checkpoint.
+  Never mark a review approved on the strength of automated tests alone.
+
 ## Implementation workflow
 
 - Start from the assigned [roadmap task](docs/12-roadmap.md#early-assignments).
