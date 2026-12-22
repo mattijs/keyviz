@@ -1,0 +1,7 @@
+/*.md
+/docs/*
+!/docs/19-development.md
+/expo/
+/site/
+/tests/fixtures/
+/package-lock.json

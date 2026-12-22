@@ -32,8 +32,8 @@ The eight milestones M0–M7 are the roadmap's review gates. The smaller assignm
 
 This is the first approval point. The expected result is a working development environment. The keyboard renderers come later.
 
-- [ ] Follow the setup instructions from a clean checkout. Check the pinned versions and that the lockfile remains unchanged.
-- [ ] Open the local demo and try its smoke action. Verify the browser test covers the same visible result.
+- [ ] Follow the [setup instructions](19-development.md) from a clean checkout. Check the pinned versions and that the lockfile remains unchanged.
+- [ ] Run `npm run dev` and open the URL Vite prints. Choose **Check package privacy** and expect **Keyviz is a private package.** Verify that `npm run test:browser` covers the same interaction in the production build.
 - [ ] Review the privacy guard and its failures for missing, false and string values. Check that CI has no publication or deployment step.
 - [ ] Confirm there are no runtime dependencies or premature parser, rendering, Expo or catalog features.
 - [ ] Record approval or requested changes in the PR. After approval and merge, resume with M0b.

@@ -26,6 +26,7 @@ history.
 | [16 Appearance and theming](16-theming.md) | Color modes, palettes, styles, resolution and visual review |
 | [17 Expo](17-expo.md) | Interactive documentation, focused examples, showcases and source conventions |
 | [18 Review checkpoints](18-review-checkpoints.md) | Maintainer checks and expected outcomes |
+| [19 Local development](19-development.md) | Pinned tooling, clean install, playground and verification commands |
 | [Implementation plan](../PLAN.md) | Current assignment, independent review and approval status |
 | [Expo directory](../expo/README.md) | Authoring guide and local preview |
 | [Architecture decision records](adr/README.md) | ADR convention, template, decision index and individual records |

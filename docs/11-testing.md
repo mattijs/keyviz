@@ -242,9 +242,11 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
 
 ## Browser and export tests
 
-- Chromium, Firefox, WebKit stable Playwright projects; document exact versions.
+- Start with the [M0a Chromium smoke test](19-development.md). For renderer
+  coverage use Chromium, Firefox and WebKit Playwright projects and document
+  exact versions.
   Add manual iOS Safari and macOS desktop checks for touch, CSS clip-path,
-  file import and Blob download. No legacy IE; browser baseline provisional.
+  file import and Blob download. Legacy IE is outside the support target.
 - Screenshots: flat and keycap modes, dark/light, phone (~375 CSS px), desktop
   (~1280 CSS px), DPR 1/2, active selection, encoder and rotated board. Keep
   fixture, browser, viewport and font pinned; screenshot threshold small and

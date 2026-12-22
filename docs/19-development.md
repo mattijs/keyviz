@@ -1,0 +1,77 @@
+# 19 — Local development
+
+## Prerequisites
+
+- Node.js 24.24.0 LTS and npm 11.21.3. `.nvmrc`, `engines` and `packageManager`
+  record the pins, and `.npmrc` makes npm enforce the engine versions.
+- Python 3 for the offline keyboard corpus verifier. It uses the standard
+  library and the existing files under `tests/fixtures/keyboards/`.
+- Playwright 1.66.1 pins Chrome for Testing 161.0.8219.4 for the M0a smoke. The development
+  baseline targets modern browsers with ES2022 modules. Firefox, WebKit and
+  manual Safari coverage are tracked in the
+  [browser test plan](11-testing.md#browser-and-export-tests).
+
+From a clean checkout, select the pinned Node version with your version
+manager. The following example uses nvm. Install the pinned npm version if it
+differs from your current one, then install from the lockfile.
+
+```sh
+nvm install
+nvm use
+npm install --global npm@11.21.3
+node --version
+npm --version
+npm ci
+```
+
+Install the browser once. On a fresh Linux machine that also needs system
+libraries, use `npx playwright install --with-deps chromium` instead.
+
+```sh
+npx playwright install chromium
+```
+
+If Chromium is already provisioned separately on your machine, set
+`KEYVIZ_CHROMIUM_PATH` to its executable when running the smoke test.
+
+## Verification
+
+```sh
+npm run check:privacy
+npm run typecheck
+npm run lint
+npm test
+npm run build
+python3 tests/fixtures/keyboards/tools/verify_fixtures.py
+npm run test:browser
+```
+
+`npm run lint` checks ESLint and Prettier. Use `npm run format` to apply
+formatting to scaffold files. The Vitest suite exercises the same manifest
+guard run by CI. It uses temporary manifests to verify that boolean `true`
+passes and that boolean `false`, an absent field and string `"true"` fail.
+Run the corpus verifier by itself with Python or through `npm run test:fixtures`.
+
+Run `npm run dev` from the repository root and open the local URL printed by
+Vite. On the playground at `/`, activate **Check package privacy** to see
+**Keyviz is a private package.** Playwright builds the playground, serves it
+over local HTTP and checks that interaction and its starting state in Chromium.
+
+## Package and tooling boundaries
+
+The package is MIT-licensed and has no runtime dependencies. `0.0.0` marks the
+development scaffold. The [roadmap](12-roadmap.md#m7--consumer-experience-and-internal-01-milestone)
+reserves internal `0.1` for the M7 acceptance gate. The accepted
+[privacy decision](adr/0019-private-package.md) keeps builds and tarballs local.
+
+TypeScript emits unbundled ESM and declarations from `src/` into `dist/`. The
+package build has no DOM, Node or fixture types. The build scaffolds the root
+module with an empty export map until library entry points are implemented.
+Vite runs and builds the standalone playground under `examples/playground/`.
+The playground build, fixtures, Expo and the catalog sit outside the package
+file allowlist.
+
+TypeScript, Vite, Vitest, Playwright, ESLint and Prettier are development-only
+tools. Vitest runs in Node, and Playwright launches an actual browser. The
+lockfile pins all transitive tooling versions. Format support and public library
+entry points are tracked in the [roadmap](12-roadmap.md).

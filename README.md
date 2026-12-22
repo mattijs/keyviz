@@ -6,7 +6,8 @@ Keyviz is a planned, framework-independent library for turning diverse keyboard
 layout files into interactive browser visualizations and static images. A single
 normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
 
-**Status:** design and implementation planning; no runtime library is implemented yet.
+The development scaffold is available. The runtime library and keyboard
+renderers are still planned.
 
 **Package policy.** The repository is public. The Keyviz package stays
 private and is built locally. There is no registry publication step.
@@ -14,6 +15,13 @@ Examples such as `keyviz/core` refer to the [local package exports](docs/02-arch
 
 Follow [PLAN.md](PLAN.md) for the current checkpoint and the
 [maintainer checklist](docs/18-review-checkpoints.md) for review steps.
+
+## Run locally
+
+Follow the [development guide](docs/19-development.md) to select the pinned
+Node and npm versions and install Chromium for browser tests. Run `npm ci`
+and `npm run dev`, then open the URL printed by Vite. Choose **Check package
+privacy** to verify the playground is reading the package configuration.
 
 ## Design documentation
 
