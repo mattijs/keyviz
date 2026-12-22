@@ -39,7 +39,7 @@ testable result. Avoid duplicating a page for each setter or backend.
 
 ## Keep the source and demo together
 
-See [ADR-0020](adr/0020-executable-examples.md) for the proposed source and test policy.
+See [ADR-0020](adr/0020-executable-examples.md) for the accepted source and test policy.
 Serve the same `example.js` as an ES module and as text for the source
 panel. Read styles and fixture data from the actual staged files. Use a
 standalone HTML document or extract the live example markup from a clearly

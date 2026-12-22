@@ -1,6 +1,6 @@
 ---
 id: ADR-0017
-status: proposed
+status: accepted
 date: 2026-12-16
 tags: [model, bindings, variants]
 ---

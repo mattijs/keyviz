@@ -1,6 +1,6 @@
 ---
 id: ADR-0015
-status: proposed
+status: accepted
 date: 2026-12-16
 tags: [controls, api, accessibility]
 ---

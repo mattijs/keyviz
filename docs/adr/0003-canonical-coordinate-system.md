@@ -1,6 +1,6 @@
 ---
 id: ADR-0003
-status: proposed
+status: accepted
 date: 2026-12-15
 tags: [geometry, model, rendering]
 ---

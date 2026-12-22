@@ -1,6 +1,6 @@
 # 15 — Composable controls
 
-**Proposed 0.1 contract · R15 · M3, M5 and M7.** A keyboard can have zero,
+**Planned 0.1 contract · R15 · M3, M5 and M7.** A keyboard can have zero,
 one or several sets of controls. An application can mix supplied and custom
 controls. Every change goes through the same [controller](08-api.md#controller-contract).
 No renderer creates a toolbar. See [ADR-0015](adr/0015-composable-controls.md).

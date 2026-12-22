@@ -1,6 +1,6 @@
 ---
 id: ADR-0019
-status: proposed
+status: accepted
 date: 2026-12-16
 tags: [tooling, packaging, distribution]
 ---
@@ -11,7 +11,7 @@ tags: [tooling, packaging, distribution]
 
 The maintainer requires Keyviz to remain a private package while its GitHub
 repository stays public. The earlier roadmap left open an npm publication
-step. The privacy requirement is fixed. This proposal covers enforcement.
+step. The privacy requirement is fixed. This decision covers enforcement.
 
 ## Decision
 

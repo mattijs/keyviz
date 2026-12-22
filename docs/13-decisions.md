@@ -1,6 +1,6 @@
 # 13 — Risks and open questions
 
-The proposed decisions previously listed here now live as individual
+The decisions previously listed here now live as individual
 [architecture decision records](adr/README.md). Consult the ADR index for
 decision status, rationale, alternatives, consequences and validation plans.
 This page retains cross-cutting risks and unresolved design questions.
@@ -24,13 +24,12 @@ This page retains cross-cutting risks and unresolved design questions.
 | Scope creep into firmware/editor/CAD | Delayed renderer | M8+ backlog; release gates scoped to rendering and import |
 | Unverified source assumptions | Wrong reuse choice | Run spikes before adopting dependencies; document evidence/limitations |
 
-## Review queue for 0.1
+## Validation plan for 0.1
 
-The [roadmap](12-roadmap.md#early-assignments) groups proposals by when
-they affect implementation. Confirm the following choices with the relevant
-contract. A proposed default guides an experiment without marking an ADR accepted.
+Verify these accepted decisions at the relevant [roadmap milestones](12-roadmap.md#early-assignments).
+Record the results and any unresolved issues with each assignment.
 
-| Decision | Proposed baseline | Evidence before adoption |
+| Decision | Accepted baseline | Implementation checks |
 | --- | --- | --- |
 | Controls and composition | Viewer, standalone and host-only, one snapshot and command path | [ADR-0015](adr/0015-composable-controls.md), C01–C03 and C07 |
 | Mode and themes | Independent style, palette and requested mode. Explicit light default, opt-in system following | [ADR-0016](adr/0016-appearance.md), C04–C05 and C08 |

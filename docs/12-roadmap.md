@@ -100,13 +100,13 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M3s · P3.8 · R20 | M3b | Replay F34 against both public paths and test subpath isolation |
 | M3d · P3.5 · R03/R08 | M3v, M3s | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
-**Maintainer review points.** ADRs remain proposals until individually
-accepted. Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
+**Accepted decisions by milestone.** Follow ADRs 0001–0023.
+Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
 evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
 the M1 model, then 0004–0005, 0010–0011, 0013, 0015–0016 and 0021–0022 for M2/M3.
 Review 0023 before the M6 raster trial.
 Record evidence and unresolved choices with the [decision index](adr/README.md).
-Exploratory work can use draft defaults without promoting them to accepted.
+If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M0 — Establish foundation and validate reuse
 

@@ -74,37 +74,35 @@ in significant implementation tasks or PRs when useful.
 
 ## Index
 
-The initial 14 records were migrated from the proposed design dossier's
-original decision table. Their rationale, alternatives and validation plans
-are elaborated from that dossier; no implementation spikes are claimed to have
-passed and their status remains **proposed** pending individual review.
-Records 0015–0018 capture the second planning pass on controls, appearance,
-binding resolution and shape limits. All remain proposals.
+The maintainer accepted ADR-0001 through ADR-0023 on 2026-12-22 as part
+of [PR #1](https://github.com/mattijs/keyviz/pull/1). Each record retains
+its original creation date. The decisions guide implementation. Their
+validation steps remain on the [roadmap](../12-roadmap.md).
 
 | ID | Decision | Status |
 | --- | --- | --- |
-| ADR-0001 | [Own a versioned normalized layout model](0001-normalized-layout-model.md) | proposed |
-| ADR-0002 | [Separate physical variants, bindings, theme and state](0002-separate-geometry-bindings-theme-state.md) | proposed |
-| ADR-0003 | [Use keyboard units and a shared rotation convention](0003-canonical-coordinate-system.md) | proposed |
-| ADR-0004 | [Compile a shared semantic scene and keep backends thin](0004-shared-semantic-scene.md) | proposed |
-| ADR-0005 | [Implement independent SVG, HTML/CSS and Canvas renderers](0005-independent-renderers.md) | proposed |
-| ADR-0006 | [Use framework-independent TypeScript/ESM and one npm package initially](0006-framework-independent-package.md) | proposed |
-| ADR-0007 | [Reuse proven parsers and isolated permissive utilities](0007-targeted-parser-and-utility-reuse.md) | proposed |
-| ADR-0008 | [Validate untrusted layouts strictly and render legends literally](0008-strict-validation-literal-legends.md) | proposed |
-| ADR-0009 | [Keep imports local and require explicit geometry resolution](0009-offline-explicit-layout-resolution.md) | proposed |
-| ADR-0010 | [Use immutable snapshots and an optional state controller](0010-immutable-core-optional-controller.md) | proposed |
-| ADR-0011 | [Require cross-renderer geometry parity and backend-specific visual parity](0011-geometry-parity-backend-visual-parity.md) | proposed |
-| ADR-0012 | [Audit code, layout data and visual assets separately](0012-license-and-provenance-policy.md) | proposed |
-| ADR-0013 | [Build HTML early and ship Canvas before the initial release](0013-prove-multiple-backends-early.md) | proposed |
-| ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | proposed |
-| ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | proposed |
-| ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | proposed |
-| ADR-0017 | [Preserve key bindings across physical layout changes](0017-binding-resolution.md) | proposed |
-| ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | proposed |
-| ADR-0019 | [Enforce private local packaging](0019-private-package.md) | proposed |
-| ADR-0020 | [Test the same examples that Expo displays](0020-executable-examples.md) | proposed |
-| ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | proposed |
-| ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | proposed |
-| ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | proposed |
+| ADR-0001 | [Own a versioned normalized layout model](0001-normalized-layout-model.md) | accepted |
+| ADR-0002 | [Separate physical variants, bindings, theme and state](0002-separate-geometry-bindings-theme-state.md) | accepted |
+| ADR-0003 | [Use keyboard units and a shared rotation convention](0003-canonical-coordinate-system.md) | accepted |
+| ADR-0004 | [Compile a shared semantic scene and keep backends thin](0004-shared-semantic-scene.md) | accepted |
+| ADR-0005 | [Implement independent SVG, HTML/CSS and Canvas renderers](0005-independent-renderers.md) | accepted |
+| ADR-0006 | [Use framework-independent TypeScript/ESM and one npm package initially](0006-framework-independent-package.md) | accepted |
+| ADR-0007 | [Reuse proven parsers and isolated permissive utilities](0007-targeted-parser-and-utility-reuse.md) | accepted |
+| ADR-0008 | [Validate untrusted layouts strictly and render legends literally](0008-strict-validation-literal-legends.md) | accepted |
+| ADR-0009 | [Keep imports local and require explicit geometry resolution](0009-offline-explicit-layout-resolution.md) | accepted |
+| ADR-0010 | [Use immutable snapshots and an optional state controller](0010-immutable-core-optional-controller.md) | accepted |
+| ADR-0011 | [Require cross-renderer geometry parity and backend-specific visual parity](0011-geometry-parity-backend-visual-parity.md) | accepted |
+| ADR-0012 | [Audit code, layout data and visual assets separately](0012-license-and-provenance-policy.md) | accepted |
+| ADR-0013 | [Build HTML early and ship Canvas before the initial release](0013-prove-multiple-backends-early.md) | accepted |
+| ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | accepted |
+| ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | accepted |
+| ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | accepted |
+| ADR-0017 | [Preserve key bindings across physical layout changes](0017-binding-resolution.md) | accepted |
+| ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | accepted |
+| ADR-0019 | [Enforce private local packaging](0019-private-package.md) | accepted |
+| ADR-0020 | [Test the same examples that Expo displays](0020-executable-examples.md) | accepted |
+| ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | accepted |
+| ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | accepted |
+| ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | accepted |
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

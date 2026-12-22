@@ -1,6 +1,6 @@
 # 16 — Appearance, themes and color mode
 
-**Proposed 0.1 contract · R16 · M2–M3 and M6.** A page can switch from
+**Planned 0.1 contract · R16 · M2–M3 and M6.** A page can switch from
 light to dark while a keyboard keeps its keycap colors. The same theme
 can be drawn flat or with depth, by any backend. See
 [ADR-0016](adr/0016-appearance.md) and [controls](15-controls.md).

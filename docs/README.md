@@ -1,6 +1,6 @@
 # Keyviz design dossier
 
-**Status:** proposed architecture, 2026-12-22. These documents are the starting
+**Status:** architecture accepted on 2026-12-22. These documents are the starting
 specification, not claims about an existing implementation. Revise them when
 spikes reveal better approaches. The roadmap defines release gates; the
 [architecture decision records](adr/README.md) record rationale and decision
