@@ -23,6 +23,10 @@ to select the pinned Node and npm versions and install Chromium for browser
 tests. Run `npm ci` and `npm run dev`, then open the URL printed by Vite. Choose **Check package
 privacy** to verify the playground is reading the package configuration.
 
+To browse the planned examples, [stage Expo](expo/README.md#local-preview).
+The [M0 reports](docs/research/trials/README.md) include separate instructions
+for reproducing the parser, renderer and schema experiments.
+
 ## Design documentation
 
 Start with [the scope](docs/01-scope.md), [architecture](docs/02-architecture.md)
@@ -39,9 +43,9 @@ specifications show how an application can own its UI. Review the
 and [highlight groups](docs/06-scene.md#highlights-and-binding-queries)
 before implementing interactive views.
 
-Three planned consumers serve different purposes.
+Three consumers serve different purposes.
 
-- [Expo](expo/README.md) teaches the API through working examples and showcases.
+- [Expo](expo/README.md) has a searchable topic index. Runnable examples start at E1.
 - The [personal keyboard catalog](site/README.md) demonstrates a collection site.
 - The [playground](docs/08-api.md#playground) helps developers inspect inputs and debug rendering.
 

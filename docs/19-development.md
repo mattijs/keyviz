@@ -78,6 +78,10 @@ Vite. On the playground at `/`, activate **Check package privacy** to see
 **Keyviz is a private package.** Playwright builds the playground, serves it
 over local HTTP and checks that interaction and its starting state in Chromium.
 
+`npm run stage:expo` prepares the [Expo topic index](../expo/README.md#local-preview).
+The browser suite stages Expo and starts separate local servers for the
+playground (4173) and Expo (4174). The manual Expo preview uses port 8001.
+
 ## Package and tooling boundaries
 
 The package is MIT-licensed and has no runtime dependencies. `0.0.0` marks the

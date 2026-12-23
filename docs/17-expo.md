@@ -1,6 +1,8 @@
 # 17 — Expo interactive documentation
 
-**Planned for 0.1 · R17 · E0–E7.** [Expo](../expo/README.md) teaches a
+**R17 · E0–E7.** The [E0 topic index](../expo/README.md#local-preview) is
+available. The following page contract applies as examples arrive from E1.
+[Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
 
@@ -52,8 +54,8 @@ as the starting example. Where useful, let readers copy the current options
 with code that uses them. Render code and user data as literal text. No
 arbitrary code execution, external editor or remote asset service is needed.
 
-Use a static index to list the ready examples and showcases. E0 chooses a
-small shared inventory containing stable ID, title, topic, route, requirement
+Use a static index to list the ready examples and showcases. E0 defines a
+[shared inventory](../expo/inventory.json) containing stable ID, title, topic, route, requirement
 IDs, source paths and browser test ID. Use it for navigation and test
 discovery. A planned item cannot count as a passing example. Keep drafts out
 of the runnable index. Check for duplicate IDs, broken links and unlisted

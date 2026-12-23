@@ -11,8 +11,12 @@ export default defineConfig({
     browserName: "chromium",
     launchOptions: executablePath ? { executablePath } : {},
   },
-  webServer: {
-    command: "npm run preview",
-    url,
-  },
+  webServer: [
+    { command: "npm run preview", url },
+    {
+      command:
+        "python3 -m http.server 4174 --bind 127.0.0.1 --directory expo/public",
+      url: "http://127.0.0.1:4174/",
+    },
+  ],
 });

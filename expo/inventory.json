@@ -1,0 +1,18 @@
+{
+  "topics": [
+    { "id": "getting-started", "title": "Getting started", "description": "Load a local layout and display your first keyboard." },
+    { "id": "layouts", "title": "Layouts", "description": "Inspect key positions, split halves, rotations and cutouts." },
+    { "id": "keymaps", "title": "Keymaps", "description": "Match bindings to physical keys and switch layers." },
+    { "id": "renderers", "title": "Renderers", "description": "Compare the same layout in SVG, HTML and Canvas." },
+    { "id": "controls", "title": "Controls", "description": "Use the built-in controls or connect your own." },
+    { "id": "appearance", "title": "Appearance", "description": "Choose a keycap style, palette and light or dark mode." },
+    { "id": "viewports", "title": "Viewports", "description": "Fit a board, zoom around a point or isolate a cluster." },
+    { "id": "highlights", "title": "Highlights", "description": "Mark individual keys, shortcuts and matching actions." },
+    { "id": "controlled-use", "title": "Controlled use", "description": "Manage snapshots in a host app and compare controller behavior." },
+    { "id": "interaction", "title": "Interaction", "description": "Handle selection, keyboard focus and activation events." },
+    { "id": "imports", "title": "Imports", "description": "Read KLE, QMK, VIA and Vial files and inspect diagnostics." },
+    { "id": "exports", "title": "Exports", "description": "Save a standalone SVG or a transparent PNG at a chosen scale." },
+    { "id": "integrations", "title": "Integrations", "description": "Embed a keyboard in plain HTML or a TypeScript app." }
+  ],
+  "pages": []
+}

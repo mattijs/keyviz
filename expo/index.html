@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyviz Expo · Topic index</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#ffb663"/>
+          <path d="M10 8v16M22 8l-9 8 9 8" stroke="#142c2e" stroke-width="3.5"/>
+        </svg>
+        Keyviz
+      </div>
+      <a href="#topics">Browse topics <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="cover">
+      <div class="wrap intro">
+        <div>
+          <div class="eyebrow">Keyboard visualization</div>
+          <h1>Keyviz Expo</h1>
+          <p>Explore the parts of a keyboard viewer, from the shape of a single key to a complete interactive layout.</p>
+        </div>
+        <!-- Decorative keycap illustration, independent of the library. -->
+        <svg class="art" aria-hidden="true" viewBox="0 0 430 226" fill="none">
+          <defs>
+            <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.2" fill="#5b8180"/>
+            </pattern>
+            <g id="cap">
+              <rect x="-7" y="8" width="124" height="116" rx="19" fill="#0c2022" opacity=".8"/>
+              <rect x="-7" y="2" width="124" height="111" rx="18" fill="currentColor"/>
+              <rect x="-7" y="2" width="124" height="111" rx="18" fill="#132428" opacity=".32"/>
+              <rect width="110" height="95" rx="15" fill="currentColor"/>
+              <path d="M4 35V16Q4 4 17 4h76q11 0 13 10" stroke="white" opacity=".55" stroke-width="3" stroke-linecap="round"/>
+              <path d="M9 102h88" stroke="#0c2022" stroke-width="2" stroke-opacity=".15" stroke-linecap="round"/>
+            </g>
+          </defs>
+          <rect width="430" height="226" fill="url(#grid)" opacity=".55"/>
+          <g transform="translate(24 91) rotate(-13)" color="#91ccc2">
+            <use href="#cap"/>
+            <path d="m31 50 24-23 24 23H66v19H44V50Z" stroke="#153b3e" stroke-width="5" stroke-linejoin="round"/>
+          </g>
+          <g transform="translate(157 34) rotate(-5)" color="#f4efdd">
+            <use href="#cap"/>
+            <path d="M37 24v47m37-47L48 47l26 24" stroke="#183739" stroke-width="8" stroke-linejoin="round"/>
+          </g>
+          <g transform="translate(304 74) rotate(10)" color="#ffb663">
+            <use href="#cap"/>
+            <path d="M80 28v25H30m15-16L29 53l16 16" stroke="#402a1e" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <section class="wrap" id="topics" tabindex="-1" aria-labelledby="topics-title">
+      <div class="toolbar">
+        <h2 id="topics-title">Topic index</h2>
+        <div class="filter" hidden>
+          <svg width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+          <input type="search" id="filter" aria-label="Filter topics" placeholder="Filter topics" autocomplete="off">
+          <button type="button" disabled>Clear</button>
+        </div>
+      </div>
+      <p class="note">These topics outline the planned library. The first runnable examples will cover layouts and keymaps.</p>
+      <p id="results" role="status"></p>
+      <ol><!-- topics --></ol>
+    </section>
+  </main>
+  <script>
+    const filter = document.querySelector("#filter");
+    const clear = document.querySelector(".filter button");
+    const items = [...document.querySelectorAll("#topics > ol > li")];
+    const results = document.querySelector("#results");
+    function refresh() {
+      const term = filter.value.trim().toLowerCase();
+      let count = 0;
+      for (const item of items) {
+        item.hidden = !item.textContent.toLowerCase().includes(term);
+        if (!item.hidden) count++;
+      }
+      clear.disabled = !filter.value;
+      results.textContent = !count ? "No matching topics. Try another word or clear the filter."
+        : count === 1 ? "1 topic" : count + " topics";
+    }
+    filter.addEventListener("input", refresh);
+    clear.addEventListener("click", () => {
+      filter.value = "";
+      refresh();
+      filter.focus();
+    });
+    document.querySelector(".filter").hidden = false;
+    refresh();
+  </script>
+</body>
+</html>
