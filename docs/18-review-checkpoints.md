@@ -41,14 +41,16 @@ This is the first approval point. The expected result is a working development e
 
 ## M0 — Can we build this reproducibly?
 
-**Review the setup and dependency decisions.** Start Sol with M0a alone. A working keyboard is not expected here.
+**Review the setup and dependency decisions.** Use the [M0 handoff](../PLAN.md#m0-handoff)
+and [trial guide](research/trials/README.md). The drawings are isolated research
+examples. Production keyboard rendering starts at M3.
 
 - [ ] **M0a · P0.1–2** Review the clean-checkout results for the commands below, pinned environment, lockfile, smoke test and CI. Every first-party package declares `"private": true`. Confirm that missing, false and string values fail the guard. There is no publish job, registry credential or deployment step.
-- [ ] **M0b · P0.6** Inspect one valid and one malformed input. Expected answers must be written independently before comparing parsers. Ask why two physical variants with identical outer bounds might still cover different areas.
-- [ ] **M0c · P0.3 · S01** Compare KLE parser candidates on identical inputs. Review failures, input mutation, installability, licensing and bundle impact.
-- [ ] **M0d · P0.4 · S02** Inspect experiments with a rotated key, circular encoder and concave Enter. Review which parts to reuse or implement locally and what dependencies each choice brings.
-- [ ] **M0e · P0.5 · S03** Ask Sol to show an invalid field and its exact error path. Confirm one authority for TypeScript and JSON Schema, strict validation and a documented choice.
-- [ ] **E0** After M0a, open and reload the staged Expo index. Confirm examples will use the local build and Expo stays out of the package.
+- [ ] **M0b · P0.6** Inspect one valid and one malformed [input](../tests/fixtures/synthetic/README.md). Check that expected answers preceded the comparison. Verify why the two packed variants have equal bounds and different coverage.
+- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Does the F06 rotation fix justify building the pinned fork? Check the packaging condition in [ADR-0024](adr/0024-kle-parser.md).
+- [ ] **M0d · P0.4 · S02** Check the [rotated key, encoder corner and Enter notch](research/s02-geometry.md). Review [ADR-0025](adr/0025-owned-geometry.md) on owning transforms and picking.
+- [ ] **M0e · P0.5 · S03** Inspect [the exact error paths](research/s03-validation.md), including two simultaneous errors. Review [ADR-0026](adr/0026-schema-generation.md) on generating types and precompiling validators.
+- [ ] **E0** [Stage and open Expo](../expo/README.md#local-preview). Filter to Keymaps, clear, try a missing topic, clear and reload. Confirm there are no simulated examples and Expo stays out of the package.
 - [ ] **C0 · M0–M1** Review your board details, switches, colors and draft introductions. Check Eon75 and WT65-F provenance or pending status. C0 can continue into M1 without blocking the M0 core gate.
 
 **Pass when** a fresh checkout works, the three experiment reports explain the decisions and no speculative dependency has entered the runtime. Revisit estimates before assigning M2.

@@ -52,7 +52,7 @@ Complete a stage when its pages meet the [Expo checks](11-testing.md#expo-browse
 E0 establishes the infrastructure. E1 and E2 can show structured output from
 the built core before a renderer is available. Keep browser code in Expo.
 
-- [ ] **E0 · M0** — After M0a, define the static shell, topic index, route and
+- [x] **E0 · M0** — After M0a, define the [static shell](../expo/README.md#local-preview), topic index, route and
       source conventions, local staging command and a browser smoke test for
       the index. Verify package exclusion. No simulated library behavior.
 - [ ] **E1 · M1** — Load native layout and keymap JSON through built exports.

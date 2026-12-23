@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M0 — fixtures, reuse experiments and Expo setup
 
-**Status** · In progress
+**Status** · Awaiting maintainer review in [PR #3](https://github.com/mattijs/keyviz/pull/3)
 
 **Branch** · `m0/foundation-and-reuse`
 
@@ -23,7 +23,7 @@ milestone checklists. E means Expo and C means catalog.
 | Checkpoint | Assignments in this PR | What the maintainer decides | Status |
 | --- | --- | --- | --- |
 | M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
-| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | In progress |
+| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Awaiting maintainer review |
 | M1 | M1a–M1e, E1, finish C0 | Can we author and validate layouts, maps, layers and variants? | Pending |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
@@ -96,6 +96,28 @@ only. A maintainer can still request changes.
 - **M0d · P0.4 · R02/R03** · [S02](docs/research/s02-geometry.md) matched seven physical picks and keyboard activation in both disposable views. The extracted Canvas hit tester incorrectly included the encoder corner. Keep contour ownership in Keyviz.
 
 - **M0e · P0.5 · R01** · [S03](docs/research/s03-validation.md) matched all eight single-case outcomes in Node and Chromium. Browser-side compilation failed under CSP. The precompiled Ajv validator passed. The review also found that multiple simultaneous faults require explicit ordering in M1.
+
+- **E0 · R17** · [Stage Expo](expo/README.md#local-preview). Open `/`, filter to Keymaps, clear, try a missing topic, clear and reload. All 13 topics return. The inventory has zero ready examples until E1. Staging rejects unlisted or missing sources and broken local HTML references. The browser suite requires each ready route to have a behavior check.
+
+**Independent review** · Sol implemented each assignment under supervision.
+The coordinator reviewed the changes, checked fixture arithmetic, tested the
+upstream extractions and browser policy, built the Expo index and replayed
+the [three trials](docs/research/trials/README.md) in a fresh temporary directory.
+The trial dependencies stay out of Keyviz. A clean checkout matching
+[3c0d48f](https://github.com/mattijs/keyviz/commit/3c0d48fe021371b7cbf562c3de1bbd3ef46a41494bc9cf96ca5fb4c316100ce2)
+passed `npm ci`, privacy, typecheck, lint, all 50 unit tests, build, offline
+fixtures and all five browser tests. Local checks used Chromium 158 via
+`KEYVIZ_CHROMIUM_PATH`. Formatting left the checkout unchanged. The local
+pack dry run contained only JS, declarations, manifest, license and README.
+
+**Maintainer review** · Review [ADR-0024](docs/adr/0024-kle-parser.md),
+[ADR-0025](docs/adr/0025-owned-geometry.md) and
+[ADR-0026](docs/adr/0026-schema-generation.md) as proposals. The KLE fork
+still needs a clean consumer check at M4. Full type generation and
+multiple-error ordering remain M1 checks.
+
+**Resume** · After approval and merge, start M1a on a new branch. C0 carries
+over to M1. Review Eon75 and WT65-F provenance before using those layouts.
 
 ## Handoff template
 
