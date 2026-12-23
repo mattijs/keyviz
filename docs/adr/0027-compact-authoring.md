@@ -1,6 +1,6 @@
 ---
 id: ADR-0027
-status: proposed
+status: accepted
 date: 2026-12-23
 tags: [adapters, authoring, model]
 ---

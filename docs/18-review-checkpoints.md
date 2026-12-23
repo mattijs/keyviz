@@ -47,7 +47,7 @@ examples. Production keyboard rendering starts at M3.
 
 - [ ] **M0a · P0.1–2** Review the clean-checkout results for the commands below, pinned environment, lockfile, smoke test and CI. Every first-party package declares `"private": true`. Confirm that missing, false and string values fail the guard. There is no publish job, registry credential or deployment step.
 - [ ] **M0b · P0.6** Inspect one valid and one malformed [input](../tests/fixtures/synthetic/README.md). Check that expected answers preceded the comparison. Verify why the two packed variants have equal bounds and different coverage.
-- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Review the F06 rotation and packaging results. [ADR-0024](adr/0024-kle-parser.md) proposes replacing ADR-0014, keeping the research and postponing parser selection until M5.
+- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Review the F06 rotation and packaging results. [ADR-0024](adr/0024-kle-parser.md) supersedes ADR-0014, keeping the research and postponing parser selection until M5.
 - [ ] **M0d · P0.4 · S02** Check the [rotated key, encoder corner and Enter notch](research/s02-geometry.md). Review [ADR-0025](adr/0025-owned-geometry.md) on owning transforms and picking.
 - [ ] **M0e · P0.5 · S03** Inspect [the exact error paths](research/s03-validation.md), including two simultaneous errors. Review [ADR-0026](adr/0026-schema-generation.md) on generating types and precompiling validators.
 - [ ] **M1 scope** Review [compact authoring](adr/0027-compact-authoring.md) and its defaults before assigning M1.

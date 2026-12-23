@@ -147,7 +147,7 @@ versions produce a diagnostic, not best-effort reinterpretation. Use runtime
 schema validation plus separate semantic checks, with JSON Pointer paths and
 stable error codes. Include a machine-readable JSON Schema generated or kept in
 sync with TS contracts once M1 starts. [ADR-0026](adr/0026-schema-generation.md)
-proposes generating the types and standalone validators from versioned JSON
+requires generating the types and standalone validators from versioned JSON
 Schema. See [S03](research/s03-validation.md) for the diagnostic order case.
 
 ## Physical variants versus logical layers

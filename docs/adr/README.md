@@ -94,7 +94,7 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0011 | [Require cross-renderer geometry parity and backend-specific visual parity](0011-geometry-parity-backend-visual-parity.md) | accepted |
 | ADR-0012 | [Audit code, layout data and visual assets separately](0012-license-and-provenance-policy.md) | accepted |
 | ADR-0013 | [Build HTML early and ship Canvas before the initial release](0013-prove-multiple-backends-early.md) | accepted |
-| ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | accepted |
+| ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | superseded |
 | ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | accepted |
 | ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | accepted |
 | ADR-0017 | [Preserve key bindings across physical layout changes](0017-binding-resolution.md) | accepted |
@@ -104,12 +104,12 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | accepted |
 | ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | accepted |
 | ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | accepted |
-| ADR-0024 | [Defer standalone KLE import and isolate embedded rows in VIA and Vial](0024-kle-parser.md) | proposed |
-| ADR-0025 | [Keep geometry and picking in Keyviz](0025-owned-geometry.md) | proposed |
-| ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | proposed |
-| ADR-0027 | [Expand compact layouts into native documents](0027-compact-authoring.md) | proposed |
+| ADR-0024 | [Defer standalone KLE import and isolate embedded rows in VIA and Vial](0024-kle-parser.md) | accepted |
+| ADR-0025 | [Keep geometry and picking in Keyviz](0025-owned-geometry.md) | accepted |
+| ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | accepted |
+| ADR-0027 | [Expand compact layouts into native documents](0027-compact-authoring.md) | accepted |
 
-ADR-0024 proposes to replace ADR-0014. Keep ADR-0014 accepted until the
-maintainer approves its replacement.
+The maintainer accepted ADR-0024 through ADR-0027 in [PR #3](https://github.com/mattijs/keyviz/pull/3)
+on 2026-12-23. ADR-0024 supersedes ADR-0014.
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

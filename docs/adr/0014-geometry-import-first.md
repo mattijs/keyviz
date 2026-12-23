@@ -1,11 +1,13 @@
 ---
 id: ADR-0014
-status: accepted
+status: superseded
 date: 2026-12-15
 tags: [roadmap, adapters, keymaps]
 ---
 
 # Prioritize physical geometry imports over full logical save formats
+
+Superseded by [ADR-0024](0024-kle-parser.md) on 2026-12-23.
 
 ## Context
 
