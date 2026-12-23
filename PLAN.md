@@ -76,7 +76,7 @@ only. A maintainer can still request changes.
 
 | Independent check | Result |
 | --- | --- |
-| P0.1 · Environment | MIT, scaffold version `0.0.0`. A fresh fnm 1.39.0 installation selected Node 24.24.0 with npm 11.21.3. `npm ci` preserved the lockfile. Mismatched engine versions failed installation. Tests caught drift in both `.node-version` and `packageManager`. |
+| P0.1 · Environment | MIT, scaffold version `0.0.0`. A fresh fnm 1.39.0 installation selected Node 24.24.0 with npm 11.21.3. `npm ci` preserved the lockfile. The original exact engine checks were relaxed during [M0 review](#m0-handoff). |
 | P0.2 · Privacy | `npm run check:privacy` accepted boolean true. Missing, false, string `"true"` and numeric `1` failed in temporary copies. Restoring true passed. |
 | P0.2 · Tooling | Typecheck, lint, formatting, all seven unit tests and build passed. Oxlint rejected explicit `any`. Oxfmt caught and fixed a formatting error. Formatting a clean checkout left every tracked file unchanged. Local pack dry run contained only JS, declarations, manifest, README and license. |
 | P0.2 · Fixtures | The offline verifier passed all eight records and 16 upstream files. |
@@ -124,6 +124,24 @@ descriptions and Expo plan. The coordinator updated the contracts, catalog
 plan and checkpoint checks. The revised index passed 50 unit and five
 browser tests, including filtering, reset and package exclusion. No M1
 implementation is included.
+
+**M0a review fix · P0.1–2** · Reproduced `EBADENGINE` with Node 26.15.1
+and the exact CI npm version. Sol changed the package and lockfile to
+minimums of Node 24.0.0 and npm 11.0.0 and added regression tests.
+The coordinator verified clean installs, unchanged lockfiles, privacy,
+typecheck, lint, 52 unit tests, build and fixtures on the following pairs.
+
+| Node | npm | Browser checks |
+| --- | --- | --- |
+| 24.0.0 | 11.0.0 | Install and non-browser checks only |
+| 24.24.0 | 11.21.3 | Five passed on local Chromium 158 |
+| 26.0.0 | 11.12.1 | Install and non-browser checks only |
+| 26.15.1 | 11.21.3 | Five passed on local Chromium 158 |
+
+Node 22.24.0 with npm 11.21.3 and Node 24.24.0 with npm 10.9.9 each
+failed with `EBADENGINE` as expected. Keep the exact fnm and CI references
+for [reproducible builds](docs/19-development.md#reproduce-ci). No runtime
+or Expo changes are needed for this tooling fix.
 
 **Resume** · After approval and merge, start M1a on a new branch. C0 carries
 over to M1. Review Eon75 and WT65-F provenance before using those layouts.

@@ -90,7 +90,7 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 
 | Task | Depends on | Scope and evidence to finish |
 | --- | --- | --- |
-| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin environment, scaffold the private package, demo and [CI privacy check](11-testing.md#private-package-check). Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
+| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin CI versions, allow compatible local tools, scaffold the private package, demo and [CI privacy check](11-testing.md#private-package-check). Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
 | M0b · P0.6 · R01/R02/R12 | M0a | [First cases](11-testing.md#first-contract-cases). Commit hand-calculated inputs and expectations before candidate comparisons. Include S01 edge cases and one packed option with equal bounds but unequal coverage |
 | M0c · P0.3 · R06 | M0b | S01 only. Compare both parsers on identical data and verify caller input unchanged. Record failures as well as passes |
 | M0d · P0.4 · R02/R03 | M0b | S02 only. Use disposable rotated, circle and ISO drawings. Record extraction cost and what to keep. No production renderer |
@@ -129,7 +129,8 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M0 — Establish foundation and validate reuse
 
-- [x] P0.1 Confirm MIT policy, browser baseline and internal versioning.
+- [x] P0.1 Confirm MIT policy, browser baseline, internal versioning and
+      local engine minima. Check the CI pair and Node 26.
       See [local development](19-development.md).
 - [x] P0.2 Create the local `keyviz` package with `"private": true` and a lockfile.
       Set up strict TS, source directories, lint/format, Vite demo and fixtures.

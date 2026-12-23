@@ -18,10 +18,10 @@ Follow [PLAN.md](PLAN.md) for the current checkpoint and the
 
 ## Run locally
 
-Use [fnm](https://fnm.vercel.app/) and the [development guide](docs/19-development.md)
-to select the pinned Node and npm versions and install Chromium for browser
-tests. Run `npm ci` and `npm run dev`, then open the URL printed by Vite. Choose **Check package
-privacy** to verify the playground is reading the package configuration.
+With Node.js 24 or 26 and npm 11 or newer, run `npm ci` and `npm run dev`.
+Open the URL printed by Vite and choose **Check package privacy** to verify
+the playground configuration. The [development guide](docs/19-development.md)
+covers fnm, dependency version limits, the exact CI setup and Chromium.
 
 To browse the planned examples, [stage Expo](expo/README.md#local-preview).
 The [M0 reports](docs/research/trials/README.md) include separate instructions

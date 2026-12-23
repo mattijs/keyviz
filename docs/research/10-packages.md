@@ -34,8 +34,9 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 
 - Strict TypeScript with exact optional fields and ES2022 output.
   [fnm](https://fnm.vercel.app/) and CI read the same Node LTS pin from
-  `.node-version`. Keep the npm version in `packageManager`, match both pins
-  in `engines` and commit the npm lockfile. See [local setup](../19-development.md).
+  `.node-version`. Keep the reference npm version in `packageManager`.
+  Use minimum versions in `engines` and commit the matching npm lockfile.
+  See [local setup](../19-development.md).
 - [Vite](https://vite.dev/) for development playground and potentially library
   build; tsc for declarations/type checks; compare tsc-only unbundled ESM with
   Vite library mode for clean subpath exports. Bundle only what entry needs.

@@ -32,7 +32,7 @@ The eight milestones M0–M7 are the roadmap's review gates. The smaller assignm
 
 This is the first approval point. The expected result is a working development environment. The keyboard renderers come later.
 
-- [ ] Follow the [setup instructions](19-development.md) from a clean checkout. Confirm `fnm current` matches `.node-version`, npm matches `packageManager` and `npm ci` leaves the lockfile unchanged.
+- [ ] Follow the [setup instructions](19-development.md) from a clean checkout. Check `npm ci` with the exact CI pair and with Node 26 and its bundled npm. Both should leave the lockfile unchanged. Verify that a Node version below the minimum fails with `EBADENGINE`.
 - [ ] Run `npm run lint` and verify that both Oxlint and Oxfmt pass. Run `npm run format` in the clean checkout and confirm `git diff` stays empty.
 - [ ] Run `npm run dev` and open the URL Vite prints. Choose **Check package privacy** and expect **Keyviz is a private package.** Verify that `npm run test:browser` covers the same interaction in the production build.
 - [ ] Review the privacy guard and its failures for missing, false and string values. Check that CI has no publication or deployment step.

@@ -31,7 +31,7 @@ Record the results and any unresolved issues with each assignment.
 
 | Decision | Accepted baseline | Implementation checks |
 | --- | --- | --- |
-| Development environment | Pinned Node, npm and Playwright Chromium for M0a | [Clean setup and verification](19-development.md), [broader browser coverage](11-testing.md#browser-and-export-tests) |
+| Development environment | Node and npm minima for installs, exact CI versions and pinned Playwright Chromium | [Clean setup and verification](19-development.md), [broader browser coverage](11-testing.md#browser-and-export-tests) |
 | Controls and composition | Viewer, standalone and host-only, one snapshot and command path | [ADR-0015](adr/0015-composable-controls.md), C01–C03 and C07 |
 | Mode and themes | Independent style, palette and requested mode. Explicit light default, opt-in system following | [ADR-0016](adr/0016-appearance.md), C04–C05 and C08 |
 | Inactive addresses | Dormant when declared. Unknown and conflicting active actions fail | [ADR-0017](adr/0017-binding-resolution.md), paired examples and sparse indices |
