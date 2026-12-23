@@ -151,7 +151,11 @@ and [keymap](../src/model/schemas/v1/keymap.schema.json) schemas share
 files together when using them in editors. Per [ADR-0026](adr/0026-schema-generation.md),
 `npm run generate:model` generates TypeScript and standalone validators from
 these files locally. Tests, type checking and builds run generation first.
-Schema validation alone cannot check topology or cross-document references. See [S03](research/s03-validation.md) for the diagnostic order case.
+Schema validation alone cannot check topology or cross-document references.
+The native reader checks [resource limits](11-testing.md#security-and-resource-limits)
+and the version before structural validation. Only structurally valid documents
+reach semantic checks. The first failing phase returns diagnostics without a
+partial document. See [S03](research/s03-validation.md) for the diagnostic order case.
 
 ## Physical variants versus logical layers
 

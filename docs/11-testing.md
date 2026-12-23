@@ -365,11 +365,15 @@ including densely packed physical keys at small scales.
 ## Security and resource limits
 
 Treat imported layouts/keymaps as untrusted data. Provide configurable limits
-with defaults: JSON text <=2 MiB, nesting depth <=64, <=2,000 elements per named
-layout and <=10,000 total, <=128 layout options/choices per group, <=128 layers,
+with these defaults. JSON text is limited to 2 MiB, nesting depth to 64 (root
+at depth zero) and traversal to 1,000,000 values. Object input counts its
+string values and field names against the UTF-8 byte budget. There are at most
+1,024 named layouts, 2,000 elements per layout and 10,000 elements in total.
+Allow up to 128 options per layout, 128 choices per option and 128 layers,
 <=128 polygon vertices or <=32 union rects per element, abs coordinate <=10,000u,
 legend <=512 code points, <=16M raster pixels and max 8192px dimension.
-Count text as UTF-8 bytes. For already parsed input require plain JSON data
+Count text as UTF-8 bytes. Reject count violations before structural
+validation. Return at most 100 ordered native validation errors per pass. For already parsed input require plain JSON data
 and apply the same structural limits, including 100,000 total bindings and
 50,000 total legend entries per document. Reject accessors, cycles, unknown
 native fields and XML-invalid characters. Bound normalization before invoking

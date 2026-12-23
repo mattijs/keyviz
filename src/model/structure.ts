@@ -10,6 +10,7 @@ export interface StructuralError {
   readonly keyword: string;
   readonly params: Readonly<Record<string, unknown>>;
   readonly message?: string;
+  readonly propertyName?: string;
 }
 
 export interface StructuralValidator<Document> {

@@ -155,7 +155,8 @@ Keep unverified board details pending.
 | Assignment | Evidence and independent checks |
 | --- | --- |
 | M1a · P1.1 | Generated types and validators from draft-07 schemas. Repeated generation was byte-identical. All 14 native samples passed in Node, and Chromium under a strict CSP accepted the pair and rejected both negative cases. Fixed inferred validator declarations after review. 72 tests passed. |
-| M1b · P1.3 | In progress · Validation and outlines |
+| M1b · P1.3 | Validated the corpus and 4,095 grid masks against a flood-fill oracle. All 24 additional malformed cases failed as expected without getter execution. Added count checks before schema validation after review. 120 tests, typecheck, lint, build, fixtures and CSP passed. |
+| M1c · P1.2 | In progress · Binding compatibility |
 
 ## Handoff template
 

@@ -18,12 +18,54 @@ const banner =
 const validateLayout = "validateLayoutStructure";
 const validateKeymap = "validateKeymapStructure";
 
+// Draft-07 remains portable. Ajv can dispatch its disjoint tagged alternatives
+// directly, avoiding diagnostics from branches the input did not select.
+function withDiscriminators(documents) {
+  const schemas = structuredClone(documents);
+  const definitions = new Map(
+    schemas.flatMap(({ $id, definitions }) =>
+      Object.entries(definitions).map(([name, value]) => [
+        `${$id}#/definitions/${name}`,
+        value,
+      ]),
+    ),
+  );
+
+  for (const [url, schema] of definitions) {
+    if (!schema.oneOf) continue;
+    const branches = schema.oneOf.flatMap(({ $ref }) => {
+      const branchUrl = new URL($ref, url).href;
+      const branch = definitions.get(branchUrl);
+      return branch?.oneOf
+        ? branch.oneOf.map((item) => new URL(item.$ref, branchUrl).href)
+        : branchUrl;
+    });
+    const alternatives = branches.map((branch) => definitions.get(branch));
+    const tag = Object.keys(alternatives[0]?.properties ?? {}).find((key) => {
+      const values = alternatives.map((item) =>
+        item?.required?.includes(key) ? item.properties[key]?.const : undefined,
+      );
+      return (
+        values.every((value) => typeof value === "string") &&
+        new Set(values).size === alternatives.length
+      );
+    });
+    if (!tag) continue;
+
+    schema.type = "object";
+    schema.oneOf = branches.map(($ref) => ({ $ref }));
+    schema.discriminator = { propertyName: tag };
+  }
+  return schemas;
+}
+
 const ajv = new Ajv({
   strict: true,
   allErrors: true,
   ownProperties: true,
   inlineRefs: false,
-  schemas: [common, layout, keymap],
+  discriminator: true,
+  schemas: withDiscriminators([common, layout, keymap]),
   code: { esm: true, source: true },
 });
 
