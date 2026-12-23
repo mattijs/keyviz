@@ -1,5 +1,6 @@
 import { Diagnostics, diagnostic } from "./diagnostics.js";
 import type { Path, Result } from "./diagnostics.js";
+import type { DeepReadonly } from "./immutable.js";
 import type {
   Binding,
   BindingTarget,
@@ -45,7 +46,9 @@ export function bindingTargetKey(
 }
 
 /** Index a validated layout, including its inactive alternatives. */
-export function indexBindings(layout: LayoutDocument): BindingIndex {
+export function indexBindings(
+  layout: DeepReadonly<LayoutDocument>,
+): BindingIndex {
   const targets = new Map<string, "supported" | "turn-only">();
   const layouts = new Map<string, NamedBindingIndex>();
   for (const [layoutIndex, physical] of layout.layouts.entries()) {
@@ -84,8 +87,8 @@ export function indexBindings(layout: LayoutDocument): BindingIndex {
 }
 
 export interface ElementBindings {
-  readonly press?: Binding;
-  readonly turn?: Binding;
+  readonly press?: DeepReadonly<Binding>;
+  readonly turn?: DeepReadonly<Binding>;
 }
 
 export type ResolvedBindings = ReadonlyMap<
@@ -98,7 +101,7 @@ export function resolveBindings(
   index: BindingIndex,
   layoutId: string,
   activeElementIds: ReadonlySet<string>,
-  keymap: KeymapDocument | null = null,
+  keymap: DeepReadonly<KeymapDocument> | null = null,
 ): Result<ResolvedBindings> {
   const declared = index.layouts.get(layoutId)?.declarations;
   if (!declared) {

@@ -1,6 +1,8 @@
 import { bindingTargetKey, indexBindings } from "./bindings.js";
+import type { BindingIndex } from "./bindings.js";
 import { Diagnostics, diagnostic } from "./diagnostics.js";
 import type { Path, Result } from "./diagnostics.js";
+import type { DeepReadonly } from "./immutable.js";
 import {
   addId,
   array,
@@ -140,8 +142,9 @@ function checkBindingAction(
 /** Validate every keymap layer against all named layouts and alternatives. */
 export function validateKeymap(
   input: unknown,
-  layout: LayoutDocument,
+  layout: DeepReadonly<LayoutDocument>,
   limits: Partial<ValidationLimits> = {},
+  bindingIndex?: BindingIndex,
 ): Result<KeymapDocument> {
   const native = readNative(
     input,
@@ -164,7 +167,7 @@ export function validateKeymap(
     };
   }
 
-  const index = indexBindings(layout);
+  const index = bindingIndex ?? indexBindings(layout);
   const diagnostics = new Diagnostics();
   const ids = new Set<string>();
   for (const [layerIndex, layer] of document.layers.entries()) {

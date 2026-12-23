@@ -161,7 +161,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 - [x] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,
       cross-reference invariants; deterministic errors with paths; unsupported
       schema version and migration entry.
-- [ ] P1.4 Implement defaultViewState and variant selection resolution (no
+- [x] P1.4 Implement defaultViewState and variant selection resolution (no
       geometry yet), explicit layer validation. Add geometry-only mapping.
 - [ ] P1.5 Native adapter and registry/detection contract; strict JSON decode,
       input size and diagnostic handling, synthetic examples.

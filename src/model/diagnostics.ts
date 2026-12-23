@@ -1,3 +1,5 @@
+import { deepFreeze } from "./immutable.js";
+
 export type Severity = "warning" | "error";
 
 export interface Diagnostic {
@@ -11,6 +13,19 @@ export interface Diagnostic {
 export type Result<T> =
   | { ok: true; value: T; diagnostics: Diagnostic[] }
   | { ok: false; diagnostics: Diagnostic[] };
+
+export class KeyvizError extends Error {
+  readonly code: string;
+  readonly diagnostics: readonly Readonly<Diagnostic>[];
+
+  constructor(diagnostics: readonly Readonly<Diagnostic>[]) {
+    const first = diagnostics.find(({ severity }) => severity === "error");
+    super(first?.message ?? "Keyviz operation failed.");
+    this.name = "KeyvizError";
+    this.code = first?.code ?? "INVALID_INPUT";
+    this.diagnostics = deepFreeze(diagnostics.map((entry) => ({ ...entry })));
+  }
+}
 
 export type Path = readonly (string | number)[];
 
