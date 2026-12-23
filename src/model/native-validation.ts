@@ -169,6 +169,20 @@ export function addId(
   return true;
 }
 
+export function checkIndex(
+  index: number,
+  path: Path,
+  diagnostics: Diagnostics,
+): boolean {
+  if (Number.isSafeInteger(index)) return true;
+  diagnostics.error(
+    "INVALID_INPUT",
+    path,
+    "Use an index within the safe integer range.",
+  );
+  return false;
+}
+
 export function checkColor(
   color: string | undefined,
   path: Path,

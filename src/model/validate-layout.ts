@@ -4,6 +4,7 @@ import {
   addId,
   array,
   checkColor,
+  checkIndex,
   checkLegendColors,
   checkLegendLimits,
   CountBudget,
@@ -233,16 +234,6 @@ function checkShape(
       }
       break;
     }
-  }
-}
-
-function checkIndex(index: number, path: Path, diagnostics: Diagnostics): void {
-  if (!Number.isSafeInteger(index)) {
-    diagnostics.error(
-      "INVALID_INPUT",
-      path,
-      "Use an index within the safe integer range.",
-    );
   }
 }
 

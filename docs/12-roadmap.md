@@ -157,7 +157,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 - [x] P1.1 Define canonical types + schema and validate parsed native object.
       Support rectangle/circle/rect-union/polygon, IDs, options, address kinds.
-- [ ] P1.2 Separate keymap doc schema, compatibility and target resolution.
+- [x] P1.2 Separate keymap doc schema, compatibility and target resolution.
 - [x] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,
       cross-reference invariants; deterministic errors with paths; unsupported
       schema version and migration entry.

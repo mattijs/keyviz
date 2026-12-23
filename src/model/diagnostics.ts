@@ -44,41 +44,62 @@ function comparePaths(a: Path, b: Path): number {
 }
 
 const maxDiagnostics = 100;
+type Entry = { path: Path; value: Diagnostic };
 
 export class Diagnostics {
-  private readonly entries: { path: Path; value: Diagnostic }[] = [];
+  private readonly failures: Entry[] = [];
+  private readonly warnings: Entry[] = [];
 
   error(code: string, path: Path, message: string): void {
-    const last = this.entries.at(-1);
+    this.add(this.failures, code, path, message, "error");
+  }
+
+  warning(code: string, path: Path, message: string): void {
+    this.add(this.warnings, code, path, message, "warning");
+  }
+
+  private add(
+    entries: Entry[],
+    code: string,
+    path: Path,
+    message: string,
+    severity: Severity,
+  ): void {
+    const last = entries.at(-1);
     if (
-      this.entries.length === maxDiagnostics &&
+      entries.length === maxDiagnostics &&
       last &&
       comparePaths(path, last.path) >= 0
     )
       return;
 
     let start = 0;
-    let end = this.entries.length;
+    let end = entries.length;
     while (start < end) {
       const middle = Math.floor((start + end) / 2);
-      if (comparePaths(path, this.entries[middle]!.path) < 0) end = middle;
+      if (comparePaths(path, entries[middle]!.path) < 0) end = middle;
       else start = middle + 1;
     }
-    this.entries.splice(start, 0, {
+    entries.splice(start, 0, {
       path,
-      value: diagnostic(code, path, message),
+      value: diagnostic(code, path, message, severity),
     });
-    if (this.entries.length > maxDiagnostics) this.entries.pop();
+    if (entries.length > maxDiagnostics) entries.pop();
   }
 
   result<T>(value: T): Result<T> {
-    const diagnostics = this.errors();
-    return diagnostics.length
+    const diagnostics = [
+      ...this.failures,
+      ...this.warnings.slice(0, maxDiagnostics - this.failures.length),
+    ]
+      .sort((a, b) => comparePaths(a.path, b.path))
+      .map(({ value: entry }) => entry);
+    return this.failures.length
       ? { ok: false, diagnostics }
       : { ok: true, value, diagnostics };
   }
 
   errors(): Diagnostic[] {
-    return this.entries.map(({ value }) => value);
+    return this.failures.map(({ value }) => value);
   }
 }
