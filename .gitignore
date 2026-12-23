@@ -5,3 +5,4 @@ test-results/
 *.tgz
 /expo/public/
 /expo/.stage-*/
+/src/model/generated/

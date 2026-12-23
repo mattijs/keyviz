@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/mattijs/keyviz/main/src/model/schemas/v1/keymap.schema.json",
+  "title": "KeymapDocument",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "layoutId", "layers"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "layoutId": { "$ref": "common.schema.json#/definitions/Id" },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/Layer" }
+    }
+  },
+  "definitions": {
+    "ElementTarget": {
+      "type": "object",
+      "required": ["kind", "layout", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "element" },
+        "layout": { "$ref": "common.schema.json#/definitions/Id" },
+        "id": { "$ref": "common.schema.json#/definitions/Id" }
+      }
+    },
+    "BindingTarget": {
+      "title": "BindingTarget",
+      "oneOf": [
+        { "$ref": "#/definitions/ElementTarget" },
+        { "$ref": "common.schema.json#/definitions/Address" }
+      ]
+    },
+    "EncoderTurn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "ccw": { "type": "string" }, "cw": { "type": "string" } }
+    },
+    "Binding": {
+      "type": "object",
+      "required": ["target"],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "$ref": "#/definitions/BindingTarget" },
+        "tap": { "type": "string" },
+        "hold": { "type": "string" },
+        "legends": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/definitions/Legend" }
+        },
+        "raw": { "type": "string" },
+        "transparent": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "turn": { "$ref": "#/definitions/EncoderTurn" }
+      }
+    },
+    "Layer": {
+      "type": "object",
+      "required": ["id", "name", "bindings"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "name": { "type": "string" },
+        "bindings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Binding" }
+        }
+      }
+    }
+  }
+}

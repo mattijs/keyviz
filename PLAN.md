@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M1 — native documents, validation and mapping
 
-**Status** · In progress on `m1/native-model-and-authoring`
+**Status** · In progress on `m1/native-model-and-authoring` in [PR #4](https://github.com/mattijs/keyviz/pull/4)
 
 **Next decision** · One [M1 review](#m1-handoff) after M1a–M1f, E1 and C0.
 
@@ -154,7 +154,8 @@ Keep unverified board details pending.
 
 | Assignment | Evidence and independent checks |
 | --- | --- |
-| M1a · P1.1 | In progress · Native schemas, generated types and standalone validators |
+| M1a · P1.1 | Generated types and validators from draft-07 schemas. Repeated generation was byte-identical. All 14 native samples passed in Node, and Chromium under a strict CSP accepted the pair and rejected both negative cases. Fixed inferred validator declarations after review. 72 tests passed. |
+| M1b · P1.3 | In progress · Validation and outlines |
 
 ## Handoff template
 

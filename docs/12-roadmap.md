@@ -155,7 +155,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M1 — Model, validation and mapping semantics
 
-- [ ] P1.1 Define canonical types + schema and validate parsed native object.
+- [x] P1.1 Define canonical types + schema and validate parsed native object.
       Support rectangle/circle/rect-union/polygon, IDs, options, address kinds.
 - [ ] P1.2 Separate keymap doc schema, compatibility and target resolution.
 - [ ] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,

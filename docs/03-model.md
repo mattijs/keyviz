@@ -145,10 +145,13 @@ Native parser accepts only current schema version; migration functions support
 older explicitly recognized versions when introduced. Future major schema
 versions produce a diagnostic, not best-effort reinterpretation. Use runtime
 schema validation plus separate semantic checks, with JSON Pointer paths and
-stable error codes. Include a machine-readable JSON Schema generated or kept in
-sync with TS contracts once M1 starts. [ADR-0026](adr/0026-schema-generation.md)
-requires generating the types and standalone validators from versioned JSON
-Schema. See [S03](research/s03-validation.md) for the diagnostic order case.
+stable error codes. The [layout](../src/model/schemas/v1/layout.schema.json)
+and [keymap](../src/model/schemas/v1/keymap.schema.json) schemas share
+[definitions](../src/model/schemas/v1/common.schema.json). Keep all three
+files together when using them in editors. Per [ADR-0026](adr/0026-schema-generation.md),
+`npm run generate:model` generates TypeScript and standalone validators from
+these files locally. Tests, type checking and builds run generation first.
+Schema validation alone cannot check topology or cross-document references. See [S03](research/s03-validation.md) for the diagnostic order case.
 
 ## Physical variants versus logical layers
 

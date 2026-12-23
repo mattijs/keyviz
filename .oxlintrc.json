@@ -18,6 +18,7 @@
     "/expo/",
     "/site/",
     "/tests/fixtures/",
+    "/src/model/generated/",
     "node_modules/",
     "dist/",
     "playwright-report/",
