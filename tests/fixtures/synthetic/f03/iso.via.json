@@ -1,0 +1,26 @@
+{
+  "name": "Fixture ISO",
+  "vendorId": "0x0000",
+  "productId": "0x0000",
+  "matrix": {
+    "rows": 1,
+    "cols": 1
+  },
+  "layouts": {
+    "keymap": [
+      [
+        {
+          "a": 0,
+          "x": 0.5,
+          "w": 1,
+          "h": 2,
+          "x2": -0.5,
+          "y2": 0,
+          "w2": 1.5,
+          "h2": 1
+        },
+        "0,0"
+      ]
+    ]
+  }
+}

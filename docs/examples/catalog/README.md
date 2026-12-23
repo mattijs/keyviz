@@ -102,8 +102,8 @@ than modifying the fixture to include personal data.
 | HMKB 75 | Eon75 QMK `LAYOUT_ansi` (83 records) with VIA alternative layouts | Upstream files located and inspected, not acquired into this repository yet. Confirm FRC/HRC physical case, active switches and right-column legends against HMKB plate figure. |
 | Jules | WT65-F QMK `LAYOUT_65_ansi_blocker` (67 records) and VIA fixed layout | Upstream files located and inspected; confirm fixed hot-swap versus variable solder with owner. WT65-FX offers alternate split backspace/Tsangan options. |
 | Prophet | Current `prophet-wkl` native reference and VIA | Already staged; exact WKL variant selection in fixture manifest. Confirm owner's actual top and plate. |
-| Fjell | WT60-D QMK ANSI (61), compatible VIA or derived KLE alternative | Already staged. Verify actual PCB, case revision and plate; use labeled sample geometry meanwhile. |
-| Klippe T | WT60-D VIA ISO (62), derived KLE ISO as secondary | Already staged. Sample ISO to exercise L-shaped Enter; confirm owner's actual layout. Do not claim QMK tall rectangle fully describes ISO contour. |
+| Fjell | WT60-D QMK ANSI (61), compatible VIA alternative at C3 | Already staged. Verify actual PCB, case revision and plate; use labeled sample geometry meanwhile. |
+| Klippe T | Native ISO example at C2, WT60-D VIA ISO (62) at C3 | Already staged. Sample ISO to exercise L-shaped Enter; confirm owner's actual layout. Do not claim QMK tall rectangle fully describes ISO contour. |
 | Salvation | WT60-D QMK ANSI (61) | Already staged; official compatible kit PCB. Confirm WT60-D versus hot-swap WT60-H1, actual plate and layout. |
 | Sonsei | Existing `dygma-sonsei` approximate native and synthetic keymap | Already staged. Verify exact contour with a straight-on owner photo/known pitch, if provided; no real private mappings. |
 

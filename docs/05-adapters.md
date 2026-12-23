@@ -26,13 +26,12 @@ interface AdapterOptions {
 }
 ```
 
-Separate JSON text decoding from adapter parsing. Strict JSON by default; permit
-KLE raw JSON5 syntax only through explicit KLE option with a clear diagnostic.
+Separate JSON text decoding from adapter parsing. Accept strict JSON only in 0.1.
+Use the explicit compact helper for shorthand. Exclude it from detection.
 Detection uses structure, not just extension. Explicit adapter errors cleanly
 if wrong shape. Return candidate IDs instead of choosing arbitrary adapter
-when multiple possible/match. VIA and Vial definitions overlap structurally;
-a common KLE-based definition adapter can be offered if neither can be
-distinguished. Do not treat a keymap save as a physical layout.
+when multiple possible/match. VIA and Vial definitions overlap structurally.
+If both match, require explicit selection of a dialect. Do not treat a keymap save as a physical layout.
 
 Adapters construct native model then pass through one core validator. They
 must not create DOM, perform network requests, mutate input, execute code, infer
@@ -43,13 +42,14 @@ Partial imports are explicit opt-in in a later release; no fatal result mounts.
 
 ## Priority and expected output
 
-| Format | Input kind | v1 direction | Release |
+| Format | Input kind | Output | Release |
 | --- | --- | --- | --- |
 | Native | versioned object | strict validated model | M1 |
-| KLE file | nested row arrays, optional metadata | geometry + default legends | M4 |
+| Compact | explicit flat key list | expand to validated native document | M1 |
 | QMK board | `layouts.*.layout[]` | named physical alternatives, matrix/positions | M4 |
 | VIA v2/v3 definitions | matrix + layouts.keymap KLE | geometry, choices, matrix, encoders | M5 |
 | Vial definition | similar KLE + Vial metadata | geometry, choices, matrix, encoders | M5 |
+| Standalone KLE | nested rows, optional metadata | optional geometry and default legends | M8+ |
 | QMK saved keymap | keyboard/layout/layers | requires resolved geometry | M8 |
 | VIA saved keymap | matrix or layout-specific mapping | requires matching definition | M8 |
 | Vial .vil | saved mapping with identity/config | requires matching definition and dialect | M8 |
@@ -58,28 +58,67 @@ Partial imports are explicit opt-in in a later release; no fatal result mounts.
 | Keymap Drawer YAML | physical layout/mapping/combos | later optional adapter | M8+ |
 | Ergogen YAML/JSON, KiCad PCB | parametric geometry / footprints | offline conversion, not direct parsing initially | M8+ |
 
-## KLE — Keyboard Layout Editor
+## Compact authoring
 
-Example: `[["Esc", {"w":1.5}, "Tab"], [{"r":15,"rx":2,"ry":2},"A"]]`.
-KLE data is stateful: position offsets, row advancement, dimensions, alignments,
-font/color inheritance and rotation cluster changes affect interpretation.
-The key's main shape is x/y/width/height; x2/y2/w2/h2 describe its secondary
-rectangle. Secondary coordinates are local; convert to rect-union if different.
-Map source's normalized legend slots to the 12 native anchors, including
-front-face labels; retain font-size semantics via a documented conversion, not
-unitless direct CSS size values. Decode KLE text labels literally; treat HTML
-and custom markup as untrusted text and warn on unsupported rendering features.
-Preserve metadata and visual flags (nub, stepped, ghost, decal).
-Decals are noninteractive and omitted from key indices. Blank legends allowed.
+**M1f · P1.6 · R01** · [ADR-0027](adr/0027-compact-authoring.md).
+Use `parseCompact(input: unknown): Result<LayoutDocument>` from
+`keyviz/adapters/compact` for one hand-authored layout. Accept strict JSON
+text or a plain JSON object. Preserve array order and exact IDs. Every
+position is absolute in keyboard units. There is no cursor or inheritance.
 
-Recommended dependency spike: `@ijprest/kle-serial` versus
-adamws/kle-serial2 (see [packages](research/10-packages.md)). Use public
-`Serial.deserialize`/equivalent with parsed JSON, then normalize output.
-Set strict security limits before deserializing. Confirm parser does not mutate
-the input or clone if necessary. Assert actual rotated positions and slot
-mapping across fixtures, including KLE alignments, ISO Enter, stepped Caps
-Lock, negative offsets and multiple clusters.
-Avoid a hand-rolled parser unless both candidates fail.
+```json
+{
+  "name": "My Keyboard",
+  "keys": [
+    { "id": "esc", "x": 0, "y": 0, "label": "Esc" },
+    { "id": "q", "x": 1.5, "y": 1, "label": "Q" },
+    { "id": "space", "x": 3, "y": 4, "w": 6.25 },
+    { "id": "knob", "x": 14, "y": 0, "type": "encoder" }
+  ]
+}
+```
+
+| Input | Expansion into [native v1](03-model.md#proposed-types) |
+| --- | --- |
+| Required nonempty string `name`, optional nonempty string `id` | Preserve name. Use the explicit document ID when present, otherwise the exact name. Give saved keymap pairs a stable explicit ID so renaming the board preserves the association. |
+| Required `keys` array, possibly empty | Set `schemaVersion: 1`, `units: "u"` and `defaultLayout: "main"`. Emit one layout with ID `main` and its ordered elements. |
+| Required unique nonempty string `id` and finite numbers `x`, `y` per entry | Copy ID and set `pose` to those coordinates. Negative and fractional values are valid. |
+| Omitted `type` or `"key"` | Emit kind `key` and a rectangle. Optional positive finite `w` and `h` each default to 1 only when absent. |
+| `type: "encoder"` | Emit kind `encoder` with a 1u circular body, local center (0.5, 0.5), radius 0.5. Reject width or height. No implicit turn index or push address. |
+| Optional string `label` | Emit one literal center legend, preserving an explicit empty string. Omit legends if absent. |
+
+Reject unknown fields and types. Run [input limits](11-testing.md#security-and-resource-limits)
+before expansion and validate the expanded document with the native pipeline.
+Never mutate input. Return no partial document on failure. Map diagnostics
+back to the [original pointers](03-model.md#diagnostics), including semantic
+errors. Use native JSON for addresses, rotations, complex shapes, options,
+multiple legends or layouts. Keep layers in a separate keymap. Persist the
+expanded native document. No shorthand serializer is required.
+
+## Embedded KLE rows
+
+**M5 · P5.1 · R06** · VIA and Vial share an internal reader for
+`layouts.keymap`. Validate the enclosing dialect, limits and row shapes
+before decoding. Resolve offsets, row advances, dimension resets, rotations
+and cluster origins. Translate secondary rectangles into local rect-unions.
+Resolve label alignment before interpreting matrix, option and encoder slots.
+Keep decals inert. Preserve original paths and warn about unsupported styling.
+Reject unsupported physical properties that would misplace keys. Validate
+the normalized result again. Never register bare rows as a supported format.
+
+[S01](research/s01-kle.md) supplies rotation, slot and malformed cases.
+At M5 evaluate the supported subset and parser packaging against
+[ADR-0024](adr/0024-kle-parser.md) before selecting any dependency. Keep the
+reader private to these adapters. Run packed-choice checks separately.
+
+## Standalone KLE files
+
+**Optional M8+** · Reopen only for a concrete Keyboard Layout Editor
+workflow. Test secondary shapes, stepped keys, negative offsets, multiple
+rotation clusters, flags, metadata and literal legends across all twelve
+anchors. Resolve font and color inheritance against the editor, including
+center alignment. Plain KLE labels carry text even when they resemble
+matrix coordinates. Review raw editor syntax separately from strict files.
 
 ## QMK board definition
 

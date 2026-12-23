@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-iso",
+  "name": "fixture-iso",
+  "units": "u",
+  "defaultLayout": "fixture",
+  "layouts": [
+    {
+      "id": "fixture",
+      "name": "Fixture",
+      "elements": [
+        {
+          "id": "enter",
+          "kind": "key",
+          "pose": {
+            "x": 0.5,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect-union",
+            "rects": [
+              {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "x": -0.5,
+                "y": 0,
+                "w": 1.5,
+                "h": 1
+              }
+            ]
+          },
+          "legends": [
+            {
+              "text": "Enter",
+              "anchor": "top-left"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

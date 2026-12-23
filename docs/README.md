@@ -12,12 +12,13 @@ history.
 | [02 Architecture](02-architecture.md) | Module boundaries, data flow, package layout |
 | [03 Canonical model](03-model.md) | Versioned physical model, bindings, identities, variants |
 | [04 Geometry](04-geometry.md) | Coordinates, shapes, bounds, picking, zoom, pan, fit, crop and isolation |
-| [05 Format adapters](05-adapters.md) | KLE, QMK, VIA, Vial, future formats and diagnostic contracts |
+| [05 Format adapters](05-adapters.md) | Native and compact input, QMK, VIA, Vial, deferred KLE and diagnostics |
 | [06 Scene, themes and state](06-scene.md) | Scene data, binding queries, highlight groups and interactions |
 | [07 Rendering backends](07-renderers.md) | SVG, HTML/CSS, Canvas, portable raster targets and headless exports |
 | [08 API and integration](08-api.md) | Public TS/JS contracts, pure state transitions, optional controller and lifecycle |
 | [09 Existing project research](research/09-projects.md) | Source-level comparison and reuse strategy |
 | [10 Dependency research](research/10-packages.md) | Packages, licensing, selection gates and experiments |
+| [M0 trial guide](research/trials/README.md) | Repeat the [KLE](research/s01-kle.md), [geometry](research/s02-geometry.md) and [validation](research/s03-validation.md) comparisons outside the package |
 | [11 Testing and quality](11-testing.md) | Fixture matrix, unit and browser tests, accessibility, security |
 | [12 Roadmap](12-roadmap.md) | Ordered work packages, milestones and definition of done |
 | [13 Risks and open questions](13-decisions.md) | Risk register and unresolved choices |

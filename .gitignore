@@ -3,3 +3,5 @@ dist/
 playwright-report/
 test-results/
 *.tgz
+/expo/public/
+/expo/.stage-*/

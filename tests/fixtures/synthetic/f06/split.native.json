@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-split",
+  "name": "fixture-split",
+  "units": "u",
+  "defaultLayout": "fixture",
+  "layouts": [
+    {
+      "id": "fixture",
+      "name": "Fixture",
+      "elements": [
+        {
+          "id": "l0",
+          "kind": "key",
+          "pose": {
+            "x": -2.5,
+            "y": -0.75,
+            "angle": 90,
+            "pivot": {
+              "x": -2,
+              "y": -1
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "position",
+            "layout": "fixture",
+            "index": 0
+          },
+          "legends": [
+            {
+              "text": "L0",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "kind": "key",
+          "pose": {
+            "x": -1.25,
+            "y": -0.25,
+            "angle": 90,
+            "pivot": {
+              "x": -2,
+              "y": -1
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "position",
+            "layout": "fixture",
+            "index": 2
+          },
+          "legends": [
+            {
+              "text": "L2",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "kind": "key",
+          "pose": {
+            "x": 2.5,
+            "y": 0.25,
+            "angle": -90,
+            "pivot": {
+              "x": 2,
+              "y": 0.5
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "position",
+            "layout": "fixture",
+            "index": 4
+          },
+          "legends": [
+            {
+              "text": "R4",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "r7",
+          "kind": "key",
+          "pose": {
+            "x": 3.75,
+            "y": 0.75,
+            "angle": -90,
+            "pivot": {
+              "x": 2,
+              "y": 0.5
+            }
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "position",
+            "layout": "fixture",
+            "index": 7
+          },
+          "legends": [
+            {
+              "text": "R7",
+              "anchor": "top-left"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

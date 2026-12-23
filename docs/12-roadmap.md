@@ -19,20 +19,30 @@ technical playground. The original estimates exclude catalog, Expo and the R18�
 | Milestone | Deliverable | Dependencies | Rough effort |
 | --- | --- | --- | --- |
 | M0 | Repository setup and research spikes | docs | 2–4 days |
-| M1 | Native model and binding contract | M0 | 2–3 days |
-| M2 | Pure geometry and scene foundations | M1 | 3–5 days |
+| M1 | Native model, bindings and compact authoring | M0 | 6–10 days |
+| M2 | Pure geometry and scene foundations | M1 | 6–10 days |
 | M3 | Interactive SVG and HTML, shared state and controls | M2 | 4–7 days |
-| M4 | KLE and QMK import | M1/M2/M3 | 2–4 days |
-| M5 | VIA/Vial variants and encoders | M4 | 3–6 days |
+| M4 | Resolved QMK board import and detection | M1/M2/M3 | 2–4 days |
+| M5 | VIA/Vial embedded rows, variants and encoders | M4 | 3–6 days |
 | M6 | Independent Canvas/raster renderer and SVG export | M3/M5 | 3–5 days |
 | M7 | Expo, playground, local packaging, accessibility and internal 0.1 milestone | M4–M6 | 3–5 days |
-| M8+ | Bazecor-inspired editor, logical saves, assets, overlays, optional Node PNG | M7 | separate scope |
+| M8+ | Standalone KLE on demand, Bazecor-inspired editor, logical saves, assets, overlays, Node PNG | M7 | separate scope |
 
-Original M0–M7 estimate before controls and expanded gates was 22–39 focused days.
-Re-estimate after the M0 evidence. Uncertainty is greatest for packed alternative
-geometry, label fidelity and cross-browser edge cases. Milestones can overlap
-where contracts are stable, but do not build extensive app features before
-proving both SVG and HTML share one scene. Three backends ship before 0.1.
+The original M0–M7 range of 22–39 focused days excluded controls and expanded
+gates. Use these revised planning ranges for the next two checkpoints.
+They assume a single developer and exclude review time. Revisit M4 and M5
+together after M3. M5 now includes the embedded row decoder evaluation.
+
+| Checkpoint | Focused days | What the estimate includes |
+| --- | ---: | --- |
+| M1 | 6–10 | 3–5 for native schema generation, diagnostics and mapping, 1 for compact authoring, 1–2 for E1 and 1–2 for C0 with pending board data clearly labeled |
+| M2 | 6–10 | 3–5 for transforms, union and picking, 2–3 for viewport, highlights and pure state, 1–2 for E2 |
+
+Revisit after M1 once full schema size and generation costs are known.
+The [S02 probes](research/s02-geometry.md) cover one rotation and a small
+number of contours. Preserve S04 and the independent viewport and picking
+checks in M2. Defer extensive application features until SVG and HTML share
+one scene. Three backends ship before 0.1.
 
 ## Expo delivery track
 
@@ -42,12 +52,14 @@ Complete a stage when its pages meet the [Expo checks](11-testing.md#expo-browse
 E0 establishes the infrastructure. E1 and E2 can show structured output from
 the built core before a renderer is available. Keep browser code in Expo.
 
-- [ ] **E0 · M0** — After M0a, define the static shell, topic index, route and
+- [x] **E0 · M0** — After M0a, define the [static shell](../expo/README.md#local-preview), topic index, route and
       source conventions, local staging command and a browser smoke test for
       the index. Verify package exclusion. No simulated library behavior.
 - [ ] **E1 · M1** — Load native layout and keymap JSON through built exports.
       Show valid output, initial layer selection, a malformed example with
-      its diagnostic path and recovery. Do not wait for a visual renderer.
+      its diagnostic path and recovery. Compare explicit compact expansion
+      with native output, set space width to zero, then correct it.
+      Do not wait for a visual renderer.
 - [ ] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
@@ -56,8 +68,8 @@ the built core before a renderer is available. Keep browser code in Expo.
       Cover viewer, standalone and host controls. Complete the layer-switching
       walkthrough and E3 showcases. Exercise the [new examples](17-expo.md#additional-example-checks)
       for overview/detail, shortcut highlighting and external state.
-- [ ] **E4 · M4** — Demonstrate KLE and QMK import, format detection, named
-      layouts, diagnostics, ISO anatomy and common-scale layout comparison.
+- [ ] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
+      Compare QMK ISO with a native union and show boards at a common scale.
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
       encoder turn/push identities, ambiguous definitions and the configurator.
 - [ ] **E6 · M6** — Add Canvas to the renderer comparison, show static versus
@@ -78,9 +90,9 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 
 | Task | Depends on | Scope and evidence to finish |
 | --- | --- | --- |
-| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin environment, scaffold the private package, demo and [CI privacy check](11-testing.md#private-package-check). Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
+| M0a · P0.1–2 · R10/R12 | Planning baseline | [Package boundaries](02-architecture.md#dependency-directions), [tooling](research/10-packages.md#build-and-test-tooling). Pin CI versions, allow compatible local tools, scaffold the private package, demo and [CI privacy check](11-testing.md#private-package-check). Show clean install, real smoke test, build and offline corpus check. No runtime dependency selection |
 | M0b · P0.6 · R01/R02/R12 | M0a | [First cases](11-testing.md#first-contract-cases). Commit hand-calculated inputs and expectations before candidate comparisons. Include S01 edge cases and one packed option with equal bounds but unequal coverage |
-| M0c · P0.3 · R05 | M0b | S01 only. Compare both parsers on identical data and verify caller input unchanged. Record failures as well as passes |
+| M0c · P0.3 · R06 | M0b | S01 only. Compare both parsers on identical data and verify caller input unchanged. Record failures as well as passes |
 | M0d · P0.4 · R02/R03 | M0b | S02 only. Use disposable rotated, circle and ISO drawings. Record extraction cost and what to keep. No production renderer |
 | M0e · P0.5 · R01 | M0c, M0d | S03 only. Compare one valid and several invalid inputs including exact error paths, schema generation, CSP and size. Review all three reports before M1 |
 | M1a · P1.1 · R01 | M0 gate | [Native shapes and types](03-model.md#proposed-types). Prove version and schema round trip with one authority. Internal structural result only |
@@ -88,6 +100,7 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M1c · P1.2 · R04 | M1b | [Binding resolution](03-model.md#binding-resolution). Known, inactive and unknown targets, duplicate press, separate turn, positional holes and alias conflicts |
 | M1d · P1.4 · R04/R15 | M1c | [Layer transitions](03-model.md#layer-transitions). Test default, explicit and absent layers, all example choices, replacement and rejection without a DOM |
 | M1e · P1.5 · R01/R10 | M1d | [Adapter boundary](05-adapters.md#adapter-contract). Reject malformed text, excess input and ambiguous detection. Verify native-only Node consumer |
+| M1f · P1.6 · R01/R10 | M1e | [Compact authoring](05-adapters.md#compact-authoring). Compare independent native expectations, defaults, source paths and [negative cases](11-testing.md#compact-input-checks) in Node and E1 |
 | M2a · P2.1 · R02 | M1 gate | [Affine math](04-geometry.md#affine-transforms). Exact pivot example, inverse and seeded round trips |
 | M2b · P2.2 · R02 | M2a | S04 and canonical contours. Verify area, winding, seam removal, maximum size and F03 against independent expectations |
 | M2c · P2.3 · R02 | M2b | [Bounds and picks](04-geometry.md#bounds). F06/F07/F15/F17, analytic circles, overlap and shared-edge picks |
@@ -104,6 +117,9 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M3d · P3.5 · R03/R08 | M3v, M3s | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
 **Accepted decisions by milestone.** Follow ADRs 0001–0023.
+Review the proposed [M0 decisions](adr/README.md) 0024–0027 separately.
+[ADR-0024](adr/0024-kle-parser.md) proposes replacing 0014 while retaining
+geometry-first delivery. [ADR-0027](adr/0027-compact-authoring.md) covers M1f.
 Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
 evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
 the M1 model, then 0004–0005, 0010–0011, 0013, 0015–0016 and 0021–0022 for M2/M3.
@@ -113,21 +129,23 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M0 — Establish foundation and validate reuse
 
-- [x] P0.1 Confirm MIT policy, browser baseline and internal versioning.
+- [x] P0.1 Confirm MIT policy, browser baseline, internal versioning and
+      local engine minima. Check the CI pair and Node 26.
       See [local development](19-development.md).
 - [x] P0.2 Create the local `keyviz` package with `"private": true` and a lockfile.
       Set up strict TS, source directories, lint/format, Vite demo and fixtures.
       Commit minimal CI for the private manifest assertion, typecheck,
       test and build. Scripts: dev, build, typecheck, test, test:browser, lint.
-- [ ] P0.6 Before S01, add synthetic F01/F03/F06/F15 and relevant F04/F12/F14
+- [x] P0.6 Before S01, add synthetic F01/F03/F06/F15 and relevant F04/F12/F14
       cases with provenance, explicit expected outputs and the paired example
       checks. Run the [real corpus](../tests/fixtures/keyboards/README.md)
       verifier independently of any UI framework.
-- [ ] P0.3 Run [S01](research/10-packages.md#s01--kle-parser-bake-off-051-day) for both parsers. Record exact package,
-      fixture results, imports, licenses and bundle.
-- [ ] P0.4 Run S02 (KLE NG, Keymap Layout Tools). Identify reusable source,
+- [x] P0.3 Run [S01](research/s01-kle.md) for both parsers. Record exact package,
+      fixture results, imports, licenses and bundle. Retain the trial as
+      evidence for M5. No production parser selection in M0.
+- [x] P0.4 Run [S02](research/s02-geometry.md) (KLE NG, Keymap Layout Tools). Identify reusable source,
       dependency closure and provenance or decide clean implementation.
-- [ ] P0.5 Run S03 validation spike; choose source of truth for JSON Schema and
+- [x] P0.5 Run [S03](research/s03-validation.md) validation spike. Choose source of truth for JSON Schema and
       TypeScript. Establish error/result contract.
 
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
@@ -148,7 +166,12 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       geometry yet), explicit layer validation. Add geometry-only mapping.
 - [ ] P1.5 Native adapter and registry/detection contract; strict JSON decode,
       input size and diagnostic handling, synthetic examples.
-- Gate: native JSON + keymap round-trip works, malformed inputs reject, all
+- [ ] P1.6 Add explicit `parseCompact` in `keyviz/adapters/compact`.
+      Validate the expansion through the native pipeline. Keep auto detection
+      and native parsing strict. Test literal labels, encoder bodies and
+      failures at the original compact paths without adding a dependency.
+- Gate: compact and hand-authored native examples agree, native JSON and
+  keymaps round-trip, malformed inputs reject, all
   unit tests pass without DOM (R01, foundations R04/R10). Verify no keymap and
   no-active-element cases.
 
@@ -203,24 +226,34 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
   Pass C01–C06, F28–F32, F34 and the first visual review.
   Internal alpha only (R03/R04/R08/R15/R16/R18/R19/R20).
 
-## M4 — KLE and QMK geometry imports
+## M4 — QMK board geometry and detection
 
-- [ ] P4.1 KLE adapter wrapping spike-selected parser. Convert normalized
-      properties, legends, x2/y2, cluster origins and decorative flags.
+- [ ] P4.1 Establish independent [QMK comparisons](11-testing.md#source-comparisons)
+      before implementation. Reuse F01 and prepare native counterparts for
+      WT60-D ANSI and ISO. Distinguish the ISO lip from QMK's rectangular Enter.
+      Keep F03/F04/F06/F12 native geometry and legend tests in the suite.
 - [ ] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
       position identities, source order, optional aliases, strict defaults.
 - [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
-      for unsupported metadata. Never infer missing physical layouts.
-- [ ] P4.4 Add equivalent multi-format fixtures and visual regression boards.
-- Gate: F01–F07 load where applicable, including ISO and split rotation, both
-  renderers display equivalent scene. Document supported subset (R05).
-- [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to compatible
-      local QMK/KLE inputs; note pending owner verification.
+      for unsupported metadata. Test native vs QMK and ambiguous candidates.
+      Reject bare KLE rows and unresolved geometry. Never infer missing layouts.
+- [ ] P4.4 Compare expected geometry, source order and hit points in SVG
+      and HTML. Include Planck named variants, Lily58 and synthetic pivots.
+- Gate: cover F01–F07 with applicable native and QMK inputs. Verify that
+  both renderers agree for the same scene. Explain cross-source
+  differences, including ISO, and document supported QMK inputs (R05).
+  No KLE parser dependency, export or automatic detection.
+- [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to reviewed
+      QMK inputs or label them pending. Use an explicitly labeled native
+      ISO example for Klippe T until VIA at C3. Keep owner verification visible.
 
 ## M5 — VIA/Vial physical layout choices
 
-- [ ] P5.1 Common definition adapter reads KLE, matrix and normalized metadata
-      slots; separate VIA/Vial dialect validators.
+- [ ] P5.1 Evaluate a private [embedded row reader](05-adapters.md#embedded-kle-rows)
+      against S01 and the clean consumer checks in [ADR-0024](adr/0024-kle-parser.md).
+      Record the decision before adopting a parser. Decode geometry and
+      metadata slots only within validated VIA and Vial definitions.
+      Use separate dialect validators. Keep the shared decoder internal.
 - [ ] P5.2 Run S05; collapse packed option geometry into canonical active
       location, translate pivot too. Cover defaults, toggles, multi-choice,
       optional blockers and incomplete choices. Diagnose unsupported cases.
@@ -293,6 +326,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 5. [Bazecor-inspired keyboard editor](#bazecor-inspired-keyboard-editor).
 6. Optional `keyviz/node` PNG adapter after S07 and dependency review.
    Consider web components and additional private packages independently.
+7. [Standalone KLE file import](05-adapters.md#standalone-kle-files) only
+   for a concrete editor-export use case. Revisit font inheritance and
+   parser distribution then. Raw editor syntax needs a separate decision.
 
 ### Bazecor-inspired keyboard editor
 

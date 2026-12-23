@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-literal",
+  "name": "Literal legends",
+  "units": "u",
+  "defaultLayout": "fixture",
+  "layouts": [
+    {
+      "id": "fixture",
+      "name": "Fixture",
+      "elements": [
+        {
+          "id": "literal",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "legends": [
+            {
+              "text": "<b>& \"literal\"</b>",
+              "anchor": "top-left"
+            },
+            {
+              "text": "first line\nsecond line ⌨️",
+              "anchor": "center"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,9 +2,12 @@
 
 ## Prerequisites
 
-- Install [Fast Node Manager (fnm)](https://fnm.vercel.app/) and
-  [initialize it for your shell](https://github.com/Schniz/fnm#shell-setup).
-  Keyviz uses Node.js 24.24.0 LTS and npm 11.21.3.
+- Use Node.js 24 or 26 with npm 11 or newer. Keyviz sets minimum versions
+  of Node.js 24.0.0 and npm 11.0.0. Dependencies also enforce their own
+  ranges. The locked Vitest version excludes Node 25.
+- [Fast Node Manager (fnm)](https://fnm.vercel.app/) is the default version
+  manager. Follow its [shell setup](https://github.com/Schniz/fnm#shell-setup)
+  if you need to install or switch Node versions.
 - Python 3 for the offline keyboard corpus verifier. It uses the standard
   library and the existing files under `tests/fixtures/keyboards/`.
 - Playwright 1.66.1 pins Chrome for Testing 161.0.8219.4 for the M0a smoke. The development
@@ -14,32 +17,41 @@
 
 ## Clean checkout
 
-From the repository root, let fnm install or activate the Node version in
-`.node-version`. GitHub Actions reads the same file with `actions/setup-node`.
+Check your existing versions from the repository root. If you already have
+a compatible pair, keep it and install directly.
+
+```sh
+node --version
+npm --version
+npm ci
+```
+
+To select Node 26 explicitly with fnm, run `fnm use --install-if-missing 26`
+inside the checkout before installing. If your shell automatically switches
+versions on directory changes, check `fnm current` after entering the repo.
+
+### Reproduce CI
+
+For an exact reproduction, GitHub Actions reads Node from `.node-version`
+and npm from `packageManager`. To use that pair locally, run the following
+in the repo. The npm install changes npm for the selected fnm installation
+and is only needed if the bundled version differs.
 
 ```sh
 fnm use --install-if-missing
-fnm current
-node --version
-npm --version
-```
-
-The Node distribution includes npm. Compare `npm --version` with the version in
-`package.json`'s `packageManager` field. If they differ, run the following command
-in the fnm environment to update npm for that Node installation.
-
-```sh
-npm install --global "$(node -p 'require("./package.json").packageManager')"
-```
-
-Install dependencies from the lockfile. The project's `.npmrc` enables
-`engine-strict`, so `npm ci` rejects a mismatch with `engines.node` or
-`engines.npm`. When upgrading, change the relevant engine and its matching
-pin together and refresh `package-lock.json`. Unit tests check both pairs.
-
-```sh
+if [ "npm@$(npm --version)" != "$(node -p 'require("./package.json").packageManager')" ]; then
+  npm install --global "$(node -p 'require("./package.json").packageManager')"
+fi
 npm ci
 ```
+
+The project's `.npmrc` keeps `engine-strict` enabled. If installation fails
+with `EBADENGINE`, check the package named in the error and its required
+range. Update reference pins independently of the minimum versions. When
+a minimum changes, sync the root entry in `package-lock.json` and retest
+both the minimum and the CI environment.
+
+### Browser setup
 
 Install the browser once. On a fresh Linux machine that also needs system
 libraries, use `npx playwright install --with-deps chromium` instead.
@@ -77,6 +89,10 @@ Run `npm run dev` from the repository root and open the local URL printed by
 Vite. On the playground at `/`, activate **Check package privacy** to see
 **Keyviz is a private package.** Playwright builds the playground, serves it
 over local HTTP and checks that interaction and its starting state in Chromium.
+
+`npm run stage:expo` prepares the [Expo topic index](../expo/README.md#local-preview).
+The browser suite stages Expo and starts separate local servers for the
+playground (4173) and Expo (4174). The manual Expo preview uses port 8001.
 
 ## Package and tooling boundaries
 

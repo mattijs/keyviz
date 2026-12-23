@@ -27,12 +27,12 @@ format accepted by the core should be renderable by any conforming backend.
 
 | ID | Requirement | Target |
 | --- | --- | --- |
-| R01 | Native JSON model, strict runtime validation, actionable diagnostics | M1 |
+| R01 | Native JSON model, [compact authoring](05-adapters.md#compact-authoring), strict runtime validation, actionable diagnostics | M1 |
 | R02 | Arbitrary positions, fractional sizes, gaps, negative origins, rotations and composite shapes | M2 |
 | R03 | Interactive inline SVG and HTML/CSS backends with same geometry and IDs | M3 |
 | R04 | Independent keymaps, layers, themes and synchronized selected/pressed state | M3 |
-| R05 | KLE and QMK geometry adapters | M4 |
-| R06 | VIA/Vial definitions: matrix IDs, encoders, physical layout options | M5 |
+| R05 | Resolved QMK board geometry and format detection | M4 |
+| R06 | VIA/Vial definitions with embedded KLE rows, matrix IDs, encoders and physical options | M5 |
 | R07 | Canvas backend, transparent PNG, explicit dimensions and resolution | M6 |
 | R08 | Responsive, keyboard-accessible interactive views; semantic events; dispose | M3/M6 |
 | R09 | Playground: import, diagnostics, renderer switch/comparison, variant/layer/theme, export | M7 |
@@ -67,7 +67,7 @@ must not determine switch positions.
 - Editing firmware, flashing, USB/WebHID, keycode simulation or typing capture.
 - Complete layout design, drag/resize, undo/redo, CAD plates/cases or PCBs.
 - A hosted service, backend/database, online layout registry or user accounts.
-- 3D rendering, photographic accuracy, full KLE markup/HTML, arbitrary SVG import.
+- 3D rendering, photographic accuracy, standalone KLE files or raw editor data, arbitrary SVG import.
 - Universal lossless round-trip conversion between all source ecosystems.
 - Implicitly guessing physical geometry or mapping a keymap without a definition.
 

@@ -14,7 +14,7 @@ and license when actually adopting code.
 | Rank | Repository | Evidence of relevant capability | Proposed use |
 | ---: | --- | --- | --- |
 | 1 | [KLE NG](#kle-ng) | Actual separable HTML/SVG exporters, Canvas editor pipeline, variant collapse | Reference + extract selectively |
-| 2 | [kle-serial / fork](#kle-serial) | Dedicated parser, native KLE interpretation | Direct dependency after spike |
+| 2 | [kle-serial / fork](#kle-serial) | Dedicated parser, native KLE interpretation | S01 evidence for M5, no parser selected |
 | 3 | [Keymap Layout Tools](#keymap-layout-tools) | Pure JS position, rotation, polygon and bounds helpers | Geometry/conversion reference |
 | 4 | [Keyboard Layout Studio](#keyboard-layout-studio) | SVG editor and physical options | Reference + targeted algorithms |
 | 5 | [Keymap Image Generator](#keymap-image-generator) | DOM-free HTML generator shared CLI/browser | Keymap/legend and image export reference |
@@ -73,10 +73,9 @@ entry/declaration build means verify ESM interop and browser bundle.
 changed Key shape/color semantics and fixes; installation guidance is Git URL.
 KLE NG pins a Git tag. Verify compatibility with original KLE and compare
 actual legend arrays and defaults. No assertion of NPM registry publication.
-Both expose documented deserialize API. Prefer original if passing all fixtures
-with simpler distribution; choose fork only if measurable correctness win and
-reproducible dependency distribution. Wrap both behind adapter. Do not let their
-Key type leak into canonical model.
+Both expose a deserialize API. [S01](s01-kle.md) found rotation errors
+in the original and a packaging gap in the fork. Reassess at M5 for the
+internal VIA/Vial reader. Keep parser types out of the canonical model.
 
 ## Keymap Layout Tools
 
@@ -224,7 +223,7 @@ Forking an editor yields more UI features but tightly couples state and
 geometry to one application and risks inheriting unrelated dependencies.
 A single SVG library would also constrain HTML/raster parity. Instead,
 own the canonical schema, affine math, scene, state and thin backend contracts.
-Use a proven KLE parser, consider small polygon-union utility and selectively
+Evaluate embedded row decoding in M5, consider a polygon-union utility and selectively
 extract verified, permissively licensed code from the source candidates.
 Research spikes must demonstrate clear cost/correctness advantage.
 No external code or assets are copied in this documentation commit.

@@ -1,12 +1,12 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M0a — private package and development setup
+**Current checkpoint** · M0 — fixtures, reuse experiments and Expo setup
 
-**Status** · Awaiting maintainer review in [PR #2](https://github.com/mattijs/keyviz/pull/2)
+**Status** · Awaiting maintainer review in [PR #3](https://github.com/mattijs/keyviz/pull/3)
 
-**Branch** · `m0a/private-package-and-workflow`
+**Branch** · `m0/foundation-and-reuse`
 
-**Next decision** · Review the setup before starting M0b or E0.
+**Next decision** · Review the [M0 handoff](#m0-handoff) before starting M1.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -22,23 +22,23 @@ milestone checklists. E means Expo and C means catalog.
 
 | Checkpoint | Assignments in this PR | What the maintainer decides | Status |
 | --- | --- | --- | --- |
-| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Awaiting maintainer review |
-| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Pending |
-| M1 | M1a–M1e, E1, finish C0 | Can we author and validate layouts, maps, layers and variants? | Pending |
+| M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
+| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Awaiting maintainer review |
+| M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Pending |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
-| M4 | P4.1–4, E4, C2 | Are KLE/QMK imports and source-specific differences accurate? | Pending |
-| M5 | P5.1–5, E5, C3 | Are VIA/Vial choices, blockers and encoders correct? | Pending |
+| M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
+| M5 | P5.1–5, E5, C3 | Are embedded VIA/Vial rows, choices, blockers and encoders correct? | Pending |
 | M6 | P6.0–5, E6, C4 | Do real PNG and SVG files pass checks outside the viewer? Review the Node trial. | Pending |
 | M7 | P7.1–4, E7, C5 | Can a clean consumer use the private package and reproduce the docs? | Pending |
 
 After M0a, prepare E0 before adding user-facing features. C0 may start
 during M0 and carry over to M1. Add each Expo example with its feature,
-including throughout M3. M8+ stays in the [optional backlog](docs/12-roadmap.md#bazecor-inspired-keyboard-editor)
+including throughout M3. M8+ stays in the [optional backlog](docs/12-roadmap.md#m8--optional-extensions-prioritized-independently)
 until separately assigned. No checkpoint includes registry publication.
 
 ## How to resume
@@ -76,15 +76,75 @@ only. A maintainer can still request changes.
 
 | Independent check | Result |
 | --- | --- |
-| P0.1 · Environment | MIT, scaffold version `0.0.0`. A fresh fnm 1.39.0 installation selected Node 24.24.0 with npm 11.21.3. `npm ci` preserved the lockfile. Mismatched engine versions failed installation. Tests caught drift in both `.node-version` and `packageManager`. |
+| P0.1 · Environment | MIT, scaffold version `0.0.0`. A fresh fnm 1.39.0 installation selected Node 24.24.0 with npm 11.21.3. `npm ci` preserved the lockfile. The original exact engine checks were relaxed during [M0 review](#m0-handoff). |
 | P0.2 · Privacy | `npm run check:privacy` accepted boolean true. Missing, false, string `"true"` and numeric `1` failed in temporary copies. Restoring true passed. |
 | P0.2 · Tooling | Typecheck, lint, formatting, all seven unit tests and build passed. Oxlint rejected explicit `any`. Oxfmt caught and fixed a formatting error. Formatting a clean checkout left every tracked file unchanged. Local pack dry run contained only JS, declarations, manifest, README and license. |
 | P0.2 · Fixtures | The offline verifier passed all eight records and 16 upstream files. |
 | P0.2 · Browser | The production smoke passed on Chromium 158.0.8127.0 via `KEYVIZ_CHROMIUM_PATH` after the pinned download returned HTTP 403 locally. In development, keyboard activation showed both success and failure with temporary manifests. Reload reset the status. |
 | P0.2 · CI | [GitHub Actions passed](https://github.com/mattijs/keyviz/actions/runs/51159462103), including installation and the production smoke with Playwright's pinned Chrome 161.0.8219.4. |
 
-- **Maintainer** · Pending. Use the [M0a review](docs/18-review-checkpoints.md#m0a-setup-review).
-- **Resume** · After explicit approval and merge, start M0b (P0.6) on a fresh M0 branch. Establish expected fixture results before comparing parsers.
+- **Maintainer** · Approved after tooling changes. [PR #2](https://github.com/mattijs/keyviz/pull/2) merged at [1b53deb](https://github.com/mattijs/keyviz/commit/1b53debf146c43490719b321cf9b302b0e88ee2914723d4b95898de86be3f255).
+
+## M0 handoff
+
+[PR #3](https://github.com/mattijs/keyviz/pull/3) · [M0 checklist](docs/18-review-checkpoints.md#m0--can-we-build-this-reproducibly)
+
+- **M0b · P0.6 · R01/R02/R12** · [Independent expectations](https://github.com/mattijs/keyviz/commit/c841ac78d2d64b16915670d1d1edf19df02300c56abe1209b9c2448f943c490c) preceded all parser comparisons. Review corrected the positions of KLE slots 9 and 10 using the original diagram. Two translated layouts share a 3u × 1u box but cover 3u² and 2u². Probe (1.5, 0.5) falls in the gap of the latter. The [fixture guide](tests/fixtures/synthetic/README.md) explains the cases. All 29 tests passed, including paired views and negative input recipes. The offline verifier passed eight cases and 16 upstream files.
+
+- **M0c · P0.3 · R06** · [S01](docs/research/s01-kle.md) compared both KLE parsers. Replayed both Node projections, strict imports and browser entries. The original misplaced every F06 key. The fork passed the valid projections but requires a source build. No caller mutation observed. [ADR-0024](docs/adr/0024-kle-parser.md) awaits review.
+
+- **M0d · P0.4 · R02/R03** · [S02](docs/research/s02-geometry.md) matched seven physical picks and keyboard activation in both disposable views. The extracted Canvas hit tester incorrectly included the encoder corner. Keep contour ownership in Keyviz.
+
+- **M0e · P0.5 · R01** · [S03](docs/research/s03-validation.md) matched all eight single-case outcomes in Node and Chromium. Browser-side compilation failed under CSP. The precompiled Ajv validator passed. The review also found that multiple simultaneous faults require explicit ordering in M1.
+
+- **E0 · R17** · [Stage Expo](expo/README.md#local-preview). Open `/`, filter to Keymaps, clear, try a missing topic, clear and reload. All 13 topics return. The inventory has zero ready examples until E1. Staging rejects unlisted or missing sources and broken local HTML references. The browser suite requires each ready route to have a behavior check.
+
+**Independent review** · Sol implemented each assignment under supervision.
+The coordinator reviewed the changes, checked fixture arithmetic, tested the
+upstream extractions and browser policy, built the Expo index and replayed
+the [three trials](docs/research/trials/README.md) in a fresh temporary directory.
+The trial dependencies stay out of Keyviz. A clean checkout matching
+[3c0d48f](https://github.com/mattijs/keyviz/commit/3c0d48fe021371b7cbf562c3de1bbd3ef46a41494bc9cf96ca5fb4c316100ce2)
+passed `npm ci`, privacy, typecheck, lint, all 50 unit tests, build, offline
+fixtures and all five browser tests. Local checks used Chromium 158 via
+`KEYVIZ_CHROMIUM_PATH`. Formatting left the checkout unchanged. The local
+pack dry run contained only JS, declarations, manifest, license and README.
+
+**Maintainer review** · Review [ADR-0024](docs/adr/0024-kle-parser.md),
+[ADR-0025](docs/adr/0025-owned-geometry.md),
+[ADR-0026](docs/adr/0026-schema-generation.md) and
+[ADR-0027](docs/adr/0027-compact-authoring.md) as proposals. ADR-0024 would
+replace ADR-0014. Full type generation and multiple-error ordering remain
+M1 checks.
+
+**Scope revision** · The maintainer requested compact input in M1f, QMK
+in M4 and optional standalone KLE at M8+. M5 retains internal row decoding
+for VIA and Vial, with no parser selected yet. Sol revised the E0 topic
+descriptions and Expo plan. The coordinator updated the contracts, catalog
+plan and checkpoint checks. The revised index passed 50 unit and five
+browser tests, including filtering, reset and package exclusion. No M1
+implementation is included.
+
+**M0a review fix · P0.1–2** · Reproduced `EBADENGINE` with Node 26.15.1
+and the exact CI npm version. Sol changed the package and lockfile to
+minimums of Node 24.0.0 and npm 11.0.0 and added regression tests.
+The coordinator verified clean installs, unchanged lockfiles, privacy,
+typecheck, lint, 52 unit tests, build and fixtures on the following pairs.
+
+| Node | npm | Browser checks |
+| --- | --- | --- |
+| 24.0.0 | 11.0.0 | Install and non-browser checks only |
+| 24.24.0 | 11.21.3 | Five passed on local Chromium 158 |
+| 26.0.0 | 11.12.1 | Install and non-browser checks only |
+| 26.15.1 | 11.21.3 | Five passed on local Chromium 158 |
+
+Node 22.24.0 with npm 11.21.3 and Node 24.24.0 with npm 10.9.9 each
+failed with `EBADENGINE` as expected. Keep the exact fnm and CI references
+for [reproducible builds](docs/19-development.md#reproduce-ci). No runtime
+or Expo changes are needed for this tooling fix.
+
+**Resume** · After approval and merge, start M1a on a new branch. C0 carries
+over to M1. Review Eon75 and WT65-F provenance before using those layouts.
 
 ## Handoff template
 

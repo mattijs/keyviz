@@ -104,5 +104,12 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0021 | [Keep the viewport local to each view](0021-viewports.md) | accepted |
 | ADR-0022 | [Resolve highlight groups separately from selection](0022-highlights.md) | accepted |
 | ADR-0023 | [Separate raster drawing, targets and encoding](0023-raster-targets.md) | accepted |
+| ADR-0024 | [Defer standalone KLE import and isolate embedded rows in VIA and Vial](0024-kle-parser.md) | proposed |
+| ADR-0025 | [Keep geometry and picking in Keyviz](0025-owned-geometry.md) | proposed |
+| ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | proposed |
+| ADR-0027 | [Expand compact layouts into native documents](0027-compact-authoring.md) | proposed |
+
+ADR-0024 proposes to replace ADR-0014. Keep ADR-0014 accepted until the
+maintainer approves its replacement.
 
 For unresolved questions and the risk register, see [Risks and open questions](../13-decisions.md).

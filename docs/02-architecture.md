@@ -83,7 +83,7 @@ keyviz/
     state/                      # public pure transitions in core
     controller/                 # optional store, events
     raster/                     # portable painter and target contract
-    adapters/{native,kle,qmk,via,vial}/
+    adapters/{native,compact,qmk,via,vial}/
     renderers/{svg,html,canvas}/
     controls/                   # optional selectors and color mode toggle
     viewer/                     # attach, preference bridge and convenience viewer
@@ -105,7 +105,7 @@ publish tokens or publishing jobs are needed. This applies to future workspace
 packages too. See [ADR-0019](adr/0019-private-package.md).
 
 The public API consists of supported entry points such as `keyviz/core`,
-`keyviz/adapters/kle` and `keyviz/renderers/svg`. Resolve them from a
+`keyviz/adapters/qmk` and `keyviz/renderers/svg`. Resolve them from a
 local build, a local tarball or a browser import map pointing at staged
 ESM. Never instruct consumers to install Keyviz by name from a registry.
 Keep the main entry point free of eager adapter and renderer imports.
@@ -135,11 +135,15 @@ depends on an example application. Keep all three outside package output.
 | `keyviz/renderers/svg`, `keyviz/renderers/html`, `keyviz/renderers/canvas` | Independent backends, SVG string and browser PNG export in their respective modules |
 | `keyviz/renderers/html.css` | Scoped HTML renderer styles |
 | `keyviz/adapters` and `keyviz/adapters/*` | Registry, native parsing and supported individual format adapters |
+| `keyviz/adapters/compact` | Explicit compact authoring into a native layout |
 
 Keep core, geometry and controller safe for Node and declarations without DOM
 types. Core never imports the controller. State types live in core. Geometry
 accepts plain data and has no dependency on the scene compiler. Browser
-helpers never enter pure modules. Export only implemented paths. Reserve
+helpers never enter pure modules. VIA and Vial share an internal row
+decoder. Keep it out of core, compact and QMK bundles and off the public
+export map.
+Export only implemented paths. Reserve
 `keyviz/node` for a separately reviewed M8+ optional adapter.
 
 ## End-to-end flow

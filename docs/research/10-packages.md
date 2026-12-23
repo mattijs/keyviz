@@ -10,8 +10,8 @@ and exact pin in an ADR after each spike.
 
 | Need | Candidates and references | Proposed decision |
 | --- | --- | --- |
-| KLE parser | [@ijprest/kle-serial](https://github.com/ijprest/kle-serial) (MIT; source 0.15.1); [adamws/kle-serial2](https://github.com/adamws/kle-serial2) (MIT; source 0.19.0) | Strong candidate original; compare fork via fixture harness. Hide behind KLE adapter subpath. |
-| Strict JSON parsing | native JSON.parse, [JSON5](https://github.com/json5/json5) (MIT) | Native default; explicit KLE raw-data option only. Parser may already depend on JSON5. |
+| KLE parser | [@ijprest/kle-serial](https://github.com/ijprest/kle-serial) (MIT; source 0.15.1); [adamws/kle-serial2](https://github.com/adamws/kle-serial2) (MIT; source 0.19.0) | Retain S01 evidence for M5. Evaluate internal VIA/Vial decoding before any adoption. |
+| Strict JSON parsing | native JSON.parse, [JSON5](https://github.com/json5/json5) (MIT) | Strict JSON only for 0.1. Raw editor syntax requires separate review at M8+. |
 | Native schema validation | [Zod](https://github.com/colinhacks/zod) (MIT), [Ajv](https://github.com/ajv-validator/ajv) (MIT), manual TS + JSON Schema | Prefer schema-first Ajv standalone/generated validator or Zod with schema generation. Compare before committing. Preserve JSON paths, avoid eval/CSP issues. |
 | Polygon union | [polygon-clipping](https://github.com/mfogel/polygon-clipping) (MIT), local orthogonal union algorithm | Use narrow in-house rect-union if robust; spike polygon-clipping as KLE NG already uses it. |
 | Affine transforms | local six-value matrix functions; [transformation-matrix](https://github.com/chrvadala/transformation-matrix) | Local small tested pure module; dependency only if more advanced operations arise. DOMMatrix only at browser boundary. |
@@ -34,8 +34,9 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 
 - Strict TypeScript with exact optional fields and ES2022 output.
   [fnm](https://fnm.vercel.app/) and CI read the same Node LTS pin from
-  `.node-version`. Keep the npm version in `packageManager`, match both pins
-  in `engines` and commit the npm lockfile. See [local setup](../19-development.md).
+  `.node-version`. Keep the reference npm version in `packageManager`.
+  Use minimum versions in `engines` and commit the matching npm lockfile.
+  See [local setup](../19-development.md).
 - [Vite](https://vite.dev/) for development playground and potentially library
   build; tsc for declarations/type checks; compare tsc-only unbundled ESM with
   Vite library mode for clean subpath exports. Bundle only what entry needs.
@@ -56,6 +57,11 @@ behavior. Some board definitions/fonts/assets have distinct restrictions.
 
 ## Timeboxed spikes (M0, M2, M5 and M6)
 
+The candidate table above records the initial hypotheses. See the M0
+results for [KLE](s01-kle.md), [geometry reuse](s02-geometry.md) and
+[validation](s03-validation.md). [Replay the experiments](trials/README.md)
+in a temporary directory.
+
 Keep experiments in short-lived branches or research fixtures, not public API.
 
 ### S01 — KLE parser bake-off (0.5–1 day)
@@ -66,9 +72,9 @@ Keep experiments in short-lived branches or research fixtures, not public API.
    offsets, stepped/decal/ghost/nub, malformed input and prototype edge cases.
 3. Map output to native fixture and compare geometry/legend goldens. Measure
    compressed bundle delta and whether package mutates caller data.
-4. Choose parser that passes correctness and licensing and is reproducibly
-   installable. Fork only if tangible correctness gain outweighs Git dependency.
-   Reject hand parser unless unavoidable; own thin mapping adapter either way.
+4. Retain the comparison. Revisit the candidates at M5 for embedded
+   geometry and metadata slots under [ADR-0024](../adr/0024-kle-parser.md).
+   No parser selection is required to complete S01.
 
 ### S02 — Geometry and multi-renderer extraction (1 day)
 1. Review exact paths in [project research](09-projects.md) and pin revisions.
@@ -146,6 +152,6 @@ dependencies outside the runtime and do not claim production Node support.
 - [ ] Maintainability, release cadence and escape hatch documented.
 
 Target budget (provisional): core + one renderer under 40 KiB gzip JS excluding
-parser/font; KLE adapter bundle assessed separately. No large graphics or UI
+parser and font. Measure VIA/Vial decoding separately. No large graphics or UI
 framework in essentials. Measure actual packed bundles in M7 before declaring
 budget met; adjust only with documented rationale.

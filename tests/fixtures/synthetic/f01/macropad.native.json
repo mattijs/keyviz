@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-macropad",
+  "name": "fixture-macropad",
+  "units": "u",
+  "defaultLayout": "fixture",
+  "layouts": [
+    {
+      "id": "fixture",
+      "name": "Fixture",
+      "elements": [
+        {
+          "id": "a",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 0
+          },
+          "legends": [
+            {
+              "text": "A",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 1
+          },
+          "legends": [
+            {
+              "text": "B",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 0
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 0,
+            "col": 2
+          },
+          "legends": [
+            {
+              "text": "C",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "key",
+          "pose": {
+            "x": 0,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 0
+          },
+          "legends": [
+            {
+              "text": "D",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "key",
+          "pose": {
+            "x": 1,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 1
+          },
+          "legends": [
+            {
+              "text": "E",
+              "anchor": "top-left"
+            }
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "key",
+          "pose": {
+            "x": 2,
+            "y": 1
+          },
+          "shape": {
+            "type": "rect",
+            "w": 1,
+            "h": 1
+          },
+          "address": {
+            "kind": "matrix",
+            "row": 1,
+            "col": 2
+          },
+          "legends": [
+            {
+              "text": "F",
+              "anchor": "top-left"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

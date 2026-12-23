@@ -1,6 +1,8 @@
 # 17 — Expo interactive documentation
 
-**Planned for 0.1 · R17 · E0–E7.** [Expo](../expo/README.md) teaches a
+**R17 · E0–E7.** The [E0 topic index](../expo/README.md#local-preview) is
+available. The following page contract applies as examples arrive from E1.
+[Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
 
@@ -52,8 +54,8 @@ as the starting example. Where useful, let readers copy the current options
 with code that uses them. Render code and user data as literal text. No
 arbitrary code execution, external editor or remote asset service is needed.
 
-Use a static index to list the ready examples and showcases. E0 chooses a
-small shared inventory containing stable ID, title, topic, route, requirement
+Use a static index to list the ready examples and showcases. E0 defines a
+[shared inventory](../expo/inventory.json) containing stable ID, title, topic, route, requirement
 IDs, source paths and browser test ID. Use it for navigation and test
 discovery. A planned item cannot count as a passing example. Keep drafts out
 of the runnable index. Check for duplicate IDs, broken links and unlisted
@@ -67,7 +69,7 @@ targets. A single working page can cover several related rows or actions.
 | Topic | What the reader can try | First evidence |
 | --- | --- | --- |
 | Getting started | Load local native JSON, add a map, mount the smallest keyboard and select a key. Mount a second independent instance | E1 data, E3 visual |
-| Layouts | Inspect positions, rotations, pivots, gaps and ISO contours. Compare WT60-D ANSI/ISO, Planck, Lily58 and Sonsei. Try WKL blockers, displays and encoders | E2 numbers, E3–E5 views |
+| Layouts | Compare hand-authored native JSON with the native layout expanded by an explicit `parseCompact` call. Inspect positions, rotations, pivots, gaps and ISO contours. Compare WT60-D ANSI/ISO, Planck, Lily58 and Sonsei. Try WKL blockers, displays and encoders | E1 data, E2 numbers, E3–E5 views |
 | Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
 | Renderers | Mount SVG and HTML, resize, swap a view while retaining controller state, then compare static Canvas | E3, E6 |
 | Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
@@ -76,9 +78,12 @@ targets. A single working page can cover several related rows or actions.
 | Highlights | Query an action or name several physical keys. Change palette, layer and selection independently | E2 matches, E3 DOM, E6 output |
 | Controlled use | Replay the same actions with a host store and the optional controller | E2 pure, E3 comparison |
 | Interaction | Inspect activation and focus, set pressed and selected IDs externally, subscribe, configure atomically, detach and remount | E3 |
-| Imports | Select native, KLE, QMK, VIA or Vial. Compare explicit and automatic detection, ambiguous inputs, unsupported cases and recovery | E1, E4, E5 |
+| Imports | Select a named QMK layout. Load VIA and Vial definitions and inspect physical choices, blockers and encoders. Compare explicit and automatic format selection and recover from ambiguous or unsupported inputs | E4 QMK, E5 VIA/Vial |
 | Exports | Preview standalone SVG and transparent PNG, control scale or width, export an active layer and theme without transient state | E6 |
 | Integrations | Copy a plain HTML/JS embed and a TypeScript consumer using the local build. Demonstrate static HTML generated with Python | E3, E7 |
+
+E5 decodes embedded KLE geometry inside the VIA and Vial adapters. Standalone
+KLE import is an [optional M8+ extension](12-roadmap.md#m8--optional-extensions-prioritized-independently).
 
 Optional Alpine.js and HTMX recipes should demonstrate external controls and
 teardown during swaps. Isolate any framework dependencies to those recipes,
@@ -97,7 +102,7 @@ example without duplicating its implementation.
 | Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
 | Composable controls | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
 | Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
-| Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks including the ISO cutout. Keep inspector graphics in the example | E4 |
+| Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
 | Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
 | Renderer comparison | Compare SVG, HTML and Canvas from one controller. Show which views support interaction | E6 |
