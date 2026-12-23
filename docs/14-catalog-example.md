@@ -147,7 +147,7 @@ The site must cover the complete set in
 
 | Case | Specific viewer behavior |
 | --- | --- |
-| WT60-D ANSI | Conventional 60%, variable widths; compare QMK and KLE / VIA when definitions agree. |
+| WT60-D ANSI | Conventional 60%, variable widths; compare QMK with native geometry and later VIA when definitions agree. |
 | WT60-D ISO | Composite Enter, split left shift and explicit limitations of QMK rectangular contour. |
 | Prophet WKL | VIA packed alternatives, inactive keys excluded, decorative blockers and 7u spacebar. |
 | Planck rev6 | Ortholinear rows, MIT 2u center and grid/bottom-row options; electrical matrix not visual grid. |
@@ -295,7 +295,7 @@ behavior and clean up views and object URLs.
 | --- | --- | --- |
 | C0 | M0–M1 | Confirm draft build facts, acquire/review additional Eon75/WT65-F layout definitions and provenance, prepare the existing `site/` directory/content schema, static editorial pages with labeled placeholders. |
 | C1 | M3 | Index + first native-layout build pages (Zoom65, Prophet, Sonsei; selected native examples), SVG and HTML integrations using public APIs, small embed recipe. Verify responsive geometry and keyboard focus. Use placeholders where native representations are not ready. |
-| C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK/KLE; a format reference section. Use derived KLE ISO for Klippe T until VIA at C3, or show pending. Keep HMKB/Jules pending if acquisition is incomplete. Exercise independent viewers. |
+| C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK and a format reference section. Label Klippe T as a native ISO example with a composite Enter until VIA at C3. Keep HMKB/Jules pending if acquisition is incomplete. Exercise independent viewers. |
 | C3 | M5 | Add remaining VIA/Vial option examples, ISO composite geometry, Planck/Lily58/MacroPad reference pages, knob and WKL cases. Verify source-specific limitations, no misleading variants. |
 | C4 | M6 | Add raster view, generate actual Keyviz static PNG/SVG thumbnails, exports page and comparison of same geometry across differently themed builds. |
 | C5 | M7 | Complete all profiles and eight fixture pages; polish editorial layout, optional reviewed photos, cross-browser consumer smoke tests, stand-alone README instructions; demonstrate static deploy without any framework/server application. |

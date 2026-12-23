@@ -14,6 +14,9 @@ The canonical schema uses keyboard units (u), not display pixels, with a
 versioned JSON representation. A physical pitch of 19.05 mm is common but not
 universal; optional `pitchMm` is metadata, never assumed for precision CAD.
 
+[Compact authoring](05-adapters.md#compact-authoring) expands into this same
+versioned layout. Persist the expanded document for reuse with keymaps.
+
 ## Proposed types
 
 ```ts

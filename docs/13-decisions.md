@@ -9,7 +9,7 @@ This page retains cross-cutting risks and unresolved design questions.
 
 | Risk | Impact | Mitigation/gate |
 | --- | --- | --- |
-| KLE parser version/fork differences | Incorrect positions/legends | S01 golden comparison; adapter isolation |
+| KLE parser version/fork differences | Incorrect positions/legends | S01 reference cases and internal VIA/Vial reader checks at M5 |
 | VIA alternatives packed outside board | Incorrect variant bounds and mapping | S05 translation/coverage checks; fail ambiguous choices |
 | Rotation pivot mismatch across formats | Systematically clipped/misaligned keys | Golden off-center rotation, negative bounds; adapter-specific conversion |
 | Concave key shape in HTML | Seams or clickable notch | Shared outline/clip-path and hit-test; flat fallback for bevel |
@@ -43,14 +43,17 @@ Record the results and any unresolved issues with each assignment.
 
 ## Questions to resolve before freezing API
 
-- Review the proposed [KLE fork](adr/0024-kle-parser.md) and verify clean
-  consumer packaging and font inheritance in M4.
+- Review [compact authoring](adr/0027-compact-authoring.md) before M1f.
+  Are the defaults and source paths clear for hand-authored layouts?
+- Which embedded row reader passes the [M5 checks](adr/0024-kle-parser.md)
+  for VIA/Vial, including rotation, slot metadata and clean packaging?
 - Review [geometry ownership](adr/0025-owned-geometry.md) before S04 and
   [schema generation](adr/0026-schema-generation.md) before M1a. Prove
   type generation and deterministic multi-error ordering on the full model.
 - Which VIA v2, v3 and Vial dialect cases pass S05? Document only the verified
   subset. Reject ambiguous placement.
-- How much fidelity to KLE's stepped/ghost/nub/front labels is essential?
+- At M8+, is there a standalone KLE workflow that justifies editor-specific
+  label, font and metadata support?
 - Keep R14 asset skins in the backlog unless a demonstrated consumer need
   changes priorities. Canvas and PNG are already in the 0.1 scope.
 - Which font and platform differences remain after S07? Keep a production

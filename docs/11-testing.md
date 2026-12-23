@@ -23,9 +23,14 @@ keyboard data; do not bundle an entire GPL firmware corpus just for tests.
 
 ## Fixture matrix
 
+Standalone KLE entries below are S01 research inputs and future compatibility
+references. Run their native counterparts through the normal geometry, legend
+and renderer tests. M5 exercises embedded rows through VIA/Vial definitions.
+No 0.1 check requires a standalone KLE import.
+
 | Fixture | Input(s) | Key cases / required assertions |
 | --- | --- | --- |
-| F01 3x2 macro pad | Native, KLE, QMK, VIA | Key count, ordered IDs, equal outline/bounds, literal default legends |
+| F01 3x2 macro pad | Native, compact, KLE, QMK, VIA | Key count, ordered IDs, equal outline/bounds, literal default legends |
 | F02 60% ANSI-inspired | KLE/QMK/native | variable width, fractional staggering, cluster spacing |
 | F03 ISO Enter | KLE/native + VIA | two overlapping rectangles -> one concave outline; no seam; notch not pickable |
 | F04 stepped Caps | KLE/native | base vs face visual hints, physical outline preserved |
@@ -158,6 +163,27 @@ the public browser build. Include Canvas display and explicit output at M6.
   produce zero controller notifications. A successful visible change emits
   exactly once. Repeat with a highlight and a color mode change.
 
+## Compact input checks
+
+At M1f write independent native expectations for the [compact example](05-adapters.md#compact-authoring)
+and a compact rendering of F01. For F01 compare ordered element IDs, poses,
+shapes and labels only. The original fixture has a different layout ID and
+matrix addresses outside the compact subset. Compare text and frozen object
+input in Node. Reparse the result as native JSON.
+
+For the four-key example expect document ID `My Keyboard`, one layout `main`, ordered
+IDs esc, q, space, knob, two center labels, a 6.25 × 1u spacebar and a
+circle centered at (14.5, 0.5) on the board. No addresses are inferred.
+Test an explicit document ID, empty keys, negative coordinates, literal
+markup and empty labels. Native parsing and automatic detection must
+never act as shortcuts to compact parsing.
+
+Change one field per failing case. Expect `INVALID_SHAPE` at `/keys/2/w`
+for zero width, `DUPLICATE_ID` at `/keys/1/id` for a second esc and
+`INVALID_INPUT` at `/keys/3/w` for encoder width. Reject unknown fields,
+nonfinite numbers, null dimensions and oversized lists. E1 shows a failing
+edit and recovery to the same expanded layout.
+
 ## Source comparisons
 
 Compare one scene across renderers in its actual coordinates. Across source
@@ -169,7 +195,7 @@ viewport fit. Do not globally rebase the model or sort by coordinates.
 | Case | Expected assertions |
 | --- | --- |
 | WT60-D ANSI | All 61 matrix matches at +2.5u x, same y and sizes, 15 × 5u content |
-| WT60-D ISO | QMK rectangular Enter and derived KLE lip differ. At (13.625,1.5) only KLE Enter hits. At (13.625,2.5) both boards hit #, QMK matrix (2,12). Order differs |
+| WT60-D ISO | Compare QMK rectangular Enter with a native union in M4, then VIA in M5. The derived KLE reference shows the same lip. At (13.625,1.5) only the union hits Enter. At (13.625,2.5) both boards hit #, QMK matrix (2,12). Order differs |
 | Lily58 | 58 matches at +0.5u x for VIA and Vial. Equal parsed layouts exercise ambiguous detection. Add a distinct synthetic Vial option and encoder |
 | Planck | Explicit QMK LAYOUT_planck_1x2uC gives 47, first name gives 48. VIA choices give 47/48/46/44. Do not equate matrix and geometry dimensions |
 | Prophet | Right Shift option 1 is one 2.75u key despite the Split label. WKL has 58 active and two inert blockers. Check raw VIA order independently of the grouped reference |
@@ -193,8 +219,8 @@ Document the subset proven per dialect and an explicit diagnostic for the rest.
   picks physical shape only if region policy says so.
 - Scene geometry excludes hidden choices and matches source expected alignment;
   no zero initialization bias for bounds; padding includes strokes as designed.
-- Matrix labels are metadata for VIA/Vial, text for KLE; explicit keymap
-  mappings do not rely on displayed legends. Variant change preserves valid
+- Matrix labels are metadata for VIA/Vial. Preserve literal native legends.
+  Verify that explicit mappings work independently of displayed legends. Variant change preserves valid
   IDs and clears inaccessible focus/selection. Source-order QMK maps remain
   correct even if keys are arranged out of reading order.
 - Scene output stable against repeated compile of same inputs (deep equality).

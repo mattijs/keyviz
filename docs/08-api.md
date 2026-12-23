@@ -11,11 +11,10 @@ are independent and assume validated inputs unless demonstrating parsing.
 
 ```ts
 import { compileScene, defaultViewState, themes } from 'keyviz/core';
-import { kleAdapter } from 'keyviz/adapters/kle';
 import { qmkAdapter } from 'keyviz/adapters/qmk';
 import { createRegistry, parseLayout } from 'keyviz/adapters';
 
-const registry = createRegistry([kleAdapter, qmkAdapter]);
+const registry = createRegistry([qmkAdapter]);
 const result = parseLayout(input, { registry, format: 'qmk' }); // input: unknown
 if (!result.ok) throw new Error(result.diagnostics.map(d => d.message).join('; '));
 const layout = result.value;
@@ -41,6 +40,27 @@ must work in Node without DOM globals or DOM type libraries.
 Failures expose `KeyvizError extends Error` with a readonly diagnostics array
 and code matching its first error. A malformed command fails before any change.
 [Browser helpers](15-controls.md#browser-api) live outside core.
+
+## Compact authoring
+
+At M1f, pass strict JSON text or a plain object to the explicit
+[compact helper](05-adapters.md#compact-authoring). It returns the same
+`Result<LayoutDocument>` as native parsing. Use the expanded value anywhere
+a validated layout is accepted. Keep `parseNative` strict.
+
+```ts
+import { parseCompact } from 'keyviz/adapters/compact';
+
+const result = parseCompact({
+  name: 'Two keys',
+  keys: [
+    { id: 'esc', x: 0, y: 0, label: 'Esc' },
+    { id: 'tab', x: 1, y: 0, w: 1.5, label: 'Tab' }
+  ]
+});
+if (!result.ok) throw new Error(result.diagnostics[0].message);
+const layout = result.value;
+```
 
 ## Host-owned state
 

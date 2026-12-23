@@ -1,6 +1,6 @@
 # S01 — KLE parser comparison
 
-M0c · P0.3 · R05 · [Replay](trials/README.md) · [Decision](../adr/0024-kle-parser.md)
+M0c · P0.3 · R06 · [Replay](trials/README.md) · [Decision](../adr/0024-kle-parser.md)
 
 The [fixture commit](https://github.com/mattijs/keyviz/commit/c841ac78d2d64b16915670d1d1edf19df02300c56abe1209b9c2448f943c490c)
 precedes both runs. The [Node trial](trials/s01.mjs) decodes independent
@@ -8,7 +8,7 @@ copies of the same inputs and checks the caller's data after each call.
 The [browser trial](trials/browser.mjs) imports each bundled ES module in
 Chromium, compares the six F01 origins and labels, then typechecks both imports.
 The measurement covers a deserialize wrapper and subtracts a 51-byte
-gzipped identity function. It excludes the future Keyviz adapter.
+gzipped identity function. It excludes Keyviz integration. No production parser was selected.
 
 | Observation | [@ijprest/kle-serial 0.15.1](https://www.npmjs.com/package/@ijprest/kle-serial/v/0.15.1) | [@adamws/kle-serial 0.19.0](https://github.com/adamws/kle-serial2/tree/e70fbaa1c633a7091d41269396db189daef38bd3) |
 | --- | --- | --- |
@@ -35,8 +35,8 @@ would require tracking row state in parallel.
 
 Both returned the 12 expected labels and effective font sizes for alignment
 zero. After switching to centered alignment, they returned effective sizes
-1 and 8 respectively. Keep that difference open for a separate M4 fixture
-based on the editor's appearance. Do not select a golden by majority vote.
+1 and 8 respectively. Revisit that difference against the editor
+only if standalone import is requested at M8+. Do not select a golden by majority vote.
 
 Malformed JSON fails in the strict decoder before deserialization. As a
 separate check, the original's optional JSON5 parser rejected the incomplete

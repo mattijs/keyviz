@@ -47,9 +47,10 @@ examples. Production keyboard rendering starts at M3.
 
 - [ ] **M0a · P0.1–2** Review the clean-checkout results for the commands below, pinned environment, lockfile, smoke test and CI. Every first-party package declares `"private": true`. Confirm that missing, false and string values fail the guard. There is no publish job, registry credential or deployment step.
 - [ ] **M0b · P0.6** Inspect one valid and one malformed [input](../tests/fixtures/synthetic/README.md). Check that expected answers preceded the comparison. Verify why the two packed variants have equal bounds and different coverage.
-- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Does the F06 rotation fix justify building the pinned fork? Check the packaging condition in [ADR-0024](adr/0024-kle-parser.md).
+- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Review the F06 rotation and packaging results. [ADR-0024](adr/0024-kle-parser.md) proposes replacing ADR-0014, keeping the research and postponing parser selection until M5.
 - [ ] **M0d · P0.4 · S02** Check the [rotated key, encoder corner and Enter notch](research/s02-geometry.md). Review [ADR-0025](adr/0025-owned-geometry.md) on owning transforms and picking.
 - [ ] **M0e · P0.5 · S03** Inspect [the exact error paths](research/s03-validation.md), including two simultaneous errors. Review [ADR-0026](adr/0026-schema-generation.md) on generating types and precompiling validators.
+- [ ] **M1 scope** Review [compact authoring](adr/0027-compact-authoring.md) and its defaults before assigning M1.
 - [ ] **E0** [Stage and open Expo](../expo/README.md#local-preview). Filter to Keymaps, clear, try a missing topic, clear and reload. Confirm there are no simulated examples and Expo stays out of the package.
 - [ ] **C0 · M0–M1** Review your board details, switches, colors and draft introductions. Check Eon75 and WT65-F provenance or pending status. C0 can continue into M1 without blocking the M0 core gate.
 
@@ -76,7 +77,8 @@ Use the [sample layout](examples/layout.json), [map](examples/keymap.json) and [
 - [ ] **M1c · P1.2** Confirm that Backspace at (1,1) is dormant with one spacebar and appears on the right when split. An undeclared address such as (1,99) fails. Encoder push and turn actions can coexist.
 - [ ] **M1d · P1.4** Compare all four states below. Test a missing map, replacement, an invalid layer and an empty active layout. A rejected change leaves the previous state intact.
 - [ ] **M1e · P1.5** Verify native JSON in Node without a DOM. Malformed, ambiguous or oversized inputs return useful diagnostics.
-- [ ] **E1** In Expo, open a valid document, trigger a specific error and recover with valid input. Confirm that you could fix the problem from the message alone.
+- [ ] **M1f · P1.6** Review [ADR-0027](adr/0027-compact-authoring.md). Expand the [four-key example](05-adapters.md#compact-authoring). Expect one layout, a 6.25u spacebar and a circular knob without inferred addresses. Check that the expanded JSON reloads unchanged.
+- [ ] **E1** In Expo, change the compact spacebar width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`. Restore 6.25 and compare the result with hand-authored native JSON. Confirm that you could fix the problem from the message alone.
 
 | Choice | Layer | Active bodies | First key | Space position(s) |
 | --- | --- | ---: | --- | --- |
@@ -128,12 +130,12 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 
 **Pass when** you would be comfortable embedding the diagram in your own site. Hold visual approval for wrong hit areas, stale labels, focus loss or unreadable mobile text, even when unit tests pass.
 
-## M4 — Can the library import real KLE and QMK layouts?
+## M4 — Can the library import resolved QMK board layouts?
 
-- [ ] **P4.1** Import KLE with ISO Enter, rotated clusters, long legends and decorative elements. Check shape, legibility and literal text.
+- [ ] **P4.1** Review independent native and QMK expectations for F01 and the WT60-D. Confirm the native ISO shape, stepped key, rotated cluster and literal legend tests still run.
 - [ ] **P4.2** Choose QMK named layouts explicitly. The paired Planck example has 47 keys for the 2u center and 48 in the first layout. Check that the selected layout visibly changes.
-- [ ] **P4.3** Try explicit and automatic format selection. Submit ambiguous or incomplete input and look for a diagnostic that explains the next step. No invented geometry.
-- [ ] **P4.4** Compare the same imported scene across SVG and HTML. The WT60-D ANSI reference has 61 keys and 15 × 5 units of content. The QMK rectangular ISO Enter and KLE lip legitimately differ. Review [known source differences](11-testing.md#source-comparisons).
+- [ ] **P4.3** Try explicit and automatic format selection. Submit ambiguous or incomplete input and look for a diagnostic that explains the next step. Bare KLE rows must fail cleanly. No invented geometry.
+- [ ] **P4.4** Compare the same imported scene across SVG and HTML. The WT60-D ANSI reference has 61 keys and 15 × 5 units of content. The QMK rectangular ISO Enter and native union differ at (13.625, 1.5). Only the union hits Enter. Review [known source differences](11-testing.md#source-comparisons).
 - [ ] **E4** Use the anatomy and common-scale comparison pages to inspect the ISO notch and compare two boards at the same physical scale.
 - [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify that compatible reference layouts, unconfirmed installed PCBs and missing Eon75/WT65-F inputs are labeled accurately.
 
@@ -141,7 +143,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 
 ## M5 — Can physical variants change safely?
 
-- [ ] **P5.1–2 · S05** Inspect VIA and Vial definitions. Cycle Planck choices through the expected 47/48/46/44 counts. Alternate keys should appear in place without stray keys off the board or shifting the entire drawing. Ask for translated-pivot, equal-bounds/different-gap and ambiguous-input cases.
+- [ ] **P5.1–2 · S05** Inspect the internal row reader decision and packaging evidence. Load VIA and Vial definitions and confirm that metadata stays off keycaps. Standalone KLE rows remain unsupported. Cycle Planck choices through the expected 47/48/46/44 counts. Alternate keys should appear in place without stray keys off the board or shifting the entire drawing. Ask for translated-pivot, equal-bounds/different-gap and ambiguous-input cases.
 - [ ] **P5.3** Try the MacroPad encoder. Press, clockwise and counterclockwise have separate actions. Its display stays inert. Check that the older Zoom65 VIA definition does not silently acquire a turn address.
 - [ ] **P5.4** Switch Prophet to WKL. Confirm 58 active keys and two inert blockers. Neither blocker takes focus. When a selected key disappears, its selection clears. Returning to the original variant restores its binding.
 - [ ] **P5.5 · C07** Use both library and external layout controls. Switching logical layers preserves the physical choice. An incompatible map leaves the previous layout, control values and focus intact.

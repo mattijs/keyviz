@@ -5,52 +5,69 @@ date: 2026-12-22
 tags: [adapters, dependencies, kle]
 ---
 
-# Prefer the pinned KLE fork behind the M4 adapter
+# Defer standalone KLE import and isolate embedded rows in VIA and Vial
 
 ## Context
 
-[ADR-0007](0007-targeted-parser-and-utility-reuse.md) calls for testing both parsers against
-independent fixtures. Incorrect group origins displace entire split boards.
+[ADR-0014](0014-geometry-import-first.md) included standalone Keyboard
+Layout Editor (KLE) files in the first geometry imports. None of the
+[current boards](../../tests/fixtures/keyboards/README.md) requires one.
+The WT60-D KLE examples are derived references. VIA and Vial do need the
+row syntax inside `layouts.keymap` for matrix addresses and physical choices.
 
 ## Decision
 
-Prefer [adamws/kle-serial2 at e70fbaa](https://github.com/adamws/kle-serial2/tree/e70fbaa1c633a7091d41269396db189daef38bd3)
-for M4, subject to the clean consumer check below. Keep its types behind
-the KLE adapter. Parse strict JSON and validate limits and shapes before
-calling the parser. Keep M0 free of production parser dependencies.
+Proposed replacement for ADR-0014. Retain its geometry-first sequence,
+independent native keymaps and deferral of firmware saves, including
+Bazecor backups, until M8+ with explicit identity and mapping checks.
+Use native documents and compact authoring in M1, resolved QMK board
+geometry in M4, then supported VIA and Vial definitions in M5.
+
+Limit KLE decoding in 0.1 to an internal helper for those definitions.
+Defer parser selection to M5. Standalone import is optional at M8+ only
+if a real workflow needs it. Omit a public KLE export, detection, raw
+editor syntax and file picker option from 0.1.
 
 ## Rationale
 
-The fork placed all four F06 keys correctly. The npm original missed every
-origin. The fork also saved 8,193 gzip bytes in the isolated comparison.
-A digest-checked build succeeded, while a script-free Git install lacked dist.
+[S01](../research/s01-kle.md) found four misplaced F06 keys in the original
+parser. The [fork](https://github.com/adamws/kle-serial2/tree/e70fbaa1c633a7091d41269396db189daef38bd3)
+placed all four correctly and saved 8,193 gzip bytes in the trial, but a
+script-free Git install lacked compiled output. Neither parser rejected
+infinite width. These results inform an evaluation, without committing
+Keyviz to a dependency or a general-purpose importer.
 
 ## Alternatives considered
 
-- The npm original simplifies installation but would need a second cursor
-  implementation to correct the observed placement errors.
-- An owned parser adds state and compatibility obligations. Reopen this
-  option only if no vetted parser can meet the installation and fixture gates.
+- A public M4 adapter would support editor exports earlier but adds font
+  inheritance, metadata and distribution work without a catalog consumer.
+- Dropping all row decoding would also defer the Prophet's VIA variants
+  and Vial layout choices.
 
 ## Consequences
 
 ### Positive
 
-Preserves rotated geometry and isolates upstream behavior from native data.
+QMK and native consumers remain independent of KLE. The existing rotation,
+ISO, stepped key and twelve-slot legend fixtures retain their value.
 
 ### Negative
 
-A source pin requires build tooling, license preservation and deliberate
-upgrades. A separate check must settle font inheritance after alignment changes.
+Standalone KLE users must supply another supported input. M5 still has to
+handle stateful rows, metadata slots and packed choices.
 
 ## Validation
 
-At M4 reproduce the pin in a clean local consumer without implicit install
-scripts, verify declarations and MIT attribution, repeat all fixtures and
-check centering against the editor. If packaging fails, revisit the decision
-before shipping the adapter. Keep JSON5 opt-in and separate.
+At M4 reject standalone rows and compare QMK ISO with an independently
+authored native shape. At M5 replay S01 geometry and slot cases, verify
+strict input limits, frozen inputs, dialect diagnostics and choice coverage.
+Before adopting any parser, verify its license, declarations, isolated bundle
+and reproducible clean consumer install without implicit build scripts.
+Record the selection separately. Revisit editor font inheritance only if
+standalone import is requested.
 
 ## References
 
-- [S01 comparison and replay](../research/s01-kle.md)
+- [Parser reuse policy](0007-targeted-parser-and-utility-reuse.md)
 - [Adapter contract](../05-adapters.md)
+- [Catalog sources](../examples/catalog/README.md)
