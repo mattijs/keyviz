@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "My Keyboard",
+  "name": "My Keyboard",
+  "units": "u",
+  "defaultLayout": "main",
+  "layouts": [
+    {
+      "id": "main",
+      "elements": [
+        {
+          "id": "esc",
+          "kind": "key",
+          "pose": { "x": 0, "y": 0 },
+          "shape": { "type": "rect", "w": 1, "h": 1 },
+          "legends": [{ "text": "Esc", "anchor": "center" }]
+        },
+        {
+          "id": "q",
+          "kind": "key",
+          "pose": { "x": 1.5, "y": 1 },
+          "shape": { "type": "rect", "w": 1, "h": 1 },
+          "legends": [{ "text": "Q", "anchor": "center" }]
+        },
+        {
+          "id": "space",
+          "kind": "key",
+          "pose": { "x": 3, "y": 4 },
+          "shape": { "type": "rect", "w": 6.25, "h": 1 }
+        },
+        {
+          "id": "knob",
+          "kind": "encoder",
+          "pose": { "x": 14, "y": 0 },
+          "shape": { "type": "circle", "center": { "x": 0.5, "y": 0.5 }, "radius": 0.5 }
+        }
+      ]
+    }
+  ]
+}

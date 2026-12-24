@@ -165,6 +165,11 @@ files.set("index.html", index.join(cards.join("\n")));
 files.set("inventory.json", inventoryBytes);
 files.set("style.css", read("style.css"));
 
+if (pages.length && !process.argv[2]) {
+  const { stageExamples } = await import("./stage-examples.mjs");
+  await stageExamples(files, pages, read);
+}
+
 // Inspect ordinary static HTML links. Browser checks cover dynamic requests.
 const origin = "https://expo.invalid";
 for (const [file, contents] of files) {

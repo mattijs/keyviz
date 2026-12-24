@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/mattijs/keyviz/main/src/model/schemas/v1/common.schema.json",
+  "definitions": {
+    "Id": { "title": "Id", "type": "string", "minLength": 1 },
+    "Index": { "type": "integer", "minimum": 0 },
+    "PositiveNumber": { "type": "number", "exclusiveMinimum": 0 },
+    "MatrixAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "row", "col"],
+      "properties": {
+        "kind": { "const": "matrix" },
+        "row": { "$ref": "#/definitions/Index" },
+        "col": { "$ref": "#/definitions/Index" }
+      }
+    },
+    "EncoderAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "index"],
+      "properties": {
+        "kind": { "const": "encoder" },
+        "index": { "$ref": "#/definitions/Index" }
+      }
+    },
+    "PositionAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "index", "layout"],
+      "properties": {
+        "kind": { "const": "position" },
+        "index": { "$ref": "#/definitions/Index" },
+        "layout": { "$ref": "#/definitions/Id" }
+      }
+    },
+    "PressAddress": {
+      "title": "PressAddress",
+      "oneOf": [
+        { "$ref": "#/definitions/MatrixAddress" },
+        { "$ref": "#/definitions/PositionAddress" }
+      ]
+    },
+    "Address": {
+      "title": "Address",
+      "oneOf": [
+        { "$ref": "#/definitions/MatrixAddress" },
+        { "$ref": "#/definitions/EncoderAddress" },
+        { "$ref": "#/definitions/PositionAddress" }
+      ]
+    },
+    "Anchor": {
+      "title": "Anchor",
+      "type": "string",
+      "enum": [
+        "top-left",
+        "top-center",
+        "top-right",
+        "center-left",
+        "center",
+        "center-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+        "front-left",
+        "front-center",
+        "front-right"
+      ]
+    },
+    "Legend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "anchor"],
+      "properties": {
+        "text": { "type": "string" },
+        "anchor": { "$ref": "#/definitions/Anchor" },
+        "size": { "$ref": "#/definitions/PositiveNumber" },
+        "color": { "type": "string" }
+      }
+    }
+  }
+}

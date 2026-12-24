@@ -1,6 +1,6 @@
 ---
 id: ADR-0025
-status: proposed
+status: accepted
 date: 2026-12-22
 tags: [geometry, rendering, reuse]
 ---

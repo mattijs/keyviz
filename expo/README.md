@@ -1,7 +1,7 @@
 # Keyviz Expo
 
-The static E0 index lists 13 topics. Filter the topics by title or description.
-Working examples arrive with the capabilities they teach, beginning at E1.
+The index lists 13 topics. Filter by title or description. Two examples
+use the [M1 API](../docs/m1.md) and show structured results.
 The keycaps in the header are decorative artwork.
 
 - [Expo specification and example inventory](../docs/17-expo.md)
@@ -23,10 +23,22 @@ Open [Keyviz Expo](http://127.0.0.1:8001/). Activate **Browse topics**, enter
 `Keymaps` and expect one matching topic. **Clear** restores all 13 and returns
 focus to the search field. Try a word that has no matches, then clear again.
 
+- [Compact authoring](http://127.0.0.1:8001/layouts/compact/) expands four keys.
+  Change the space width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`.
+  Restore 6.25, expand again and inspect the circular encoder.
+- [Keymaps and variants](http://127.0.0.1:8001/keymaps/split-space/) starts with
+  four bodies on Base. Split the spacebar to reveal Backspace. Switch to
+  Navigation to see Delete, then try the invalid target. The last valid
+  view survives the error. Detach the map to see the physical legends.
+- Each page has a source panel and a standalone example. Reset restores
+  the original inputs. Use **View source** to inspect and copy each file.
+
 The staging script builds the package and replaces the generated
 `expo/public/` directory. Edit the sources here and stage again to preview
-changes. Serve only the generated directory. E0 has no public package exports
-or runtime examples, so it stages the index, inventory and stylesheet only.
+changes. Serve only the generated directory. The stage bundles the three public
+entries under `lib/` and keeps the original page HTML as `example.html`.
+The source viewer fetches those bytes and the same modules and JSON used
+by the example.
 Run `npm run test:browser` to rebuild and test both Expo and the playground.
 
 ## Adding an example
@@ -60,7 +72,6 @@ Register a behavior check under the same `testId` in
 file inventory and ordinary local HTML links. Browser tests check requests,
 reloads and behavior. Keep the two in sync when renaming a route.
 
-Use the served files for the copyable source panel. When E1 adds the first
-built exports, stage only supported entries and their dependencies under
+Use the served files for the copyable source panel. Stage only supported entries and their dependencies under
 `lib/`. Include necessary notices. Never import from `src/`, stage a private
 keymap or copy the fixture tree. Keep Expo out of the private package.

@@ -1,7 +1,9 @@
 # 17 — Expo interactive documentation
 
-**R17 · E0–E7.** The [E0 topic index](../expo/README.md#local-preview) is
-available. The following page contract applies as examples arrive from E1.
+**R17 · E0–E7.** The [local preview](../expo/README.md#local-preview)
+includes the topic index, `/layouts/compact/` (R01, R10, R17) and
+`/keymaps/split-space/` (R01, R04, R10, R15, R17). Both E1 pages show
+structured output. The visual controls example follows in E3.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.

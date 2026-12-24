@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/mattijs/keyviz/main/src/model/schemas/v1/layout.schema.json",
+  "title": "LayoutDocument",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "units",
+    "defaultLayout",
+    "layouts"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/definitions/Id" },
+    "name": { "type": "string" },
+    "units": { "const": "u" },
+    "pitchMm": { "$ref": "common.schema.json#/definitions/PositiveNumber" },
+    "defaultLayout": { "$ref": "common.schema.json#/definitions/Id" },
+    "layouts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/PhysicalLayout" }
+    },
+    "meta": { "$ref": "#/definitions/LayoutMetadata" }
+  },
+  "definitions": {
+    "Point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+    },
+    "Rect": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "$ref": "common.schema.json#/definitions/PositiveNumber" },
+        "h": { "$ref": "common.schema.json#/definitions/PositiveNumber" }
+      }
+    },
+    "RectShape": {
+      "type": "object",
+      "required": ["type", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "rect" },
+        "w": { "$ref": "common.schema.json#/definitions/PositiveNumber" },
+        "h": { "$ref": "common.schema.json#/definitions/PositiveNumber" }
+      }
+    },
+    "CircleShape": {
+      "type": "object",
+      "required": ["type", "radius", "center"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "circle" },
+        "radius": { "$ref": "common.schema.json#/definitions/PositiveNumber" },
+        "center": { "$ref": "#/definitions/Point" }
+      }
+    },
+    "RectUnionShape": {
+      "type": "object",
+      "required": ["type", "rects"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "rect-union" },
+        "rects": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/Rect" }
+        }
+      }
+    },
+    "PolygonShape": {
+      "type": "object",
+      "required": ["type", "points"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "polygon" },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/definitions/Point" }
+        }
+      }
+    },
+    "Shape": {
+      "title": "Shape",
+      "oneOf": [
+        { "$ref": "#/definitions/RectShape" },
+        { "$ref": "#/definitions/CircleShape" },
+        { "$ref": "#/definitions/RectUnionShape" },
+        { "$ref": "#/definitions/PolygonShape" }
+      ]
+    },
+    "Pose": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "angle": { "type": "number" },
+        "pivot": { "$ref": "#/definitions/Point" }
+      }
+    },
+    "ElementAppearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "fill": { "type": "string" },
+        "nub": { "type": "boolean" },
+        "stepped": { "type": "boolean" },
+        "ghost": { "type": "boolean" }
+      }
+    },
+    "OptionConditions": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/definitions/Id" },
+      "additionalProperties": { "$ref": "common.schema.json#/definitions/Id" }
+    },
+    "ElementSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "index": { "$ref": "common.schema.json#/definitions/Index" },
+        "rawId": { "type": "string" }
+      }
+    },
+    "Element": {
+      "type": "object",
+      "required": ["id", "kind", "pose", "shape"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "kind": { "enum": ["key", "encoder", "decal", "blocker"] },
+        "pose": { "$ref": "#/definitions/Pose" },
+        "shape": { "$ref": "#/definitions/Shape" },
+        "address": { "$ref": "common.schema.json#/definitions/PressAddress" },
+        "position": {
+          "$ref": "common.schema.json#/definitions/PositionAddress"
+        },
+        "encoder": { "$ref": "common.schema.json#/definitions/EncoderAddress" },
+        "legends": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/definitions/Legend" }
+        },
+        "appearance": { "$ref": "#/definitions/ElementAppearance" },
+        "group": { "$ref": "common.schema.json#/definitions/Id" },
+        "when": { "$ref": "#/definitions/OptionConditions" },
+        "source": { "$ref": "#/definitions/ElementSource" }
+      }
+    },
+    "OptionChoice": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "label": { "type": "string" }
+      }
+    },
+    "LayoutOption": {
+      "type": "object",
+      "required": ["id", "label", "default", "choices"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "label": { "type": "string" },
+        "default": { "$ref": "common.schema.json#/definitions/Id" },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/OptionChoice" }
+        }
+      }
+    },
+    "PhysicalLayout": {
+      "type": "object",
+      "required": ["id", "elements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/Id" },
+        "name": { "type": "string" },
+        "elements": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Element" }
+        },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/LayoutOption" }
+        }
+      }
+    },
+    "LayoutMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": { "type": "string" },
+        "source": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,5 +1,8 @@
 # 05 — Input format adapters
 
+The [M1 guide](m1.md) describes the native and compact APIs available today.
+External adapters below are planned for later milestones.
+
 ## Adapter contract
 
 ```ts

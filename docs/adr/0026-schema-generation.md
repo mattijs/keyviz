@@ -1,6 +1,6 @@
 ---
 id: ADR-0026
-status: proposed
+status: accepted
 date: 2026-12-22
 tags: [model, validation, tooling]
 ---

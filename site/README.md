@@ -1,31 +1,35 @@
 # Personal keyboard catalog
 
-This is the home of the planned Keyviz consumer website. It is separate from
-the library in `src/`, the technical playground in `examples/playground/`,
-and the technical fixtures in `tests/fixtures/`.
+The catalog is a static build journal for eight personal keyboards. Each
+profile shows owner-provided details, draft component choices, an approximate
+palette study, source links and a checklist for owner review.
 
 - [Catalog implementation plan](../docs/14-catalog-example.md)
 - [Editable catalog build data](boards.json)
 - [Board research and layout acquisition notes](../docs/examples/catalog/README.md)
 
-## Planned structure
+## Local preview
 
-`boards.json` contains the draft personal build profiles. Keep it as the
-single editable source of catalog content. Build the website here using
-plain HTML, CSS and vanilla JavaScript, consuming the private Keyviz package’s local build.
-An optional small Python standard-library generator may prepare the static
-pages and stage assets into `public/`, the proposed document root.
-
-Once the pages exist, from the repository root run:
+From the repository root, build with Python 3 and serve the generated files.
 
 ```sh
+python3 site/build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory site/public
 ```
 
-Open http://127.0.0.1:8000/. Serve only the staged public files, not the
-repository root. No application server, database, frontend framework or
-external service is needed for the catalog itself.
+Open the [collection](http://127.0.0.1:8000/) or a page such as
+[Jules](http://127.0.0.1:8000/boards/jules.html). Serve `site/public/` as
+the document root. The pages run with JavaScript disabled and assets resolve
+locally. Each board page links back to the collection and to adjacent builds.
 
-**Status:** planning and draft build data only. The HTML pages and public
-assets will be added through stages C0–C5 in the
-[implementation roadmap](../docs/12-roadmap.md).
+## Edit and verify
+
+Edit `boards.json` and rebuild. The builder checks the profile data, HTTPS
+references, pinned source records, and local geometry file references before
+replacing `public/`. `npm run test:fixtures` checks the offline corpus and C0
+build. The [source manifest](../tests/fixtures/keyboards/catalog/sources.json)
+pins the Eon75 and fixed WT65-F QMK and VIA definitions.
+
+C0 shows a labeled diagram placeholder on every board. C1 adds the read-only
+Sonsei layer preview. The [catalog delivery plan](../docs/14-catalog-example.md#delivery-sequence)
+tracks the remaining diagrams, imports and examples.

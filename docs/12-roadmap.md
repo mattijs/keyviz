@@ -55,7 +55,7 @@ the built core before a renderer is available. Keep browser code in Expo.
 - [x] **E0 · M0** — After M0a, define the [static shell](../expo/README.md#local-preview), topic index, route and
       source conventions, local staging command and a browser smoke test for
       the index. Verify package exclusion. No simulated library behavior.
-- [ ] **E1 · M1** — Load native layout and keymap JSON through built exports.
+- [x] **E1 · M1** — Load native layout and keymap JSON through built exports.
       Show valid output, initial layer selection, a malformed example with
       its diagnostic path and recovery. Compare explicit compact expansion
       with native output, set space width to zero, then correct it.
@@ -116,12 +116,11 @@ change. Keep unrelated catalog and showcase work in separate tasks.
 | M3s · P3.8 · R20 | M3b | Replay F34 against both public paths and test subpath isolation |
 | M3d · P3.5 · R03/R08 | M3v, M3s | Side-by-side harness and [visual review](16-theming.md#visual-review-before-baselines). Review both renderers before approving screenshots |
 
-**Accepted decisions by milestone.** Follow ADRs 0001–0023.
-Review the proposed [M0 decisions](adr/README.md) 0024–0027 separately.
-[ADR-0024](adr/0024-kle-parser.md) proposes replacing 0014 while retaining
+**Accepted decisions by milestone.** Follow the [current decisions](adr/README.md).
+[ADR-0024](adr/0024-kle-parser.md) supersedes 0014 while retaining
 geometry-first delivery. [ADR-0027](adr/0027-compact-authoring.md) covers M1f.
 Use 0006, 0012 and 0019 for M0 tooling and fixture boundaries, 0007 for
-evaluation policy, 0001–0003, 0008–0009, 0014 and 0017–0018 before committing
+evaluation policy, 0001–0003, 0008–0009, 0017–0018 and 0024–0027 before committing
 the M1 model, then 0004–0005, 0010–0011, 0013, 0015–0016 and 0021–0022 for M2/M3.
 Review 0023 before the M6 raster trial.
 Record evidence and unresolved choices with the [decision index](adr/README.md).
@@ -150,23 +149,23 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
   committed decision records, no speculative runtime dependencies.
-- [ ] C0 Prepare `site/` content and review Eon75 / WT65-F acquisition.
+- [x] C0 Prepare `site/` content and review Eon75 / WT65-F acquisition.
       Mark unconfirmed profiles and unavailable inputs pending. This catalog
       task does not block the M0 core gate.
 
 ## M1 — Model, validation and mapping semantics
 
-- [ ] P1.1 Define canonical types + schema and validate parsed native object.
+- [x] P1.1 Define canonical types + schema and validate parsed native object.
       Support rectangle/circle/rect-union/polygon, IDs, options, address kinds.
-- [ ] P1.2 Separate keymap doc schema, compatibility and target resolution.
-- [ ] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,
+- [x] P1.2 Separate keymap doc schema, compatibility and target resolution.
+- [x] P1.3 Validate dimensions, finite numbers, IDs, options, structural limits,
       cross-reference invariants; deterministic errors with paths; unsupported
       schema version and migration entry.
-- [ ] P1.4 Implement defaultViewState and variant selection resolution (no
+- [x] P1.4 Implement defaultViewState and variant selection resolution (no
       geometry yet), explicit layer validation. Add geometry-only mapping.
-- [ ] P1.5 Native adapter and registry/detection contract; strict JSON decode,
+- [x] P1.5 Native adapter and registry/detection contract; strict JSON decode,
       input size and diagnostic handling, synthetic examples.
-- [ ] P1.6 Add explicit `parseCompact` in `keyviz/adapters/compact`.
+- [x] P1.6 Add explicit `parseCompact` in `keyviz/adapters/compact`.
       Validate the expansion through the native pipeline. Keep auto detection
       and native parsing strict. Test literal labels, encoder bodies and
       failures at the original compact paths without adding a dependency.

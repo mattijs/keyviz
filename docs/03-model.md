@@ -145,10 +145,17 @@ Native parser accepts only current schema version; migration functions support
 older explicitly recognized versions when introduced. Future major schema
 versions produce a diagnostic, not best-effort reinterpretation. Use runtime
 schema validation plus separate semantic checks, with JSON Pointer paths and
-stable error codes. Include a machine-readable JSON Schema generated or kept in
-sync with TS contracts once M1 starts. [ADR-0026](adr/0026-schema-generation.md)
-proposes generating the types and standalone validators from versioned JSON
-Schema. See [S03](research/s03-validation.md) for the diagnostic order case.
+stable error codes. The [layout](../src/model/schemas/v1/layout.schema.json)
+and [keymap](../src/model/schemas/v1/keymap.schema.json) schemas share
+[definitions](../src/model/schemas/v1/common.schema.json). Keep all three
+files together when using them in editors. Per [ADR-0026](adr/0026-schema-generation.md),
+`npm run generate:model` generates TypeScript and standalone validators from
+these files locally. Tests, type checking and builds run generation first.
+Schema validation alone cannot check topology or cross-document references.
+The native reader checks [resource limits](11-testing.md#security-and-resource-limits)
+and the version before structural validation. Only structurally valid documents
+reach semantic checks. The first failing phase returns diagnostics without a
+partial document. See [S03](research/s03-validation.md) for the diagnostic order case.
 
 ## Physical variants versus logical layers
 
@@ -232,6 +239,7 @@ the equivalent options object, e.g. `/layer` or `/appearance/colorMode`.
 | Code | Meaning |
 | --- | --- |
 | INVALID_INPUT / UNSUPPORTED_VERSION / INPUT_LIMIT | Structural, version or resource check failed |
+| AMBIGUOUS_FORMAT | Multiple adapters could accept the input. Choose a candidate by ID |
 | INVALID_SHAPE / DUPLICATE_ID | Invalid outline or repeated scoped identity |
 | UNKNOWN_LAYOUT / UNKNOWN_OPTION / UNKNOWN_LAYER | Unknown named layout, option or choice, or layer ID |
 | INCOMPATIBLE_KEYMAP / UNKNOWN_TARGET | Wrong document or selected layout, or undeclared target |

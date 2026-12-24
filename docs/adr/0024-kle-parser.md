@@ -1,6 +1,6 @@
 ---
 id: ADR-0024
-status: proposed
+status: accepted
 date: 2026-12-22
 tags: [adapters, dependencies, kle]
 ---
@@ -17,7 +17,7 @@ row syntax inside `layouts.keymap` for matrix addresses and physical choices.
 
 ## Decision
 
-Proposed replacement for ADR-0014. Retain its geometry-first sequence,
+This replaces ADR-0014. Retain its geometry-first sequence,
 independent native keymaps and deferral of firmware saves, including
 Bazecor backups, until M8+ with explicit identity and mapping checks.
 Use native documents and compact authoring in M1, resolved QMK board

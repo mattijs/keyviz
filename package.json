@@ -4,9 +4,23 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "exports": {},
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.js"
+    },
+    "./adapters/compact": {
+      "types": "./dist/adapters/compact.d.ts",
+      "import": "./dist/adapters/compact.js"
+    }
+  },
   "files": [
-    "dist"
+    "dist",
+    "src/model/schemas"
   ],
   "engines": {
     "node": ">=24.0.0",
@@ -14,14 +28,18 @@
   },
   "packageManager": "npm@11.21.3",
   "scripts": {
+    "generate:model": "node scripts/generate-model.mjs",
     "dev": "vite",
+    "prebuild": "npm run generate:model",
     "build": "tsc -p tsconfig.build.json && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "pretypecheck": "npm run generate:model",
     "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc",
+    "pretest": "npm run generate:model",
     "test": "vitest run",
     "stage:expo": "npm run build && node scripts/stage-expo.mjs",
     "test:browser": "npm run stage:expo && playwright test",
-    "test:fixtures": "python3 tests/fixtures/keyboards/tools/verify_fixtures.py",
+    "test:fixtures": "python3 tests/fixtures/keyboards/tools/verify_fixtures.py && python3 -m unittest discover -s site",
     "check:privacy": "node scripts/check-private.mjs",
     "lint": "oxlint --deny-warnings . && npm run format:check",
     "format": "oxfmt --write .",
@@ -30,6 +48,8 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "json-schema-to-typescript": "16.0.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "typescript": "6.0.3",

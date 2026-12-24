@@ -5,11 +5,34 @@ import json,hashlib,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parent.parent
 load=lambda p:json.loads(p.read_text())
 sources=load(root/'sources.json')
-for s in sources:
-    b=(root/s['file']).read_bytes()
-    assert hashlib.sha256(b).hexdigest()==s['sha256'],s['file']
-    assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==s['blobSha'],s['file']
-    assert (root/s['licenseFile']).exists(),s
+catalog = load(root/'catalog/sources.json')
+profiles = load(root.parents[2]/'site/boards.json')
+for folder, records in [(root, sources), (root/'catalog', catalog)]:
+    for source in records:
+        data = (folder/source['file']).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == source['sha256'], source['file']
+        blob = b'blob ' + str(len(data)).encode() + b'\0' + data
+        assert hashlib.sha1(blob).hexdigest() == source['blobSha'], source['file']
+        assert (root/source['licenseFile']).is_file(), source['file']
+
+# Catalog references remain separate from the eight fixture cases.
+assert len(catalog) == 4 and {s['sourceId'] for s in catalog} == {
+    'qmk-eon75', 'via-eon75', 'qmk-wt65-f', 'via-wt65-f'
+}
+for source in catalog:
+    record = profiles['sources'][source['sourceId']]
+    url = f"https://github.com/{source['repository']}/blob/{source['revision']}/{source['sourcePath']}"
+    assert record['url'] == source['sourceUrl'] == url
+    assert record['blobSha'] == source['blobSha']
+    layouts = load(root/'catalog'/source['file'])['layouts']
+    ref = source['reference']
+    if 'qmkLayout' in ref:
+        keys = layouts[ref['qmkLayout']]['layout']
+        assert len(keys) == len({tuple(key['matrix']) for key in keys}) == ref['records']
+    else:
+        assert len(layouts['keymap']) == ref['rows']
+        assert len(layouts.get('labels', [])) == ref['optionGroups']
+
 for case in load(root/'cases.json')['cases']:
     d=root/case['folder']; expect=case['expected']
     for f in case['files']: assert (d/f).exists(), f
@@ -49,4 +72,4 @@ for folder,fn,n,addr in [('zoom65','native-knob.json',67,(0,14)),('adafruit-macr
     assert (enc[0]['address']['row'],enc[0]['address']['col'])==addr and enc[0]['encoder']['index']==0
 ET.parse(root/'reference-sheet.svg')
 assert (root/'reference-sheet.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
-print(f'Verified {len(sources)} byte-identical upstream files, eight case records, JSON/SVG validity, counts and Sonsei/encoder identities.')
+print(f'Verified {len(sources)} fixture and {len(catalog)} catalog upstream files byte-for-byte, eight case records, JSON/SVG validity, counts and Sonsei/encoder identities.')

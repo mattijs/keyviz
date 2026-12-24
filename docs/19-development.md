@@ -8,8 +8,8 @@
 - [Fast Node Manager (fnm)](https://fnm.vercel.app/) is the default version
   manager. Follow its [shell setup](https://github.com/Schniz/fnm#shell-setup)
   if you need to install or switch Node versions.
-- Python 3 for the offline keyboard corpus verifier. It uses the standard
-  library and the existing files under `tests/fixtures/keyboards/`.
+- Python 3 for offline keyboard corpus verification and catalog generation.
+  Both use the standard library.
 - Playwright 1.66.1 pins Chrome for Testing 161.0.8219.4 for the M0a smoke. The development
   baseline targets modern browsers with ES2022 modules. Firefox, WebKit and
   manual Safari coverage are tracked in the
@@ -71,7 +71,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-python3 tests/fixtures/keyboards/tools/verify_fixtures.py
+npm run test:fixtures
 npm run test:browser
 ```
 
@@ -83,7 +83,7 @@ design documents outside the formatter's scope. This guide is included.
 The Vitest suite exercises the same manifest
 guard run by CI. It uses temporary manifests to verify that boolean `true`
 passes and that boolean `false`, an absent field and string `"true"` fail.
-Run the corpus verifier by itself with Python or through `npm run test:fixtures`.
+`npm run test:fixtures` verifies the corpus and runs the catalog build tests.
 
 Run `npm run dev` from the repository root and open the local URL printed by
 Vite. On the playground at `/`, activate **Check package privacy** to see
@@ -94,6 +94,8 @@ over local HTTP and checks that interaction and its starting state in Chromium.
 The browser suite stages Expo and starts separate local servers for the
 playground (4173) and Expo (4174). The manual Expo preview uses port 8001.
 
+Run `python3 site/build.py` for the [catalog preview](../site/README.md#local-preview) on port 8000.
+
 ## Package and tooling boundaries
 
 The package is MIT-licensed and has no runtime dependencies. `0.0.0` marks the
@@ -102,8 +104,11 @@ reserves internal `0.1` for the M7 acceptance gate. The accepted
 [privacy decision](adr/0019-private-package.md) keeps builds and tarballs local.
 
 TypeScript emits unbundled ESM and declarations from `src/` into `dist/`. The
-package build has no DOM, Node or fixture types. The build scaffolds the root
-module with an empty export map until library entry points are implemented.
+package build has no DOM, Node or fixture types. The [M1 API](m1.md) exposes three subpaths, `keyviz/core`,
+`keyviz/adapters` and `keyviz/adapters/compact`. There is no root import.
+The native JSON schemas ship alongside the compiled library. Ajv and
+json-schema-to-typescript run locally during generation. The generated
+validators run without loading either development tool at runtime.
 Vite runs and builds the standalone playground under `examples/playground/`.
 The playground build, fixtures, Expo and the catalog sit outside the package
 file allowlist.

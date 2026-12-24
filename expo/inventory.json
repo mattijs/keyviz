@@ -14,5 +14,24 @@
     { "id": "exports", "title": "Exports", "description": "Save a standalone SVG or a transparent PNG at a chosen scale." },
     { "id": "integrations", "title": "Integrations", "description": "Embed a keyboard in plain HTML or a TypeScript app." }
   ],
-  "pages": []
+  "pages": [
+    {
+      "id": "compact",
+      "title": "Expand a compact layout",
+      "topic": "layouts",
+      "route": "layouts/compact/",
+      "requirements": ["R01", "R10", "R17"],
+      "sources": ["index.html", "example.js", "compact.json"],
+      "testId": "compact"
+    },
+    {
+      "id": "split-space",
+      "title": "Switch layers and split the spacebar",
+      "topic": "keymaps",
+      "route": "keymaps/split-space/",
+      "requirements": ["R01", "R04", "R10", "R15", "R17"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "split-space"
+    }
+  ]
 }

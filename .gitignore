@@ -5,3 +5,7 @@ test-results/
 *.tgz
 /expo/public/
 /expo/.stage-*/
+/site/public/
+/site/.stage-*/
+/site/__pycache__/
+/src/model/generated/

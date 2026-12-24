@@ -47,7 +47,7 @@ examples. Production keyboard rendering starts at M3.
 
 - [ ] **M0a · P0.1–2** Review the clean-checkout results for the commands below, pinned environment, lockfile, smoke test and CI. Every first-party package declares `"private": true`. Confirm that missing, false and string values fail the guard. There is no publish job, registry credential or deployment step.
 - [ ] **M0b · P0.6** Inspect one valid and one malformed [input](../tests/fixtures/synthetic/README.md). Check that expected answers preceded the comparison. Verify why the two packed variants have equal bounds and different coverage.
-- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Review the F06 rotation and packaging results. [ADR-0024](adr/0024-kle-parser.md) proposes replacing ADR-0014, keeping the research and postponing parser selection until M5.
+- [ ] **M0c · P0.3 · S01** Compare [both KLE parsers](research/s01-kle.md). Review the F06 rotation and packaging results. [ADR-0024](adr/0024-kle-parser.md) supersedes ADR-0014, keeping the research and postponing parser selection until M5.
 - [ ] **M0d · P0.4 · S02** Check the [rotated key, encoder corner and Enter notch](research/s02-geometry.md). Review [ADR-0025](adr/0025-owned-geometry.md) on owning transforms and picking.
 - [ ] **M0e · P0.5 · S03** Inspect [the exact error paths](research/s03-validation.md), including two simultaneous errors. Review [ADR-0026](adr/0026-schema-generation.md) on generating types and precompiling validators.
 - [ ] **M1 scope** Review [compact authoring](adr/0027-compact-authoring.md) and its defaults before assigning M1.
@@ -78,6 +78,7 @@ Use the [sample layout](examples/layout.json), [map](examples/keymap.json) and [
 - [ ] **M1d · P1.4** Compare all four states below. Test a missing map, replacement, an invalid layer and an empty active layout. A rejected change leaves the previous state intact.
 - [ ] **M1e · P1.5** Verify native JSON in Node without a DOM. Malformed, ambiguous or oversized inputs return useful diagnostics.
 - [ ] **M1f · P1.6** Review [ADR-0027](adr/0027-compact-authoring.md). Expand the [four-key example](05-adapters.md#compact-authoring). Expect one layout, a 6.25u spacebar and a circular knob without inferred addresses. Check that the expanded JSON reloads unchanged.
+- [ ] **C0** [Build the catalog](../site/README.md) and review the eight profiles. Check the owner-provided details and sample labels, especially the Eon75 and fixed WT65-F references. Unverified builds can remain pending.
 - [ ] **E1** In Expo, change the compact spacebar width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`. Restore 6.25 and compare the result with hand-authored native JSON. Confirm that you could fix the problem from the message alone.
 
 | Choice | Layer | Active bodies | First key | Space position(s) |
@@ -137,7 +138,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 - [ ] **P4.3** Try explicit and automatic format selection. Submit ambiguous or incomplete input and look for a diagnostic that explains the next step. Bare KLE rows must fail cleanly. No invented geometry.
 - [ ] **P4.4** Compare the same imported scene across SVG and HTML. The WT60-D ANSI reference has 61 keys and 15 × 5 units of content. The QMK rectangular ISO Enter and native union differ at (13.625, 1.5). Only the union hits Enter. Review [known source differences](11-testing.md#source-comparisons).
 - [ ] **E4** Use the anatomy and common-scale comparison pages to inspect the ISO notch and compare two boards at the same physical scale.
-- [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify that compatible reference layouts, unconfirmed installed PCBs and missing Eon75/WT65-F inputs are labeled accurately.
+- [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify the labels for compatible reference layouts, unconfirmed installed PCBs and staged Eon75/WT65-F inputs.
 
 **Pass when** the supported subsets are documented and every unexplained geometry difference has been investigated. Logical firmware saves remain future work.
 

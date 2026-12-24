@@ -1,8 +1,8 @@
 # Keyviz design dossier
 
-**Status:** architecture accepted on 2026-12-22. These documents are the starting
-specification, not claims about an existing implementation. Revise them when
-spikes reveal better approaches. The roadmap defines release gates; the
+Start with the [M1 API guide](m1.md) for the implemented library and
+[Expo](../expo/README.md) for runnable examples. The design documents
+include future milestones. The roadmap defines release gates and the
 [architecture decision records](adr/README.md) record rationale and decision
 history.
 

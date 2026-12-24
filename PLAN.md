@@ -1,12 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M0 — fixtures, reuse experiments and Expo setup
+**Current checkpoint** · M1 — native documents, validation and mapping
 
-**Status** · Awaiting maintainer review in [PR #3](https://github.com/mattijs/keyviz/pull/3)
+**Status** · Awaiting maintainer review on `m1/native-model-and-authoring` in [PR #4](https://github.com/mattijs/keyviz/pull/4)
 
-**Branch** · `m0/foundation-and-reuse`
-
-**Next decision** · Review the [M0 handoff](#m0-handoff) before starting M1.
+**Next decision** · Review [M1](#m1-handoff) and explicitly approve the checkpoint before merging [PR #4](https://github.com/mattijs/keyviz/pull/4) or starting M2.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -23,8 +21,8 @@ milestone checklists. E means Expo and C means catalog.
 | Checkpoint | Assignments in this PR | What the maintainer decides | Status |
 | --- | --- | --- | --- |
 | M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
-| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Awaiting maintainer review |
-| M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Pending |
+| M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
+| M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Awaiting maintainer review |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
@@ -91,7 +89,7 @@ only. A maintainer can still request changes.
 
 - **M0b · P0.6 · R01/R02/R12** · [Independent expectations](https://github.com/mattijs/keyviz/commit/c841ac78d2d64b16915670d1d1edf19df02300c56abe1209b9c2448f943c490c) preceded all parser comparisons. Review corrected the positions of KLE slots 9 and 10 using the original diagram. Two translated layouts share a 3u × 1u box but cover 3u² and 2u². Probe (1.5, 0.5) falls in the gap of the latter. The [fixture guide](tests/fixtures/synthetic/README.md) explains the cases. All 29 tests passed, including paired views and negative input recipes. The offline verifier passed eight cases and 16 upstream files.
 
-- **M0c · P0.3 · R06** · [S01](docs/research/s01-kle.md) compared both KLE parsers. Replayed both Node projections, strict imports and browser entries. The original misplaced every F06 key. The fork passed the valid projections but requires a source build. No caller mutation observed. [ADR-0024](docs/adr/0024-kle-parser.md) awaits review.
+- **M0c · P0.3 · R06** · [S01](docs/research/s01-kle.md) compared both KLE parsers. Replayed both Node projections, strict imports and browser entries. The original misplaced every F06 key. The fork passed the valid projections but requires a source build. No caller mutation observed. [ADR-0024](docs/adr/0024-kle-parser.md) records the deferral.
 
 - **M0d · P0.4 · R02/R03** · [S02](docs/research/s02-geometry.md) matched seven physical picks and keyboard activation in both disposable views. The extracted Canvas hit tester incorrectly included the encoder corner. Keep contour ownership in Keyviz.
 
@@ -110,11 +108,11 @@ fixtures and all five browser tests. Local checks used Chromium 158 via
 `KEYVIZ_CHROMIUM_PATH`. Formatting left the checkout unchanged. The local
 pack dry run contained only JS, declarations, manifest, license and README.
 
-**Maintainer review** · Review [ADR-0024](docs/adr/0024-kle-parser.md),
+**Maintainer review** · [ADR-0024](docs/adr/0024-kle-parser.md),
 [ADR-0025](docs/adr/0025-owned-geometry.md),
 [ADR-0026](docs/adr/0026-schema-generation.md) and
-[ADR-0027](docs/adr/0027-compact-authoring.md) as proposals. ADR-0024 would
-replace ADR-0014. Full type generation and multiple-error ordering remain
+[ADR-0027](docs/adr/0027-compact-authoring.md) were accepted. ADR-0024
+replaces ADR-0014. Full type generation and multiple-error ordering remain
 M1 checks.
 
 **Scope revision** · The maintainer requested compact input in M1f, QMK
@@ -143,8 +141,54 @@ failed with `EBADENGINE` as expected. Keep the exact fnm and CI references
 for [reproducible builds](docs/19-development.md#reproduce-ci). No runtime
 or Expo changes are needed for this tooling fix.
 
-**Resume** · After approval and merge, start M1a on a new branch. C0 carries
-over to M1. Review Eon75 and WT65-F provenance before using those layouts.
+**Approved** · [PR #3](https://github.com/mattijs/keyviz/pull/3) merged into main
+at [82637db](https://github.com/mattijs/keyviz/commit/82637db0d697067a6202cf615a0f88d52a4e6e6d521c289d0ccd919272739f2b)
+after the maintainer verified the checks.
+
+## M1 handoff
+
+The coordinator assigns one task at a time to Sol (high), reviews each
+change and reruns the affected checks. The maintainer reviews M1 as a
+whole, including [Expo](docs/17-expo.md) and [catalog preparation](docs/14-catalog-example.md).
+Keep unverified board details pending.
+
+| Assignment | Evidence and independent checks |
+| --- | --- |
+| M1a · P1.1 | Generated types and validators from draft-07 schemas. Repeated generation was byte-identical. All 14 native samples passed in Node, and Chromium under a strict CSP accepted the pair and rejected both negative cases. Fixed inferred validator declarations after review. 72 tests passed. |
+| M1b · P1.3 | Validated the corpus and 4,095 grid masks against a flood-fill oracle. All 24 additional malformed cases failed as expected without getter execution. Added count checks before schema validation after review. 120 tests, typecheck, lint, build, fixtures and CSP passed. |
+| M1c · P1.2 | 143 tests passed. Independently checked 32 map cases, all four paired configurations and all 560 synthetic Sonsei assignments. Scoped index keys now use layout ordinals to avoid repeating long IDs. A 2,000-key stress check passed under a 96 MiB heap limit. |
+| M1d · P1.4 | 155 tests and 500 independent seeded transitions passed. Verified four label sets, wraparound, sticky IDs, no map, conflicts and rollback. Fixed missing replacement-map validation and detached snapshot handling after review. |
+| M1e · P1.5 | 168 tests. Verified native and ambiguous formats, strict JSON, invalid geometry and getter rejection. Added missing adapter error fallback. An isolated Node 26 consumer compiled with only ES2022 types and loaded the local tarball. See E1 for the split-space example. |
+| M1f · P1.6 | 205 tests passed, including the independent four-key golden, F01 projection, native reload, source budgets and ordered compact diagnostics. Node resolved the built subpath. E1 verified the golden and zero-width recovery in Chromium. |
+| E1 | [Compact](expo/README.md#local-preview) matched the native golden, rejected zero width at `/keys/2/w` and recovered to the same output. [Split space](expo/README.md#local-preview) revealed Backspace on Base and Delete on Navigation, preserved the previous view after `UNKNOWN_TARGET` and restored physical legends after detaching. Eight browser checks passed, covering both routes at 375px and 1280px, source copying, standalone use and recovery from missing data. The Node consumer and package exclusion also passed. |
+| C0 | Built eight editorial profiles with separate owner details, draft specs, palette studies and diagram placeholders. Verified Eon75 and fixed WT65-F QMK/VIA references byte-for-byte, including layout counts and provenance. All five catalog build tests passed. Independent HTTP review covered every profile with JavaScript disabled at 375px and 1280px. |
+
+### Verify M1
+
+1. Check out [PR #4](https://github.com/mattijs/keyviz/pull/4) and follow the
+   [development verification commands](docs/19-development.md#verification).
+   Use the [M1 API guide](docs/m1.md) to try the native, keymap and compact
+   examples against the built package.
+2. Open the [Expo preview](expo/README.md#local-preview). Set the compact
+   spacebar width to zero, check `/keys/2/w`, then restore 6.25u. In the keymap
+   example, split the spacebar, switch to Navigation and submit the invalid
+   target. Expect Delete on the right half and the previous view after the
+   failure.
+3. Build the [catalog preview](site/README.md#local-preview). Review the eight
+   profiles, the separation of owner details from draft specifications, and
+   the Eon75 and fixed WT65-F provenance for HMKB 75 and Jules.
+
+Independent E1 verification used a clean Node 26.15.1 checkout and left the
+lockfile unchanged. All 205 unit and eight Chromium checks passed, along
+with the documentation examples and an isolated ES2022 types-only tarball
+consumer. Run the [M1 maintainer checklist](docs/18-review-checkpoints.md#m1--can-the-model-describe-the-keyboard-correctly)
+to record your decision.
+
+The Expo examples show structured data. Geometry and renderers follow in
+M2–M3. Catalog palettes are approximate and the actual build details marked
+pending need owner review. The Sonsei layer preview follows at C1, and the
+staged Eon75 and fixed WT65-F references await the QMK and VIA adapters in
+M4–M5.
 
 ## Handoff template
 

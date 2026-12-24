@@ -76,7 +76,7 @@
         "extras": "EPDM plate foam; adjustable mono-foot"
       },
       "geometry": {
-        "status": "source-located-import-pending",
+        "status": "source-staged-import-pending",
         "qmkSourceId": "qmk-eon75",
         "viaSourceId": "via-eon75",
         "qmkLayout": "LAYOUT_ansi",
@@ -133,7 +133,7 @@
         "extras": "USB-C extension PCB"
       },
       "geometry": {
-        "status": "source-located-import-pending",
+        "status": "source-staged-import-pending",
         "qmkSourceId": "qmk-wt65-f",
         "viaSourceId": "via-wt65-f",
         "qmkLayout": "LAYOUT_65_ansi_blocker",
