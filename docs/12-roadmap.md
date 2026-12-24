@@ -177,7 +177,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 ## M2 — Geometry and scene foundations
 
 - [x] P2.1 Affine utilities, pose transform, invert and world-point functions.
-- [ ] P2.2 Reuse M1 shape validation, resolve polygon and circle bounds and union
+- [x] P2.2 Reuse M1 shape validation, resolve polygon and circle bounds and union
       S04 spike; preserve stepped visual metadata; golden ISO Enter tests.
 - [ ] P2.3 Resolve active element geometry, world bounds, inverse matrices and
       board viewport fit/negative positions. Picking by actual shapes and z-order.

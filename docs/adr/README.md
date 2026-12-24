@@ -108,6 +108,7 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0025 | [Keep geometry and picking in Keyviz](0025-owned-geometry.md) | accepted |
 | ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | accepted |
 | ADR-0027 | [Expand compact layouts into native documents](0027-compact-authoring.md) | accepted |
+| ADR-0028 | [Trace rectangle union contours with the model's edge grid](0028-rectangle-union-tracing.md) | proposed |
 
 The maintainer accepted ADR-0024 through ADR-0027 in [PR #3](https://github.com/mattijs/keyviz/pull/3)
 on 2026-12-23. ADR-0024 supersedes ADR-0014.

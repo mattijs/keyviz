@@ -194,13 +194,15 @@ M4–M5.
 
 ## M2 handoff
 
-**Assignment** · M2b · P2.2, canonical contours and S04.
+**Assignment** · M2c · P2.3, picking and overlap.
 
 GPT-6.2 Sol (high) implements each assignment. The coordinator independently
 reviews the changes and reruns the checks. E2 exercises the built public
 exports before maintainer review. No registry publication or DOM renderer.
 
 **M2a · P2.1** · The 90° pivot and inverse passed, along with singular-matrix rejection and 512 seeded round trips. An independent sweep of 5,761 angles stayed within 1.4 × 10⁻¹⁴ u of the reference orbit. Node 24 passed privacy, typecheck, lint, all 212 tests, build and offline fixtures. These helpers are internal until E2.
+
+**M2b · P2.2** · Replayed [S04](docs/research/s04-shape-union.md). The model grid preserves the ISO notch and a narrow slit lost in the alternative. [ADR-0028](docs/adr/0028-rectangle-union-tracing.md) is proposed for maintainer review. All 228 tests and the same Node checks passed. An independent 511-mask sweep verified topology, area, perimeter and input reversal alongside the 4,095-mask suite.
 
 ## Handoff template
 

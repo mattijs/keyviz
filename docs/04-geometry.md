@@ -61,7 +61,9 @@ physical bounds and hit region must still match.
 ## Outline validation
 
 M1 model validation owns a pure shape-checking module with no imports from
-geometry, scene or the browser. Geometry reuses it. Validate all shapes,
+geometry, scene or the browser. Geometry uses the same edge traversal to
+emit the rectangle union boundary. [S04](research/s04-shape-union.md) compared
+it with polygon-clipping. Validate all shapes,
 including inactive choices. A union can have up to 32 rectangles. Test
 containment, a shared edge, a corner-only join, duplicates, three overlapping
 rectangles, a four-strip ring and the maximum count. Reject disconnected
