@@ -1,5 +1,6 @@
 import { applyPoint } from "./affine.js";
 import type { Matrix } from "./affine.js";
+import { polygonPoints } from "./outlines.js";
 import type { Outline } from "./outlines.js";
 
 export interface Bounds {
@@ -22,15 +23,7 @@ export function elementBounds(outline: Outline, transform: Matrix): Bounds {
     };
   }
 
-  const points =
-    outline.type === "polygon"
-      ? outline.points
-      : [
-          { x: 0, y: 0 },
-          { x: outline.w, y: 0 },
-          { x: outline.w, y: outline.h },
-          { x: 0, y: outline.h },
-        ];
+  const points = polygonPoints(outline);
   const first = applyPoint(transform, points[0]!);
   let { x: minX, y: minY } = first;
   let { x: maxX, y: maxY } = first;
@@ -40,6 +33,20 @@ export function elementBounds(outline: Outline, transform: Matrix): Bounds {
     minY = Math.min(minY, y);
     maxX = Math.max(maxX, x);
     maxY = Math.max(maxY, y);
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+export function unionBounds(bounds: readonly Bounds[]): Bounds | null {
+  const first = bounds[0];
+  if (!first) return null;
+  let { minX, minY, maxX, maxY } = first;
+  for (let index = 1; index < bounds.length; index++) {
+    const next = bounds[index]!;
+    minX = Math.min(minX, next.minX);
+    minY = Math.min(minY, next.minY);
+    maxX = Math.max(maxX, next.maxX);
+    maxY = Math.max(maxY, next.maxY);
   }
   return { minX, minY, maxX, maxY };
 }

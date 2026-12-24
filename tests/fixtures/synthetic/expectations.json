@@ -47,6 +47,13 @@
     ],
     "gapPick": { "world": [0, 0], "id": null }
   },
+  "f07": {
+    "contentBounds": [-3.816987298107781, -0.383974596215562, -1.334936490538903, 1.915063509461097],
+    "picks": [
+      { "world": [-2.575961894323342, 0.765544456622768], "id": "thumb" },
+      { "world": [-3.5, -0.25], "id": null }
+    ]
+  },
   "f12": {
     "legacy": {
       "alignment": 4,
@@ -94,6 +101,18 @@
       { "layout": "positive", "ids": ["positive-key"], "contentBounds": [2,3,3.5,3.5], "bounds": [1.85,2.85,3.65,3.65], "pick": [2,3], "id": "positive-key", "paddedOnly": [1.9,3.2] },
       { "layout": "negative", "ids": ["negative-key"], "contentBounds": [-4,-3,-2.5,-2.5], "bounds": [-4.15,-3.15,-2.35,-2.35], "pick": [-2.5,-2.5], "id": "negative-key", "paddedOnly": [-2.4,-2.8] },
       { "layout": "empty", "ids": [], "contentBounds": null, "bounds": [0,0,1,1], "pick": [0.5,0.5], "id": null, "paddedOnly": null }
+    ]
+  },
+  "f17": {
+    "contentBounds": [0, 0, 3, 1.75],
+    "drawOrder": ["key", "knob", "decal", "neighbor", "blocker"],
+    "overlap": ["key", "knob"],
+    "picks": [
+      { "world": [1.25, 0.75], "id": "knob" },
+      { "world": [1.75, 0.75], "id": "knob" },
+      { "world": [1.73, 1.22], "id": "key" },
+      { "world": [2, 0.5], "id": "neighbor" },
+      { "world": [0.75, 1.625], "id": null }
     ]
   },
   "packed": {

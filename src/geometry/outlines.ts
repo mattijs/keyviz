@@ -3,6 +3,17 @@ import { orientation, rectUnionContour } from "../model/outlines.js";
 import type { Point, Shape } from "../model/types.js";
 
 export type Outline = DeepReadonly<Exclude<Shape, { type: "rect-union" }>>;
+type PolygonalOutline = Exclude<Outline, { type: "circle" }>;
+
+export function polygonPoints(outline: PolygonalOutline): readonly Point[] {
+  if (outline.type === "polygon") return outline.points;
+  return [
+    { x: 0, y: 0 },
+    { x: outline.w, y: 0 },
+    { x: outline.w, y: outline.h },
+    { x: 0, y: outline.h },
+  ];
+}
 
 function canonicalPolygon(points: readonly Point[]): Point[] {
   const corners = points.filter((point, index) => {

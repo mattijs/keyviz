@@ -84,6 +84,11 @@ scene with contentBounds null and final bounds (0,0)–(1,1) u, no further
 padding and no pick. A zero-sized host suspends fit, drawing and pointer
 mapping until resize supplies a positive viewport. Never invert zero scale.
 
+`resolveGeometry` takes validated active elements in draw order and returns
+their immutable outlines, transforms, inverses, bounds and diagnostics.
+`unionBounds` returns null for an empty list. Geometry takes the active
+selection from its caller.
+
 Geometry bounds exclude theme effects. Scene adds declared uniform padding and
 explicit stroke/overlay/shadow extents where required. Default 0.15u padding;
 do not include inactive variants. Overlays must declare extents or be clipped
@@ -140,6 +145,8 @@ the fit matrix above. `resolveViewport(viewport, sceneBounds, size)` returns
 intersected with the crop (null for no intersection). Both functions return
 null for a zero-sized host. Size is `{ width, height }` in CSS pixels.
 Geometry takes bounds and IDs from the caller and never imports the scene.
+`fitViewport` raises `INVALID_VIEWPORT` for invalid bounds or host dimensions,
+or when the result has no representable inverse.
 
 - Start with zoom 1, pan (0,0), no frame, crop or filter. Fit the frame or
   padded scene to the host. A 2× zoom doubles the fitted pitch inside that
@@ -191,7 +198,13 @@ boundary-inclusive policy, union of rects, distance to circle center).
 Choose topmost active interactive item by explicit scene draw order, with
 reverse traversal of active elements in document order. Last wins, including
 shared edges. Decals, blockers and overlays are noninteractive. Overlap
-between valid active keys is diagnosable and picking order deterministic.
+between active interactive shapes raises an `OVERLAP` warning for a
+positive-area intersection. Edge and corner contact alone are valid, and
+diagnostics are capped at 100 warnings per resolution. The warning identifies
+the later element and names the earlier one. Bounds only narrow the overlap
+checks, which use the contours or analytic circles. Picks against transformed
+edges account for affine round-off. An untransformed contour keeps its exact
+boundaries, including narrow notches and slits.
 Default interaction region is the full physical shape, including visible cap
 gap. If visual-only hit testing is wanted later, define separate shared region.
 CSS rectangular element bounds are not a sufficient hit test for an L-shape.

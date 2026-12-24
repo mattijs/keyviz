@@ -32,6 +32,13 @@ export function applyPoint(matrix: Matrix, { x, y }: Readonly<Point>): Point {
 /** Return null if the determinant is zero or the inverse cannot be computed finitely. */
 export function invert(matrix: Matrix): Matrix | null {
   const [a, b, c, d, e, f] = matrix;
+  if (!matrix.every(Number.isFinite)) return null;
+  // Fit matrices are diagonal. Invert their axes separately to avoid
+  // overflowing or underflowing an otherwise representable fit determinant.
+  if (b === 0 && c === 0) {
+    const inverse: Matrix = [1 / a, 0, 0, 1 / d, -e / a, -f / d];
+    return inverse.every(Number.isFinite) ? inverse : null;
+  }
   const determinant = a * d - b * c;
   if (determinant === 0 || !Number.isFinite(determinant)) return null;
 
