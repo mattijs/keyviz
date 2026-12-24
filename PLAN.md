@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M1 — native documents, validation and mapping
+**Current checkpoint** · M2 — geometry and scene foundations
 
-**Status** · Awaiting maintainer review on `m1/native-model-and-authoring` in [PR #4](https://github.com/mattijs/keyviz/pull/4)
+**Status** · In progress on `m2/geometry-and-scene`
 
-**Next decision** · Review [M1](#m1-handoff) and explicitly approve the checkpoint before merging [PR #4](https://github.com/mattijs/keyviz/pull/4) or starting M2.
+**Next decision** · Review [M2](#m2-handoff) after technical verification.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -22,8 +22,8 @@ milestone checklists. E means Expo and C means catalog.
 | --- | --- | --- | --- |
 | M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
-| M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Awaiting maintainer review |
-| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Pending |
+| M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
+| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | In progress |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
@@ -189,6 +189,16 @@ M2–M3. Catalog palettes are approximate and the actual build details marked
 pending need owner review. The Sonsei layer preview follows at C1, and the
 staged Eon75 and fixed WT65-F references await the QMK and VIA adapters in
 M4–M5.
+
+**Maintainer** · Approved after checking the layouts. [PR #4](https://github.com/mattijs/keyviz/pull/4) merged at [414a24e](https://github.com/mattijs/keyviz/commit/414a24ef2a6254bbce2b029d365cde071ef58a5b616a6555f217aa1eb74384f8).
+
+## M2 handoff
+
+**Assignment** · M2a · P2.1, affine transforms.
+
+GPT-6.2 Sol (high) implements each assignment. The coordinator independently
+reviews the changes and reruns the checks. E2 exercises the built public
+exports before maintainer review. No registry publication or DOM renderer.
 
 ## Handoff template
 
