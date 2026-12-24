@@ -25,11 +25,16 @@ M = T(o) * R(a) * T(-o) * T(p)
 R(a) = [cos(a), sin(a), -sin(a), cos(a), 0, 0]
 ```
 
-Convert degrees to radians for sin/cos. Rightmost transform applies first.
+Reduce whole turns and convert degrees to radians for sin/cos.
+`compose(left, right)` applies the rightmost transform first. Use
+`applyPoint(M, q)` to map local to world and `applyPoint(inverse, world)` to
+map world to local.
 For q=(0,0), p=(2,1), o=(1,1), angle=90°, the world point is (1,2).
 For q=(1,0) the result is (1,3). Include this deterministic golden test.
-Store both M and its inverse (rigid transforms are nonsingular). Do not add
-renderer-specific translation/rotation a second time.
+Store both M and its inverse (rigid transforms are nonsingular). `invert`
+returns null if the determinant is zero or the inverse cannot be computed
+with finite arithmetic. Do not add renderer-specific translation/rotation a
+second time.
 
 Shared public helpers: `compose`, `applyPoint`, `invert`, `poseMatrix`,
 `outline`, `elementBounds`, `unionBounds`, `resolveGeometry`,

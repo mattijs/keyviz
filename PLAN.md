@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M2 — geometry and scene foundations
 
-**Status** · In progress on `m2/geometry-and-scene`
+**Status** · In progress on `m2/geometry-and-scene` in [PR #5](https://github.com/mattijs/keyviz/pull/5)
 
 **Next decision** · Review [M2](#m2-handoff) after technical verification.
 
@@ -194,11 +194,13 @@ M4–M5.
 
 ## M2 handoff
 
-**Assignment** · M2a · P2.1, affine transforms.
+**Assignment** · M2b · P2.2, canonical contours and S04.
 
 GPT-6.2 Sol (high) implements each assignment. The coordinator independently
 reviews the changes and reruns the checks. E2 exercises the built public
 exports before maintainer review. No registry publication or DOM renderer.
+
+**M2a · P2.1** · The 90° pivot and inverse passed, along with singular-matrix rejection and 512 seeded round trips. An independent sweep of 5,761 angles stayed within 1.4 × 10⁻¹⁴ u of the reference orbit. Node 24 passed privacy, typecheck, lint, all 212 tests, build and offline fixtures. These helpers are internal until E2.
 
 ## Handoff template
 
