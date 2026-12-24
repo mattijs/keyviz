@@ -1,6 +1,8 @@
 # 14 — Personal keyboard catalog example
 
-**Status:** planned consumer example, not an ADR and not yet implemented.
+**C0** · The eight editorial pages use draft content and labeled palette
+samples. Interactive diagrams begin at C1. The sections below specify the
+full catalog through C5.
 The catalog lives in the repository-root [`site/`](../site/README.md) directory.
 See the [editable build profiles](../site/boards.json) and
 [board research and layout acquisition notes](examples/catalog/README.md).
@@ -156,8 +158,9 @@ The site must cover the complete set in
 | Zoom65 Standard | Top-right encoder with turn/push identities separated; legacy VIA mismatch shown as warning. |
 | Adafruit MacroPad RP2040 | Small 3×4 macro grid, rotary and inert OLED; fit in tiny embeds and static PNG. |
 
-HMKB 75 and Jules need Eon75 and WT65-F definition acquisition before live
-rendering; the acquisition plan identifies exact upstream revisions. If an
+The [catalog source manifest](../tests/fixtures/keyboards/catalog/sources.json)
+pins Eon75 and WT65-F for HMKB 75 and Jules. QMK and VIA import follow at M4
+and M5. If an
 owner's geometry cannot be verified, display an explicitly labeled reference or
 a pending-layout state, never a random generic board.
 
@@ -219,7 +222,7 @@ Each example uses only public exports. The host can remove all optional UI.
 | Page | Integration | Observable result |
 | --- | --- | --- |
 | Sonsei | Viewer with built-in layer selector and `mountOptions: { selectOnActivate: true }` | Select k56. Switch Base → Navigation → Base. The same selected thumb reads Enter → Esc → Enter in SVG and HTML |
-| Jules | Custom, labeled HTML layer buttons outside the diagram, driven by subscribe and setLayer | Once WT65-F is staged, use an explicitly synthetic two-layer map. A programmatic change updates checked state. Until then show pending geometry, without fake controls |
+| Jules | Custom, labeled HTML layer buttons outside the diagram, driven by subscribe and setLayer | Once the WT65-F adapter is available, use an explicitly synthetic two-layer map. A programmatic change updates checked state. Until then show pending geometry, without fake controls |
 | Prophet | Standalone VariantSelector in the specifications panel at C3 | Start with WKL, retain blockers, label alternatives as references. Swap the C1 single-choice native input for the reviewed VIA definition before enabling options |
 | Compare | One host light/dark/system switch updates each participating keyboard | Fjell and Salvation keep the same ANSI geometry and distinct colorways. Klippe T illustrates a different ISO variant. Selection and layer remain local |
 | Exports | Theme and style controls beside an independent preview | Live updates do not change an in-progress SVG or PNG. Controls and transient states are absent in the downloaded image |
@@ -293,9 +296,9 @@ behavior and clean up views and object URLs.
 
 | Stage | When | Deliverable / evidence |
 | --- | --- | --- |
-| C0 | M0–M1 | Confirm draft build facts, acquire/review additional Eon75/WT65-F layout definitions and provenance, prepare the existing `site/` directory/content schema, static editorial pages with labeled placeholders. |
+| C0 | M0–M1 | Flag draft build facts for owner review, acquire/review additional Eon75/WT65-F layout definitions and provenance, prepare the existing `site/` directory/content schema, static editorial pages with labeled placeholders. |
 | C1 | M3 | Index + first native-layout build pages (Zoom65, Prophet, Sonsei; selected native examples), SVG and HTML integrations using public APIs, small embed recipe. Verify responsive geometry and keyboard focus. Use placeholders where native representations are not ready. |
-| C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK and a format reference section. Label Klippe T as a native ISO example with a composite Enter until VIA at C3. Keep HMKB/Jules pending if acquisition is incomplete. Exercise independent viewers. |
+| C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK and a format reference section. Label Klippe T as a native ISO example with a composite Enter until VIA at C3. Keep HMKB and Jules pending until their reference imports are verified. Exercise independent viewers. |
 | C3 | M5 | Add remaining VIA/Vial option examples, ISO composite geometry, Planck/Lily58/MacroPad reference pages, knob and WKL cases. Verify source-specific limitations, no misleading variants. |
 | C4 | M6 | Add raster view, generate actual Keyviz static PNG/SVG thumbnails, exports page and comparison of same geometry across differently themed builds. |
 | C5 | M7 | Complete all profiles and eight fixture pages; polish editorial layout, optional reviewed photos, cross-browser consumer smoke tests, stand-alone README instructions; demonstrate static deploy without any framework/server application. |

@@ -78,6 +78,7 @@ Use the [sample layout](examples/layout.json), [map](examples/keymap.json) and [
 - [ ] **M1d · P1.4** Compare all four states below. Test a missing map, replacement, an invalid layer and an empty active layout. A rejected change leaves the previous state intact.
 - [ ] **M1e · P1.5** Verify native JSON in Node without a DOM. Malformed, ambiguous or oversized inputs return useful diagnostics.
 - [ ] **M1f · P1.6** Review [ADR-0027](adr/0027-compact-authoring.md). Expand the [four-key example](05-adapters.md#compact-authoring). Expect one layout, a 6.25u spacebar and a circular knob without inferred addresses. Check that the expanded JSON reloads unchanged.
+- [ ] **C0** [Build the catalog](../site/README.md) and review the eight profiles. Check the owner-provided details and sample labels, especially the Eon75 and fixed WT65-F references. Unverified builds can remain pending.
 - [ ] **E1** In Expo, change the compact spacebar width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`. Restore 6.25 and compare the result with hand-authored native JSON. Confirm that you could fix the problem from the message alone.
 
 | Choice | Layer | Active bodies | First key | Space position(s) |
@@ -137,7 +138,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 - [ ] **P4.3** Try explicit and automatic format selection. Submit ambiguous or incomplete input and look for a diagnostic that explains the next step. Bare KLE rows must fail cleanly. No invented geometry.
 - [ ] **P4.4** Compare the same imported scene across SVG and HTML. The WT60-D ANSI reference has 61 keys and 15 × 5 units of content. The QMK rectangular ISO Enter and native union differ at (13.625, 1.5). Only the union hits Enter. Review [known source differences](11-testing.md#source-comparisons).
 - [ ] **E4** Use the anatomy and common-scale comparison pages to inspect the ISO notch and compare two boards at the same physical scale.
-- [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify that compatible reference layouts, unconfirmed installed PCBs and missing Eon75/WT65-F inputs are labeled accurately.
+- [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify the labels for compatible reference layouts, unconfirmed installed PCBs and staged Eon75/WT65-F inputs.
 
 **Pass when** the supported subsets are documented and every unexplained geometry difference has been investigated. Logical firmware saves remain future work.
 

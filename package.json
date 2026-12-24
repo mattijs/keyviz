@@ -39,7 +39,7 @@
     "test": "vitest run",
     "stage:expo": "npm run build && node scripts/stage-expo.mjs",
     "test:browser": "npm run stage:expo && playwright test",
-    "test:fixtures": "python3 tests/fixtures/keyboards/tools/verify_fixtures.py",
+    "test:fixtures": "python3 tests/fixtures/keyboards/tools/verify_fixtures.py && python3 -m unittest discover -s site",
     "check:privacy": "node scripts/check-private.mjs",
     "lint": "oxlint --deny-warnings . && npm run format:check",
     "format": "oxfmt --write .",

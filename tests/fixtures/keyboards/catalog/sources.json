@@ -1,0 +1,72 @@
+[
+  {
+    "sourceUrl": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/evyd13/eon75/keyboard.json",
+    "repository": "qmk/qmk_firmware",
+    "revision": "aae819773be7a98e53e99aaa4a5fcb878fab2c43",
+    "sourcePath": "keyboards/evyd13/eon75/keyboard.json",
+    "blobSha": "d91e1267fbe638cc2e85cd41efccdf379b4ad6b6",
+    "sha256": "cf9312164cc67d1224bc8ce51c13b584ef0eef9fbd879055d521f253bae8fe1d",
+    "file": "eon75-qmk.json",
+    "sourceId": "qmk-eon75",
+    "license": "GPL-2.0 (upstream LICENSE; individual notices may allow later versions)",
+    "licenseFile": "LICENSES/QMK-GPL-2.0.txt",
+    "modification": "none (verbatim UTF-8 source)",
+    "reference": {
+      "qmkLayout": "LAYOUT_ansi",
+      "records": 83
+    }
+  },
+  {
+    "sourceUrl": "https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/evyd13/eon75/eon75.json",
+    "repository": "the-via/keyboards",
+    "revision": "9a9b0e35ebf2987eea28e195108d9c30ca495a32",
+    "sourcePath": "v3/evyd13/eon75/eon75.json",
+    "blobSha": "b3df3bd4a255d24af2d4e635407080d4e7c3f1a4",
+    "sha256": "97b91e912ca05a7b57f657d65be765551b738410a058e058739f5862abe93906",
+    "file": "eon75-via.json",
+    "sourceId": "via-eon75",
+    "license": "GPL-3.0 (upstream LICENSE)",
+    "licenseFile": "LICENSES/VIA-GPL-3.0.txt",
+    "modification": "none (verbatim UTF-8 source)",
+    "reference": {
+      "rows": 13,
+      "optionGroups": 4,
+      "selection": "unselected reference"
+    }
+  },
+  {
+    "sourceUrl": "https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt65_f/keyboard.json",
+    "repository": "qmk/qmk_firmware",
+    "revision": "aae819773be7a98e53e99aaa4a5fcb878fab2c43",
+    "sourcePath": "keyboards/wilba_tech/wt65_f/keyboard.json",
+    "blobSha": "b97e180fde199cbbd7dd53b7b6ac502787f6c63a",
+    "sha256": "2430a853bea86f32e7aaa7300dff4bb38a473f23bbfd7cba638daf23cc991b6f",
+    "file": "wt65-f-qmk.json",
+    "sourceId": "qmk-wt65-f",
+    "license": "GPL-2.0 (upstream LICENSE; individual notices may allow later versions)",
+    "licenseFile": "LICENSES/QMK-GPL-2.0.txt",
+    "modification": "none (verbatim UTF-8 source)",
+    "reference": {
+      "qmkLayout": "LAYOUT_65_ansi_blocker",
+      "records": 67
+    }
+  },
+  {
+    "sourceUrl": "https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/wilba_tech/wt65_f/wt65_f.json",
+    "repository": "the-via/keyboards",
+    "revision": "9a9b0e35ebf2987eea28e195108d9c30ca495a32",
+    "sourcePath": "v3/wilba_tech/wt65_f/wt65_f.json",
+    "blobSha": "09219324b81948b74946c75931e449cfafba9004",
+    "sha256": "ee41deff6b1ec80a9dc4b3617bc22e185f49fe1a95230000f29321134f3bd762",
+    "file": "wt65-f-via.json",
+    "sourceId": "via-wt65-f",
+    "license": "GPL-3.0 (upstream LICENSE)",
+    "licenseFile": "LICENSES/VIA-GPL-3.0.txt",
+    "modification": "none (verbatim UTF-8 source)",
+    "reference": {
+      "rows": 5,
+      "optionGroups": 0,
+      "selection": "unselected reference"
+    }
+  }
+]

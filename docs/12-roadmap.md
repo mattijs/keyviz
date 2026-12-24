@@ -149,7 +149,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 - Gate: install/build/test succeeds from fresh clone, 3 written spike outcomes,
   committed decision records, no speculative runtime dependencies.
-- [ ] C0 Prepare `site/` content and review Eon75 / WT65-F acquisition.
+- [x] C0 Prepare `site/` content and review Eon75 / WT65-F acquisition.
       Mark unconfirmed profiles and unavailable inputs pending. This catalog
       task does not block the M0 core gate.
 

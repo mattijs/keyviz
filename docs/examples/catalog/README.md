@@ -1,9 +1,8 @@
-# Personal collection — planning seed and research
+# Personal collection — build notes and sources
 
-This directory is source material for the planned
-[HTML catalog example](../../14-catalog-example.md), not a website already
-running. [site/boards.json](../../../site/boards.json) is the editable content seed. It is deliberately
-separate from the native layout schema and from technical test fixtures.
+The [static catalog](../../../site/README.md) uses [boards.json](../../../site/boards.json)
+as its editable content source. Keep editorial data separate from native
+layouts and technical fixtures.
 
 ## Draft configurations
 
@@ -99,18 +98,20 @@ than modifying the fixture to include personal data.
 | Profile | Geometry proposal | Status and validation |
 | --- | --- | --- |
 | Zoom65 | Current `zoom65-standard` native knob file | Already staged, Standard revision. Verify actual generation with owner; preserve independent turn and push and old VIA diagnostic. |
-| HMKB 75 | Eon75 QMK `LAYOUT_ansi` (83 records) with VIA alternative layouts | Upstream files located and inspected, not acquired into this repository yet. Confirm FRC/HRC physical case, active switches and right-column legends against HMKB plate figure. |
-| Jules | WT65-F QMK `LAYOUT_65_ansi_blocker` (67 records) and VIA fixed layout | Upstream files located and inspected; confirm fixed hot-swap versus variable solder with owner. WT65-FX offers alternate split backspace/Tsangan options. |
+| HMKB 75 | Eon75 QMK `LAYOUT_ansi` (83 records) with VIA alternative layouts | QMK and VIA pinned and verified offline. Confirm FRC/HRC physical case, active switches and right-column legends against HMKB plate figure. |
+| Jules | WT65-F QMK `LAYOUT_65_ansi_blocker` (67 records) and VIA fixed layout | QMK and VIA pinned and verified offline. Confirm fixed hot-swap versus variable solder with owner. WT65-FX offers alternate split backspace/Tsangan options. |
 | Prophet | Current `prophet-wkl` native reference and VIA | Already staged; exact WKL variant selection in fixture manifest. Confirm owner's actual top and plate. |
 | Fjell | WT60-D QMK ANSI (61), compatible VIA alternative at C3 | Already staged. Verify actual PCB, case revision and plate; use labeled sample geometry meanwhile. |
 | Klippe T | Native ISO example at C2, WT60-D VIA ISO (62) at C3 | Already staged. Sample ISO to exercise L-shaped Enter; confirm owner's actual layout. Do not claim QMK tall rectangle fully describes ISO contour. |
 | Salvation | WT60-D QMK ANSI (61) | Already staged; official compatible kit PCB. Confirm WT60-D versus hot-swap WT60-H1, actual plate and layout. |
 | Sonsei | Existing `dygma-sonsei` approximate native and synthetic keymap | Already staged. Verify exact contour with a straight-on owner photo/known pitch, if provided; no real private mappings. |
 
-The following additional sources were located and their layout structure read
-on 2026-12-15. These are **pinned acquisition leads**, not claims of finished
-adapter support. They can be staged as separate example data once license/
-provenance review and compatibility checks are complete:
+The [catalog manifest](../../../tests/fixtures/keyboards/catalog/sources.json)
+records four verbatim inputs. Run `npm run test:fixtures` to verify their
+Git blob IDs, SHA-256 checksums, source links, license paths, unique switches
+in the named QMK layouts and raw VIA row and option counts. These checks
+establish reference data for later imports. WT65-FX remains a research
+lead only. Jules uses the fixed WT65-F reference.
 
 | Source | Pinned path / recorded layout facts |
 | --- | --- |
@@ -120,13 +121,11 @@ provenance review and compatibility checks are complete:
 | [Evyd13 Eon75 — VIA](https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/evyd13/eon75/eon75.json) | 4 option groups; 13 raw rows; blob `b3df3bd4a255d24af2d4e635407080d4e7c3f1a4` |
 | [wilba.tech WT65-F — VIA](https://github.com/the-via/keyboards/blob/9a9b0e35ebf2987eea28e195108d9c30ca495a32/v3/wilba_tech/wt65_f/wt65_f.json) | fixed layout; 5 raw rows; blob `09219324b81948b74946c75931e449cfafba9004` |
 
-Record commit, file path, blob SHA, content checksum, license notice and
-selected configuration when actually collecting each source. The existing
-corpus uses pinned source attribution for QMK/VIA. The reference layouts and
-any derived variants must keep applicable licensing separate from MIT library
-code and be excluded from npm package output. Use the
-[ADR guidance](../../adr/README.md) only if acquiring a source changes
-significant project direction (this particular catalog plan is not an ADR).
+The upstream QMK and VIA licenses are stored in the
+[fixture license directory](../../../tests/fixtures/keyboards/LICENSES).
+License paths in the manifest are relative to the keyboard fixture root.
+Keep upstream inputs and any derived layouts separate from MIT library code
+and out of the private npm tarball.
 
 ### Owner data and photos to add later
 
