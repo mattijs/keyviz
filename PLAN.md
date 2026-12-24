@@ -158,7 +158,10 @@ Keep unverified board details pending.
 | M1b · P1.3 | Validated the corpus and 4,095 grid masks against a flood-fill oracle. All 24 additional malformed cases failed as expected without getter execution. Added count checks before schema validation after review. 120 tests, typecheck, lint, build, fixtures and CSP passed. |
 | M1c · P1.2 | 143 tests passed. Independently checked 32 map cases, all four paired configurations and all 560 synthetic Sonsei assignments. Scoped index keys now use layout ordinals to avoid repeating long IDs. A 2,000-key stress check passed under a 96 MiB heap limit. |
 | M1d · P1.4 | 155 tests and 500 independent seeded transitions passed. Verified four label sets, wraparound, sticky IDs, no map, conflicts and rollback. Fixed missing replacement-map validation and detached snapshot handling after review. |
-| M1e · P1.5 | In progress · Native adapters and Expo integration |
+| M1e · P1.5 | 168 tests. Verified native and ambiguous formats, strict JSON, invalid geometry and getter rejection. Added missing adapter error fallback. An isolated Node 26 consumer compiled with only ES2022 types and loaded the local tarball. See E1 for the split-space example. |
+| M1f · P1.6 | 205 tests passed, including the independent four-key golden, F01 projection, native reload, source budgets and ordered compact diagnostics. Node resolved the built subpath. E1 verified the golden and zero-width recovery in Chromium. |
+| E1 · E1 | [Compact](expo/README.md#local-preview) matched the native golden, rejected zero width at `/keys/2/w` and recovered to the same output. [Split space](expo/README.md#local-preview) revealed Backspace on Base and Delete on Navigation, preserved the previous view after `UNKNOWN_TARGET` and restored physical legends after detaching. Eight browser checks passed, covering both routes at 375px and 1280px, source copying, standalone use and recovery from missing data. The Node consumer and package exclusion also passed. |
+| C0 · C0 | In progress · Catalog preparation |
 
 ## Handoff template
 

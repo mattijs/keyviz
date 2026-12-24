@@ -1,0 +1,9 @@
+{
+  "name": "My Keyboard",
+  "keys": [
+    { "id": "esc", "x": 0, "y": 0, "label": "Esc" },
+    { "id": "q", "x": 1.5, "y": 1, "label": "Q" },
+    { "id": "space", "x": 3, "y": 4, "w": 6.25 },
+    { "id": "knob", "x": 14, "y": 0, "type": "encoder" }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-demo",
+  "name": "Synthetic example with split space and thumb",
+  "units": "u",
+  "defaultLayout": "demo",
+  "layouts": [
+    {
+      "id": "demo",
+      "name": "Demo",
+      "options": [
+        {
+          "id": "spacebar",
+          "label": "Spacebar",
+          "default": "one",
+          "choices": [
+            { "id": "one", "label": "2u" },
+            { "id": "split", "label": "Split" }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "id": "k1",
+          "kind": "key",
+          "pose": { "x": -0.5, "y": 0 },
+          "shape": { "type": "rect", "w": 1, "h": 1 },
+          "address": { "kind": "matrix", "row": 0, "col": 0 },
+          "legends": [{ "text": "Q", "anchor": "center" }]
+        },
+        {
+          "id": "k2",
+          "kind": "key",
+          "pose": { "x": 0.75, "y": 0, "angle": 15, "pivot": { "x": 0.5, "y": 0.5 } },
+          "shape": { "type": "rect-union", "rects": [
+            { "x": 0, "y": 0, "w": 1.5, "h": 1 },
+            { "x": 0.5, "y": 0.5, "w": 1, "h": 1.5 }
+          ] },
+          "address": { "kind": "matrix", "row": 0, "col": 1 },
+          "legends": [{ "text": "Enter", "anchor": "center" }]
+        },
+        {
+          "id": "space",
+          "kind": "key",
+          "pose": { "x": -0.5, "y": 2.5 },
+          "shape": { "type": "rect", "w": 2, "h": 1 },
+          "address": { "kind": "matrix", "row": 1, "col": 0 },
+          "when": { "spacebar": "one" }
+        },
+        {
+          "id": "space-left",
+          "kind": "key",
+          "pose": { "x": -0.5, "y": 2.5 },
+          "shape": { "type": "rect", "w": 1, "h": 1 },
+          "address": { "kind": "matrix", "row": 1, "col": 0 },
+          "when": { "spacebar": "split" }
+        },
+        {
+          "id": "space-right",
+          "kind": "key",
+          "pose": { "x": 0.5, "y": 2.5 },
+          "shape": { "type": "rect", "w": 1, "h": 1 },
+          "address": { "kind": "matrix", "row": 1, "col": 1 },
+          "when": { "spacebar": "split" }
+        },
+        {
+          "id": "encoder-0",
+          "kind": "encoder",
+          "pose": { "x": 3.5, "y": 0 },
+          "shape": { "type": "circle", "radius": 0.5, "center": { "x": 0.5, "y": 0.5 } },
+          "encoder": { "kind": "encoder", "index": 0 },
+          "legends": [{ "text": "Vol", "anchor": "center" }]
+        }
+      ]
+    }
+  ]
+}

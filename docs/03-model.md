@@ -239,6 +239,7 @@ the equivalent options object, e.g. `/layer` or `/appearance/colorMode`.
 | Code | Meaning |
 | --- | --- |
 | INVALID_INPUT / UNSUPPORTED_VERSION / INPUT_LIMIT | Structural, version or resource check failed |
+| AMBIGUOUS_FORMAT | Multiple adapters could accept the input. Choose a candidate by ID |
 | INVALID_SHAPE / DUPLICATE_ID | Invalid outline or repeated scoped identity |
 | UNKNOWN_LAYOUT / UNKNOWN_OPTION / UNKNOWN_LAYER | Unknown named layout, option or choice, or layer ID |
 | INCOMPATIBLE_KEYMAP / UNKNOWN_TARGET | Wrong document or selected layout, or undeclared target |

@@ -1,8 +1,8 @@
 # 08 — Public API, integration and lifecycle
 
-Proposed TypeScript contract; names may evolve until the 0.1 milestone. Use ES
-modules from one package with subpath exports. All example types are design
-sketches until implementation and docs tests exist.
+The [M1 API guide](m1.md) covers the implemented subset. The remaining
+contracts in this document describe the target for the internal 0.1 milestone.
+Use ES modules from one package with subpath exports.
 
 See [controls](15-controls.md) and [appearance](16-theming.md). Examples
 are independent and assume validated inputs unless demonstrating parsing.

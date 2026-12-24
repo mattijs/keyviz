@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expand a compact layout · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+</head>
+<body>
+  <main>
+    <p class="kicker">Layouts</p>
+    <h1>Expand a compact layout</h1>
+    <p>Write four bodies with absolute coordinates in keyboard units. <code>parseCompact</code> expands them into one native layout, with a 6.25u spacebar and a circular encoder.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Author a layout</h2>
+        <form id="editor">
+          <label for="compact-input">Compact JSON</label>
+          <p role="alert" id="error"></p>
+          <textarea id="compact-input" aria-describedby="instructions error" rows="12" spellcheck="false" disabled></textarea>
+        </form>
+        <div class="actions">
+          <button type="submit" form="editor" class="primary" disabled>Expand layout</button>
+          <button type="button" id="zero-width" disabled>Try zero width</button>
+          <button type="button" id="reset" disabled>Reset</button>
+        </div>
+        <p id="instructions">Edit the spacebar width and expand again. Reset restores the sample.</p>
+      </section>
+      <section class="panel" aria-labelledby="output-title">
+        <div class="bar">
+          <h2 id="output-title">Native JSON</h2>
+          <span class="tag">Schema v1</span>
+        </div>
+        <p id="summary" role="status">Loading the starting layout…</p>
+        <pre tabindex="0" aria-label="Expanded native JSON"><code id="expanded"></code></pre>
+        <details>
+          <summary>Current configuration</summary>
+          <pre tabindex="0" aria-label="Current layout configuration"><code id="configuration"></code></pre>
+        </details>
+      </section>
+    </div>
+    <p><code>parseNative</code> reloads the expansion to verify the JSON before you save it. Use native JSON for addresses, rotations or layout options.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../keymaps/split-space/">Keymaps and variants</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/05-adapters.md#compact-authoring">Compact authoring contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

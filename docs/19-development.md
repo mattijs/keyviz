@@ -102,8 +102,11 @@ reserves internal `0.1` for the M7 acceptance gate. The accepted
 [privacy decision](adr/0019-private-package.md) keeps builds and tarballs local.
 
 TypeScript emits unbundled ESM and declarations from `src/` into `dist/`. The
-package build has no DOM, Node or fixture types. The build scaffolds the root
-module with an empty export map until library entry points are implemented.
+package build has no DOM, Node or fixture types. The [M1 API](m1.md) exposes three subpaths, `keyviz/core`,
+`keyviz/adapters` and `keyviz/adapters/compact`. There is no root import.
+The native JSON schemas ship alongside the compiled library. Ajv and
+json-schema-to-typescript run locally during generation. The generated
+validators run without loading either development tool at runtime.
 Vite runs and builds the standalone playground under `examples/playground/`.
 The playground build, fixtures, Expo and the catalog sit outside the package
 file allowlist.

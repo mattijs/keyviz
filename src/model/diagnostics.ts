@@ -65,6 +65,8 @@ export class Diagnostics {
   private readonly failures: Entry[] = [];
   private readonly warnings: Entry[] = [];
 
+  constructor(private readonly mapPath?: (path: Path) => Path) {}
+
   error(code: string, path: Path, message: string): void {
     this.add(this.failures, code, path, message, "error");
   }
@@ -80,6 +82,7 @@ export class Diagnostics {
     message: string,
     severity: Severity,
   ): void {
+    if (this.mapPath) path = this.mapPath(path);
     const last = entries.at(-1);
     if (
       entries.length === maxDiagnostics &&
@@ -94,6 +97,15 @@ export class Diagnostics {
       const middle = Math.floor((start + end) / 2);
       if (comparePaths(path, entries[middle]!.path) < 0) end = middle;
       else start = middle + 1;
+    }
+    // Several generated fields can report the same problem at one source field.
+    if (this.mapPath) {
+      for (let i = start - 1; i >= 0; i--) {
+        const entry = entries[i]!;
+        if (comparePaths(path, entry.path) !== 0) break;
+        if (entry.value.code === code && entry.value.message === message)
+          return;
+      }
     }
     entries.splice(start, 0, {
       path,

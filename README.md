@@ -2,12 +2,10 @@
 
 Keyboard Visualizer
 
-Keyviz is a planned, framework-independent library for turning diverse keyboard
-layout files into interactive browser visualizations and static images. A single
-normalized physical model feeds SVG, HTML/CSS and Canvas-based raster renderers.
-
-The development scaffold is available. The runtime library and keyboard
-renderers are still planned.
+Keyviz reads keyboard layouts and keymaps in JavaScript and TypeScript.
+Load a native v1 document or expand a small compact layout, then try
+different physical options and logical layers. M1 returns structured data.
+Geometry, interactive keyboard views and image export are later milestones.
 
 **Package policy.** The repository is public. The Keyviz package stays
 private and is built locally. There is no registry publication step.
@@ -23,7 +21,21 @@ Open the URL printed by Vite and choose **Check package privacy** to verify
 the playground configuration. The [development guide](docs/19-development.md)
 covers fnm, dependency version limits, the exact CI setup and Chromium.
 
-To browse the planned examples, [stage Expo](expo/README.md#local-preview).
+For the working examples, [stage Expo](expo/README.md#local-preview).
+After `npm run build`, try the compact parser in Node from the repository root.
+
+```js
+import { parseCompact } from "keyviz/adapters/compact";
+
+const result = parseCompact({
+  name: "One key",
+  keys: [{ id: "esc", x: 0, y: 0, label: "Esc" }],
+});
+console.log(result.ok ? result.value.layouts[0] : result.diagnostics);
+```
+
+See the [M1 API guide](docs/m1.md) for native JSON, validation and state changes.
+
 The [M0 reports](docs/research/trials/README.md) include separate instructions
 for reproducing the parser, renderer and schema experiments.
 
@@ -34,7 +46,7 @@ and [implementation roadmap](docs/12-roadmap.md). The full documentation index
 is in [docs/README.md](docs/README.md). Significant design decisions and their
 rationale are documented in the [ADRs](docs/adr/README.md).
 
-Start implementation planning with the [early assignments](docs/12-roadmap.md#early-assignments)
+Follow the [early assignments](docs/12-roadmap.md#early-assignments)
 and [expected examples](docs/11-testing.md#first-contract-cases).
 The [controls](docs/15-controls.md) and [theming](docs/16-theming.md)
 specifications show how an application can own its UI. Review the
@@ -45,8 +57,8 @@ before implementing interactive views.
 
 Three consumers serve different purposes.
 
-- [Expo](expo/README.md) has a searchable topic index. Runnable examples start at E1.
+- [Expo](expo/README.md) shows compact authoring, keymaps and split spacebars.
 - The [personal keyboard catalog](site/README.md) demonstrates a collection site.
-- The [playground](docs/08-api.md#playground) helps developers inspect inputs and debug rendering.
+- The [playground](docs/08-api.md#playground) currently checks the private package configuration.
 
 The project is licensed under [MIT](LICENSE).

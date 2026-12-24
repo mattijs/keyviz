@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch layers and split the spacebar · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+</head>
+<body>
+  <main>
+    <p class="kicker">Keymaps</p>
+    <h1>Switch layers and split the spacebar</h1>
+    <p>Load a native layout and keymap. Base starts with four active bodies and a single 2u spacebar. Split the spacebar to reveal Backspace, then choose Navigation to see Delete.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="controls-title">
+        <h2 id="controls-title">Choose a configuration</h2>
+        <div class="actions pickers">
+          <div>
+            <label for="layer">Layer</label>
+            <select id="layer" disabled><option value="" disabled>No keymap</option></select>
+          </div>
+          <div>
+            <label for="spacebar">Spacebar</label>
+            <select id="spacebar" disabled></select>
+          </div>
+        </div>
+        <p>Bindings for hidden bodies stay in the map. Detach the map to see the layout’s own legends.</p>
+        <div class="actions">
+          <button type="button" class="primary" id="map" disabled>Detach keymap</button>
+          <button type="button" id="invalid-target" disabled>Try invalid target</button>
+          <button type="button" id="reset" disabled>Reset</button>
+        </div>
+        <p role="alert" id="error"></p>
+        <details>
+          <summary>Current configuration</summary>
+          <pre tabindex="0" aria-label="Current keymap configuration"><code id="configuration"></code></pre>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="output-title">
+        <h2 id="output-title">Resolved bodies</h2>
+        <p id="status" role="status">Loading the layout and keymap…</p>
+        <table aria-labelledby="output-title">
+          <thead>
+            <tr><th scope="col">Body</th><th scope="col">Legends</th><th scope="col">Binding</th></tr>
+          </thead>
+          <tbody id="bodies"></tbody>
+        </table>
+        <details>
+          <summary>Accessible names and encoder actions</summary>
+          <dl id="accessible-names"></dl>
+        </details>
+      </section>
+    </div>
+    <p><code>parseLayout</code> and <code>parseKeymap</code> read the paired files. <code>reduceState</code> updates the snapshot and <code>resolveView</code> provides the ordered bodies and actions. This example shows the data before rendering.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../layouts/compact/">Compact authoring</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/03-model.md#binding-resolution">Keymap contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

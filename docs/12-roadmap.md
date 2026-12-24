@@ -55,7 +55,7 @@ the built core before a renderer is available. Keep browser code in Expo.
 - [x] **E0 · M0** — After M0a, define the [static shell](../expo/README.md#local-preview), topic index, route and
       source conventions, local staging command and a browser smoke test for
       the index. Verify package exclusion. No simulated library behavior.
-- [ ] **E1 · M1** — Load native layout and keymap JSON through built exports.
+- [x] **E1 · M1** — Load native layout and keymap JSON through built exports.
       Show valid output, initial layer selection, a malformed example with
       its diagnostic path and recovery. Compare explicit compact expansion
       with native output, set space width to zero, then correct it.
@@ -163,9 +163,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       schema version and migration entry.
 - [x] P1.4 Implement defaultViewState and variant selection resolution (no
       geometry yet), explicit layer validation. Add geometry-only mapping.
-- [ ] P1.5 Native adapter and registry/detection contract; strict JSON decode,
+- [x] P1.5 Native adapter and registry/detection contract; strict JSON decode,
       input size and diagnostic handling, synthetic examples.
-- [ ] P1.6 Add explicit `parseCompact` in `keyviz/adapters/compact`.
+- [x] P1.6 Add explicit `parseCompact` in `keyviz/adapters/compact`.
       Validate the expansion through the native pipeline. Keep auto detection
       and native parsing strict. Test literal labels, encoder bodies and
       failures at the original compact paths without adding a dependency.

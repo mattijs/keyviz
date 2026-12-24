@@ -23,7 +23,7 @@ const defaultLimits = {
 export type SemanticLimits = typeof defaultLimits;
 export type ValidationLimits = InputLimits & SemanticLimits;
 
-function resolveLimits(
+export function resolveSemanticLimits(
   options: Partial<ValidationLimits>,
 ): Result<SemanticLimits> {
   const limits = { ...defaultLimits };
@@ -68,8 +68,8 @@ function readPath(root: unknown, pointer: string): (string | number)[] {
 function structuralDiagnostics(
   input: unknown,
   errors: readonly StructuralError[],
+  diagnostics: Diagnostics,
 ): Result<never> {
-  const diagnostics = new Diagnostics();
   for (const [index, error] of errors.entries()) {
     const { keyword, params } = error;
     // Ajv also emits the failed ID constraint from the propertyNames subschema.
@@ -115,11 +115,37 @@ export function readNative<T>(
     diagnostics: Diagnostics,
   ) => void,
 ): Result<{ document: T; limits: SemanticLimits }> {
-  const resolved = resolveLimits(options);
+  const resolved = resolveSemanticLimits(options);
   if (!resolved.ok) return resolved;
   const prepared = readInput(input, options);
   if (!prepared.ok) return prepared;
-  const { value } = prepared;
+  const checked = validateDetachedNative(
+    prepared.value,
+    resolved.value,
+    schema,
+    checkLimits,
+  );
+  return checked.ok
+    ? {
+        ok: true,
+        value: { document: checked.value, limits: resolved.value },
+        diagnostics: checked.diagnostics,
+      }
+    : checked;
+}
+
+/** Validate a detached JSON tree whose source has already passed readInput. */
+export function validateDetachedNative<T>(
+  value: unknown,
+  limits: SemanticLimits,
+  schema: StructuralValidator<T>,
+  checkLimits: (
+    input: unknown,
+    limits: SemanticLimits,
+    diagnostics: Diagnostics,
+  ) => void,
+  diagnostics = new Diagnostics(),
+): Result<T> {
   if (
     typeof value === "object" &&
     value !== null &&
@@ -131,28 +157,20 @@ export function readNative<T>(
       Number.isInteger(schemaVersion) &&
       schemaVersion !== 1
     ) {
-      return {
-        ok: false,
-        diagnostics: [
-          diagnostic(
-            "UNSUPPORTED_VERSION",
-            ["schemaVersion"],
-            "Use native schema version 1.",
-          ),
-        ],
-      };
+      diagnostics.error(
+        "UNSUPPORTED_VERSION",
+        ["schemaVersion"],
+        "Use native schema version 1.",
+      );
+      return { ok: false, diagnostics: diagnostics.errors() };
     }
   }
-  const diagnostics = new Diagnostics();
-  checkLimits(value, resolved.value, diagnostics);
+  checkLimits(value, limits, diagnostics);
   const bounded = diagnostics.result(value);
   if (!bounded.ok) return bounded;
-  if (!schema(value)) return structuralDiagnostics(value, schema.errors ?? []);
-  return {
-    ok: true,
-    value: { document: value, limits: resolved.value },
-    diagnostics: [],
-  };
+  if (!schema(value))
+    return structuralDiagnostics(value, schema.errors ?? [], diagnostics);
+  return { ok: true, value, diagnostics: bounded.diagnostics };
 }
 
 export function addId(

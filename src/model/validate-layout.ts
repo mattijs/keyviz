@@ -10,6 +10,7 @@ import {
   CountBudget,
   readNative,
   record,
+  validateDetachedNative,
 } from "./native-validation.js";
 import type { SemanticLimits, ValidationLimits } from "./native-validation.js";
 import { hasSimpleRectUnion, isSimplePolygon } from "./outlines.js";
@@ -311,11 +312,31 @@ export function validateLayout(
     checkLayoutLimits,
   );
   if (!native.ok) return native;
-  const {
-    document,
-    limits: { maxCoordinate },
-  } = native.value;
-  const diagnostics = new Diagnostics();
+  return checkLayoutSemantics(native.value.document, native.value.limits);
+}
+
+export function validateDetachedLayout(
+  input: unknown,
+  limits: SemanticLimits,
+  diagnostics: Diagnostics,
+): Result<LayoutDocument> {
+  const native = validateDetachedNative(
+    input,
+    limits,
+    validateLayoutStructure,
+    checkLayoutLimits,
+    diagnostics,
+  );
+  return native.ok
+    ? checkLayoutSemantics(native.value, limits, diagnostics)
+    : native;
+}
+
+function checkLayoutSemantics(
+  document: LayoutDocument,
+  { maxCoordinate }: SemanticLimits,
+  diagnostics = new Diagnostics(),
+): Result<LayoutDocument> {
   const layoutIds = new Set<string>();
   for (const [index, layout] of document.layouts.entries()) {
     const path = ["layouts", index];
