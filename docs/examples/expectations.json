@@ -43,6 +43,18 @@
     ],
     "export": {"pixelsPerUnit": 120, "width": 636, "height": 456}
   },
+  "scene": {
+    "background": {"light": "#F5F6F8", "dark": "#15191F"},
+    "k1Boxes": [
+      {"x": 0.365, "y": 0.365, "w": 0.27, "h": 0.27},
+      {"x": 0.365, "y": 0.635, "w": 0.27, "h": 0.27}
+    ],
+    "k2Box": {"x": 0.06, "y": 0.06, "w": 1.38, "h": 0.88},
+    "k1Paint": {
+      "fill": "#FFFFFF", "stroke": "#536276", "text": "#202630", "strokeWidth": 0.02,
+      "radius": 0.07, "inset": 0.035, "bevel": 0, "focus": "#1243AD", "selected": "#922D00"
+    }
+  },
   "viewport": {
     "spacebar": "split",
     "hostCssPx": [530, 380],

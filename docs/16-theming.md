@@ -123,7 +123,8 @@ stroke width 0.02, legend padding 0.06, font size 0.20 and bevel 0.055.
 Use system sans-serif with a pinned local test font in visual tests.
 Flat style uses zero bevel. Keycap style shows a lower edge and raised face
 on rectangles and circles. Use a flat, continuous contour on irregular shapes
-until offsets are proven. Keep all decoration inside the outline in 0.1.
+with zero radius, inset and bevel until offsets are proven. Keep all decoration
+inside the outline in 0.1.
 Clamp inset, stroke, padding and bevel to available space so sizes never go
 negative. Clamp radius to half the smaller remaining face dimension.
 A 1u square at default flat settings has a 0.93u face and a 0.81u inner

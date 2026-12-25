@@ -181,9 +181,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       S04 spike; preserve stepped visual metadata; golden ISO Enter tests.
 - [x] P2.3 Resolve active element geometry, world bounds, inverse matrices and
       board viewport fit/negative positions. Picking by actual shapes and z-order.
-- [ ] P2.4 Scene compiler, layout binding resolution, semantic label boxes,
+- [x] P2.4 Scene compiler, layout binding resolution, semantic label boxes,
       flat theme paint, padding and optional inert decals/blockers.
-- [ ] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
+- [x] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
       nondefault pivot, stable ID/order, mapping and view selection.
 - [ ] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
       Use F28–F29, including the shared-edge filter case.

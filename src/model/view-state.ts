@@ -148,12 +148,14 @@ function configure(
   choices: ViewState["choices"],
   keymap: Keymap | undefined,
 ): Configuration {
-  const elements = physical.elements.filter(
-    ({ when }) =>
-      !when ||
-      Object.entries(when).every(
-        ([option, choice]) => choices[option] === choice,
-      ),
+  const elements = Object.freeze(
+    physical.elements.filter(
+      ({ when }) =>
+        !when ||
+        Object.entries(when).every(
+          ([option, choice]) => choices[option] === choice,
+        ),
+    ),
   );
   const interactiveIds = new Set(
     elements
@@ -487,6 +489,16 @@ function accessibleName(
 }
 
 export function resolveView(input: KeyboardState): ResolvedView {
+  return resolveActiveView(input).view;
+}
+
+/** Use the same validated bodies and bindings for inspection and scene compilation. */
+export function resolveActiveView(input: KeyboardState): {
+  readonly layout: Layout;
+  readonly id: string;
+  readonly bodies: readonly Body[];
+  readonly view: ResolvedView;
+} {
   const current = own(input);
   const { state } = current;
   const configuration = configurations.get(current)!;
@@ -516,5 +528,10 @@ export function resolveView(input: KeyboardState): ResolvedView {
       ...(turn ? { turn } : {}),
     };
   });
-  return deepFreeze({ elements, diagnostics: configuration.diagnostics });
+  return {
+    layout: current.layout,
+    id: state.layout,
+    bodies: configuration.elements,
+    view: deepFreeze({ elements, diagnostics: configuration.diagnostics }),
+  };
 }

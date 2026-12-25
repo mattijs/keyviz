@@ -45,6 +45,7 @@ interface SceneElement {
   highlightIds: readonly Id[]; // all matching groups in declaration order
   highlightLabels: readonly string[]; // same order, accessible descriptions
   paint: Paint;
+  faceHints?: { nub?: boolean; stepped?: boolean; ghost?: boolean };
   accessibleName: string;
   selected: boolean;
   pressed: boolean;
@@ -87,6 +88,8 @@ All dimensions are in u. A view receives resolved colors and local boxes.
 The outline is the physical pick region. Effects and legends use a separate
 visual face clipped to it. No backend consults firmware data or host CSS to
 compute bounds or role colors.
+Physical face hints carry the source nub, step and ghost flags into the scene
+for styling. They do not affect the outline or whether an element is interactive.
 
 ## Legend precedence
 
@@ -111,17 +114,25 @@ legend exists. Split that band into equal thirds. For top legends align
 each anchor to its row and column in the remaining region. A lone center
 label may use the whole top region. With several occupied top anchors use
 a 3×3 grid. Within a slot use input order, split literal newlines, and show
-at most two lines centered vertically with 1.2× font-size spacing. Align
-left, center or right by column. Clip overflow to the box and face.
+at most two lines centered vertically with 1.2× font-size spacing. Each
+retained line receives its own box with `maxLines` set to 1. If the lines are
+taller than the slot, divide the slot proportionally by font size and clip
+overflow. Align left, center or right by column. Clip to the box and face.
 For a rect-union use the first rectangle for the legend region. For circles
-use an inscribed square. For simple polygons clip the bounding-box grid
-to the contour. Test thin concavities explicitly. Use textContent or
+use an inscribed square within the inset face. For simple polygons clip the
+bounding-box grid to the contour. Test thin concavities explicitly. Use textContent or
 Canvas fillText. Keep Unicode and full names even when clipping.
 At first use common system fonts, browser may measure differently. Introduce
 explicit font measurement service only if deterministic wrap/truncation cannot
 be achieved otherwise. No promise of pixel-identical font rendering across
 platforms. Export waits for selected local font readiness or uses fallback and
 reports it. Do not bundle third-party fonts without rights.
+
+For the [walkthrough expectations](examples/expectations.json), the unit
+square's inner origin is 0.035u inset plus 0.06u legend padding. Its remaining
+width is 0.81u, giving 0.27u cells for Q and Ctrl. The ISO key's first rectangle
+is 1.5u × 1u. Its flat contour has zero face inset, so subtracting 0.06u on
+each edge leaves a 1.38u × 0.88u center box.
 
 ## Appearance
 
