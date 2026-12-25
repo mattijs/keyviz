@@ -1,6 +1,6 @@
 import { diagnostic, KeyvizError } from "../model/diagnostics.js";
 import type { Path } from "../model/diagnostics.js";
-import { deepFreeze } from "../model/immutable.js";
+import { deepFreeze, sameData } from "../model/immutable.js";
 import type { DeepReadonly } from "../model/immutable.js";
 import { readInput } from "../model/input.js";
 import type { LayoutDocument } from "../model/types.js";
@@ -230,22 +230,12 @@ function overrides(
   });
 }
 
-export function resolveAppearance(
-  layout: DeepReadonly<LayoutDocument>,
-  input?: AppearanceInput,
-  systemMode: Mode = "light",
-): AppearanceSnapshot {
+function appearanceFields(
+  input: AppearanceInput | undefined,
+  restore: boolean,
+): Record<string, unknown> {
   const path = ["appearance"];
-  if (systemMode !== "light" && systemMode !== "dark")
-    reject(["systemMode"], "Choose a light or dark system mode.");
-  if (input === undefined)
-    return deepFreeze({
-      theme: themes.default,
-      style: "flat",
-      colorMode: "light",
-      resolvedColorMode: "light",
-      overrides: [],
-    });
+  if (input === undefined) return {};
   object(input, path);
   const decoded = readInput(input);
   if (!decoded.ok)
@@ -256,13 +246,28 @@ export function resolveAppearance(
         path: `/appearance${path ?? ""}`,
       })),
     );
-  const values = object(decoded.value, path, [
+  return object(decoded.value, path, [
     "theme",
     "style",
     "colorMode",
     "overrides",
+    ...(restore ? ["resolvedColorMode"] : []),
   ]);
-  const { style = "flat", colorMode = "light" } = values;
+}
+
+function completeAppearance(
+  layout: DeepReadonly<LayoutDocument>,
+  values: Record<string, unknown>,
+  systemMode: Mode,
+  current?: AppearanceSnapshot,
+): AppearanceSnapshot {
+  const path = ["appearance"];
+  if (systemMode !== "light" && systemMode !== "dark")
+    reject(["systemMode"], "Choose a light or dark system mode.");
+  const {
+    style = current?.style ?? "flat",
+    colorMode = current?.colorMode ?? "light",
+  } = values;
   if (style !== "flat" && style !== "keycap")
     reject([...path, "style"], "Choose flat or keycap style.");
   if (colorMode !== "light" && colorMode !== "dark" && colorMode !== "system")
@@ -270,17 +275,41 @@ export function resolveAppearance(
       [...path, "colorMode"],
       "Choose a light, dark or system color mode.",
     );
-  return deepFreeze({
+  const next: AppearanceSnapshot = {
     theme:
       values.theme === undefined
-        ? themes.default
+        ? (current?.theme ?? themes.default)
         : theme(values.theme, [...path, "theme"]),
     overrides:
       values.overrides === undefined
-        ? []
+        ? (current?.overrides ?? [])
         : overrides(values.overrides, [...path, "overrides"], layout),
     style,
     colorMode,
     resolvedColorMode: colorMode === "system" ? systemMode : colorMode,
-  });
+  };
+  return current && sameData(next, current) ? current : deepFreeze(next);
+}
+
+export function resolveAppearance(
+  layout: DeepReadonly<LayoutDocument>,
+  input?: AppearanceInput,
+  systemMode: Mode = "light",
+  current?: AppearanceSnapshot,
+): AppearanceSnapshot {
+  return completeAppearance(
+    layout,
+    appearanceFields(input, false),
+    systemMode,
+    current,
+  );
+}
+
+/** Restore appearance from scene input or a saved state, recomputing its effective mode. */
+export function restoreAppearance(
+  layout: DeepReadonly<LayoutDocument>,
+  input?: AppearanceInput,
+  systemMode: Mode = "light",
+): AppearanceSnapshot {
+  return completeAppearance(layout, appearanceFields(input, true), systemMode);
 }

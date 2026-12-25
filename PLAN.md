@@ -194,7 +194,7 @@ M4–M5.
 
 ## M2 handoff
 
-**Assignment** · M2g · P2.8, host-owned state and replay.
+**Assignment** · E2 · Public exports, Expo inspector and maintainer walkthrough.
 
 GPT-6.2 Sol (high) implements each assignment. The coordinator independently
 reviews the changes and reruns the checks. E2 exercises the built public
@@ -213,6 +213,8 @@ exports before maintainer review. No registry publication or DOM renderer.
 **M2e · P2.6** · F28–F29 now preserve the shared edge when zoomed and filtered. Independent checks first caught 93 boundary failures across 500 host sizes and two more with a separately calculated anchor. Corrected midpoint alignment and pan rounding. All 12,072 boundary, nearby and anchor probes now pass, along with all 277 unit tests, privacy, lint, typecheck, build and fixtures.
 
 **M2f · P2.7** · Verified F30 and F31 and 88 extra query and priority comparisons across all paired views. A disabled border initially hid the dashed highlight. The fallback now works for rectangles, the ISO key and the encoder. All 291 tests, privacy, types, lint, build, fixtures and 12,072 viewport checks passed.
+
+**M2g · P2.8** · The host half of F34 passed all 297 unit tests and the same Node checks. Replayed 1,000 additional transitions including 260 no-ops and 141 rejected patches. Nine historical states recompiled unchanged after caller edits. Final assertions passed on rerun. E2 connects this implementation to the public entries. The controller comparison belongs to M3.
 
 ## Handoff template
 

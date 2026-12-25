@@ -48,6 +48,13 @@ function body(scene: Scene, id: string) {
   return scene.elements.find((element) => element.id === id)!;
 }
 
+function withGroups(
+  input: ReturnType<typeof state>,
+  highlights: readonly Highlight[],
+) {
+  return { ...input, state: { ...input.state, highlights } };
+}
+
 test("F30 keeps ordered groups, descriptions, winning paint and independent selection", () => {
   let current = state();
   current = reduceState(current, { type: "select", ids: ["k2"] });
@@ -55,7 +62,7 @@ test("F30 keeps ordered groups, descriptions, winning paint and independent sele
   const appearance = {
     overrides: [{ layout: "demo", id: "k2", fill: "#777777", text: "#777777" }],
   };
-  const base = compileScene({ ...current, highlights: groups, appearance });
+  const base = compileScene({ ...withGroups(current, groups), appearance });
   const baseline = compileScene({ ...current, appearance });
   expect(geometry(base)).toEqual(geometry(baseline));
   expect(baseline.diagnostics).toEqual([
@@ -88,11 +95,10 @@ test("F30 keeps ordered groups, descriptions, winning paint and independent sele
   });
 
   const navigation = reduceState(current, { type: "setLayer", layer: "nav" });
-  const nav = compileScene({ ...navigation, highlights: groups });
+  const nav = compileScene(withGroups(navigation, groups));
   expect(body(nav, "k2")).toMatchObject(expected.highlights.navigationK2);
   const dark = compileScene({
-    ...navigation,
-    highlights: groups,
+    ...withGroups(navigation, groups),
     appearance: { colorMode: "dark" },
   });
   expect(body(dark, "k2").paint).toMatchObject(
@@ -100,8 +106,7 @@ test("F30 keeps ordered groups, descriptions, winning paint and independent sele
   );
   expect(geometry(dark)).toEqual(geometry(base));
   const cleared = compileScene({
-    ...navigation,
-    highlights: [],
+    ...withGroups(navigation, []),
     appearance: { colorMode: "dark" },
   });
   expect(body(cleared, "k2")).toMatchObject({
@@ -123,12 +128,11 @@ test.each(expected.bindingQueries)(
     });
     const view = reduceState(variant, { type: "setLayer", layer });
     const binding = query as BindingQuery;
-    const scene = compileScene({
-      ...view,
-      highlights: [
+    const scene = compileScene(
+      withGroups(view, [
         { id: "query", label: "Query", style: "shortcut", query: binding },
-      ],
-    });
+      ]),
+    );
     const matches = findKeysByBinding(scene, binding);
     expect(matches).toEqual(ids);
     expect(Object.isFrozen(matches)).toBe(true);
@@ -146,7 +150,7 @@ test("physical groups retain declared inactive members and deduplicate caller ke
   const highlights: Highlight[] = [
     { id: "dormant", label: "Right space", style: "shortcut", keys },
   ];
-  const one = compileScene({ ...original, highlights });
+  const one = compileScene(withGroups(original, highlights));
   expect(body(one, "k1").highlightIds).toEqual(["dormant"]);
   expect(one.elements.some(({ id }) => id === "space-right")).toBe(false);
   const split = reduceState(original, {
@@ -154,7 +158,7 @@ test("physical groups retain declared inactive members and deduplicate caller ke
     option: "spacebar",
     choice: "split",
   });
-  const activated = compileScene({ ...split, highlights });
+  const activated = compileScene(withGroups(split, highlights));
   expect(body(activated, "space-right").highlightIds).toEqual(["dormant"]);
   keys.push("k2");
   expect(body(activated, "k2").highlightIds).toEqual([]);
@@ -170,8 +174,7 @@ test("highlight markers stay visible with zero base stroke and clamp to a narrow
   tiny.shape = { type: "rect", w: 0.04, h: 0.1 };
   const theme = { ...themes.default, metrics: { strokeWidth: 0 } };
   const scene = compileScene({
-    ...state(parsed.value),
-    highlights: groups,
+    ...withGroups(state(parsed.value), groups),
     appearance: { theme },
   });
   const ordinary = body(scene, "k2");
@@ -284,10 +287,7 @@ test("group validation rejects malformed, duplicate, noninteractive and cross-la
   ] as const;
   for (const [highlights, path] of examples) {
     expect(() =>
-      compileScene({
-        ...original,
-        highlights: highlights as readonly Highlight[],
-      }),
+      compileScene(withGroups(original, highlights as readonly Highlight[])),
     ).toThrow(
       expect.objectContaining({
         code: "INVALID_HIGHLIGHT",
@@ -302,7 +302,7 @@ test("group validation rejects malformed, duplicate, noninteractive and cross-la
     [otherLayout, "negative-key"],
   ] as const) {
     expect(() =>
-      compileScene({ ...current, highlights: [{ ...good, keys: [id] }] }),
+      compileScene(withGroups(current, [{ ...good, keys: [id] }])),
     ).toThrow(
       expect.objectContaining({
         code: "INVALID_HIGHLIGHT",
@@ -326,7 +326,10 @@ test("custom styles must be own names in both palettes and a rejected replacemen
   const highlights = [
     { id: "custom", label: "Custom", style: "toString", keys: ["k2"] },
   ];
-  const configured = { ...original, appearance: { theme }, highlights };
+  const configured = {
+    ...withGroups(original, highlights),
+    appearance: { theme },
+  };
   const before = compileScene(configured);
   expect(body(before, "k2").paint).toMatchObject(swatch);
   expect(() =>
@@ -337,7 +340,7 @@ test("custom styles must be own names in both palettes and a rejected replacemen
   ).toThrow(expect.objectContaining({ code: "INVALID_APPEARANCE" }));
   expect(compileScene(configured)).toEqual(before);
   expect(
-    compileScene({ ...original, highlights: [] }).elements.every(
+    compileScene(withGroups(original, [])).elements.every(
       ({ highlightIds }) => highlightIds.length === 0,
     ),
   ).toBe(true);

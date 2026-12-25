@@ -2,7 +2,7 @@ import { indexBindings, resolveBindings } from "./bindings.js";
 import type { BindingIndex, ResolvedBindings } from "./bindings.js";
 import { diagnostic, KeyvizError } from "./diagnostics.js";
 import type { Diagnostic, Path, Result } from "./diagnostics.js";
-import { deepFreeze } from "./immutable.js";
+import { deepFreeze, sameData } from "./immutable.js";
 import type { DeepReadonly } from "./immutable.js";
 import type {
   Binding,
@@ -261,7 +261,7 @@ export function defaultViewState(layout: Layout, keymap?: Keymap): ViewState {
     .state;
 }
 
-function own(current: KeyboardState): KeyboardState {
+export function ownModelState(current: KeyboardState): KeyboardState {
   if (configurations.has(current)) return current;
   if (
     !current?.state ||
@@ -271,6 +271,18 @@ function own(current: KeyboardState): KeyboardState {
     reject("INVALID_INPUT", ["state"], "Supply a view state object.");
   }
   return prepare(current, current.state);
+}
+
+/** Share derived bindings with an immutable extension of the same model snapshot. */
+export function shareModelConfiguration(
+  extension: KeyboardState,
+  source: KeyboardState,
+): void {
+  configurations.set(extension, configurations.get(ownModelState(source))!);
+}
+
+export function activePhysicalLayout(input: KeyboardState): Physical {
+  return configurations.get(ownModelState(input))!.physical;
 }
 
 function keepActive(state: ViewState, active: ReadonlySet<string>): ViewState {
@@ -287,27 +299,6 @@ function keepActive(state: ViewState, active: ReadonlySet<string>): ViewState {
   if (next.focused !== undefined && !active.has(next.focused))
     delete next.focused;
   return next;
-}
-
-function sameData(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (
-    a === null ||
-    b === null ||
-    typeof a !== "object" ||
-    typeof b !== "object" ||
-    Array.isArray(a) !== Array.isArray(b)
-  )
-    return false;
-  const keys = Object.keys(a);
-  const left = a as Record<string, unknown>;
-  const right = b as Record<string, unknown>;
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every(
-      (key) => Object.hasOwn(right, key) && sameData(left[key], right[key]),
-    )
-  );
 }
 
 function checkId(id: string, path: Path, configuration: Configuration): void {
@@ -335,7 +326,7 @@ export function reduceState(
   input: KeyboardState,
   action: Action,
 ): KeyboardState {
-  const current = own(input);
+  const current = ownModelState(input);
   const configuration = configurations.get(current)!;
   const { layout, keymap, state } = current;
   if (!action || typeof action !== "object")
@@ -500,7 +491,7 @@ export function resolveActiveView(input: KeyboardState): {
   readonly bodies: readonly Body[];
   readonly view: ResolvedView;
 } {
-  const current = own(input);
+  const current = ownModelState(input);
   const { state } = current;
   const configuration = configurations.get(current)!;
   const bindings =

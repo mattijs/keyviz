@@ -1,9 +1,7 @@
-import { resolveAppearance } from "../appearance/appearance.js";
-import type { AppearanceInput } from "../appearance/appearance.js";
+import { restoreAppearance } from "../appearance/appearance.js";
 import { resolveHighlights } from "../appearance/highlights.js";
-import type { Highlight } from "../appearance/highlights.js";
 import { referenceMetrics } from "../appearance/theme.js";
-import type { Color, Mode } from "../appearance/theme.js";
+import type { Color } from "../appearance/theme.js";
 import type { Bounds } from "../geometry/bounds.js";
 import { resolveGeometry } from "../geometry/resolve.js";
 import type { GeometryElement } from "../geometry/resolve.js";
@@ -12,10 +10,8 @@ import type { Diagnostic } from "../model/diagnostics.js";
 import { deepFreeze } from "../model/immutable.js";
 import type { Element } from "../model/types.js";
 import { resolveActiveView } from "../model/view-state.js";
-import type {
-  KeyboardState,
-  ResolvedViewElement,
-} from "../model/view-state.js";
+import type { ResolvedViewElement } from "../model/view-state.js";
+import type { StateInput } from "../state/keyboard.js";
 import { resolveLegends } from "./legends.js";
 import type { ResolvedLegend } from "./legends.js";
 import {
@@ -26,11 +22,7 @@ import {
 import type { HighlightMarker, Paint } from "./paint.js";
 import { highlightMatcher } from "./highlights.js";
 
-export interface SceneInput extends KeyboardState {
-  readonly appearance?: AppearanceInput;
-  readonly systemMode?: Mode;
-  readonly highlights?: readonly Highlight[];
-}
+export type SceneInput = StateInput;
 
 export type SceneActions = BindingActions;
 
@@ -106,13 +98,13 @@ function resolvedActions({
 
 export function compileScene(input: SceneInput): Scene {
   const { layout, id, physical, bodies, view } = resolveActiveView(input);
-  const appearance = resolveAppearance(
+  const appearance = restoreAppearance(
     layout,
     input.appearance,
     input.systemMode,
   );
   const matchHighlights = highlightMatcher(
-    resolveHighlights(input.highlights, physical, appearance.theme),
+    resolveHighlights(input.state.highlights, physical, appearance.theme),
   );
   const geometry = resolveGeometry(bodies);
   const palette = appearance.theme[appearance.resolvedColorMode];

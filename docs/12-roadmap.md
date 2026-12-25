@@ -189,7 +189,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       Use F28–F29, including the shared-edge filter case.
 - [x] P2.7 Resolve highlight groups and binding queries in the scene.
       Require complete light/dark palettes. Test F30–F31 before adding UI.
-- [ ] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
+- [x] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
       [F34](11-testing.md#additional-contract-checks) with frozen inputs.
 - [x] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
       assignments with independent expectations. Split into small batches

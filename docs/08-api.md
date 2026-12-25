@@ -130,8 +130,11 @@ the same. An internal signal-only update produces no public revision. The pure s
 has an updated `systemMode` for the next command. Use the same defaults and
 validation as [appearance resolution](16-theming.md#pure-resolution).
 `compileScene` accepts the result of `createState` or `reduceState` directly
-and derives the effective mode from the explicit signal. A resolved snapshot
-is never accepted as a partial theme patch.
+and reads highlight groups from `state.highlights`. When restoring a saved
+state, recompute its effective mode from the requested mode and explicit
+signal. A resolved snapshot is never accepted as a partial theme patch.
+To replace a theme and remove or rename an active highlight style, supply
+the replacement theme and groups in the same `configure` action.
 
 ## Renderer interface
 
