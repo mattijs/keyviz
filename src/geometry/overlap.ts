@@ -2,6 +2,7 @@ import type { Diagnostic } from "../model/diagnostics.js";
 import { orientation } from "../model/outlines.js";
 import type { Point } from "../model/types.js";
 import { applyPoint } from "./affine.js";
+import type { Bounds } from "./bounds.js";
 import { polygonPoints } from "./outlines.js";
 import type { GeometryElement } from "./resolve.js";
 import { distanceToSegment, polygonLocation } from "./shapes.js";
@@ -147,6 +148,49 @@ function intersects(
   }
   if ("center" in right) return circleOverlapsPolygon(right, left, tolerance);
   return polygonsOverlap(left, right, tolerance);
+}
+
+/** Test positive-area visibility through an axis-aligned world-space clip. */
+export function outlineMeetsBounds(
+  element: GeometryElement,
+  clip: Bounds,
+): boolean {
+  const { minX, minY, maxX, maxY } = element.worldBounds;
+  if (
+    Math.min(maxX, clip.maxX) <= Math.max(minX, clip.minX) ||
+    Math.min(maxY, clip.maxY) <= Math.max(minY, clip.minY)
+  )
+    return false;
+  if (
+    clip.minX <= minX &&
+    clip.minY <= minY &&
+    clip.maxX >= maxX &&
+    clip.maxY >= maxY
+  )
+    return true;
+  if (
+    element.outline.type === "rect" &&
+    element.transform[1] === 0 &&
+    element.transform[2] === 0
+  )
+    return true;
+  const shape = worldOutline(element);
+  if ("center" in shape) {
+    const { center, radius } = shape;
+    const x = Math.max(clip.minX, Math.min(clip.maxX, center.x));
+    const y = Math.max(clip.minY, Math.min(clip.maxY, center.y));
+    return Math.hypot(x - center.x, y - center.y) < radius;
+  }
+  return polygonsOverlap(
+    shape,
+    [
+      { x: clip.minX, y: clip.minY },
+      { x: clip.maxX, y: clip.minY },
+      { x: clip.maxX, y: clip.maxY },
+      { x: clip.minX, y: clip.maxY },
+    ],
+    0,
+  );
 }
 
 function rotationTolerance(element: GeometryElement): number {

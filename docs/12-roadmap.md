@@ -185,7 +185,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       flat theme paint, padding and optional inert decals/blockers.
 - [x] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
       nondefault pivot, stable ID/order, mapping and view selection.
-- [ ] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
+- [x] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
       Use F28–F29, including the shared-edge filter case.
 - [ ] P2.7 Resolve highlight groups and binding queries in the scene.
       Require complete light/dark palettes. Test F30–F31 before adding UI.

@@ -148,6 +148,14 @@ Geometry takes bounds and IDs from the caller and never imports the scene.
 `fitViewport` raises `INVALID_VIEWPORT` for invalid bounds or host dimensions,
 or when the result has no representable inverse.
 
+Start a pure view with `createViewport()`. Apply an action with
+`updateViewport(viewport, action, { bounds, elements, size })`, using the
+current padded bounds, active elements and host size. Call
+`reconcileViewport(viewport, previousLayout, { layout, elements })` on scene
+changes to prune inactive filter IDs or reset the viewport for a named layout
+change. Resizing supplies a new size to `resolveViewport` and keeps the view
+snapshot.
+
 - Start with zoom 1, pan (0,0), no frame, crop or filter. Fit the frame or
   padded scene to the host. A 2× zoom doubles the fitted pitch inside that
   host. To double the whole diagram's footprint, double the host dimensions.
@@ -155,6 +163,9 @@ or when the result has no representable inverse.
 - Let C be the CSS center, F the fit transform and P the current pan. Map a
   world point q to `C + P + zoom * (F(q) - C)`. For absolute zoom z about
   CSS anchor A (default C), set `P' = A - C - (z/zoom) * (A - C - P)`.
+  For an explicit anchor, solve that equation from the board point under A
+  using the realized fit. This reduces cancellation in the pan and matrix
+  translations.
   Positive pan moves the drawing right/down. On resize retain frame, crop,
   zoom and CSS pan and recompute fit. Suspend input at zero size.
 - `fitKeys` stores a frame from the union of transformed world bounds of
@@ -176,9 +187,17 @@ or when the result has no representable inverse.
   results. Deduplicate IDs. Return immutable viewport data. Rejection raises
   `INVALID_VIEWPORT` and keeps the previous view. Creating a frame from
   existing bounds is valid while suspended. Reject anchored zoom until
-  a positive size exists.
+  a positive size exists. A zoom without an explicit anchor continues to
+  scale pan about the host center, including during suspension.
 
 ### Clipping and input
+
+`visibleViewportElements` returns the ordered, allowed outlines with positive
+intersection area against the resolved clip. Use the same clip when drawing
+those outlines and their legends. `pickViewportElement` checks the host and
+hard crop in CSS pixels, inverse-maps the point and tests eligible outlines
+in reverse draw order. A point on a projected edge can recover an outline
+extent within the rounding error of the viewport transform.
 
 Clip each physical outline to the visible rectangle. Require positive
 intersection area for keyboard navigation and Canvas companions. A fully

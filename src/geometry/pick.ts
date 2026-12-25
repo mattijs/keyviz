@@ -56,24 +56,30 @@ function hitsTransformedBoundary(
   return polygonLocation(placed, world) !== "outside";
 }
 
+export function containsWorldPoint(
+  element: GeometryElement,
+  world: Readonly<Point>,
+): boolean {
+  const { minX, minY, maxX, maxY } = element.worldBounds;
+  if (world.x < minX || world.x > maxX || world.y < minY || world.y > maxY)
+    return false;
+  const local = applyPoint(element.inverse, world);
+  return (
+    containsLocalPoint(element.outline, local) ||
+    hitsTransformedBoundary(element, world, local)
+  );
+}
+
 /** Pick the last interactive outline containing a finite board-space point. */
 export function pickElement<T extends GeometryElement>(
   elements: readonly T[],
   world: Readonly<Point>,
+  matches: (element: T, point: Readonly<Point>) => boolean = containsWorldPoint,
 ): T | null {
   if (!Number.isFinite(world.x) || !Number.isFinite(world.y)) return null;
   for (let index = elements.length - 1; index >= 0; index--) {
     const element = elements[index]!;
-    if (!element.interactive) continue;
-    const { minX, minY, maxX, maxY } = element.worldBounds;
-    if (world.x < minX || world.x > maxX || world.y < minY || world.y > maxY)
-      continue;
-    const local = applyPoint(element.inverse, world);
-    if (
-      containsLocalPoint(element.outline, local) ||
-      hitsTransformedBoundary(element, world, local)
-    )
-      return element;
+    if (element.interactive && matches(element, world)) return element;
   }
   return null;
 }
