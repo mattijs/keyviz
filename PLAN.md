@@ -2,9 +2,9 @@
 
 **Current checkpoint** · M2 — geometry and scene foundations
 
-**Status** · In progress on `m2/geometry-and-scene` in [PR #5](https://github.com/mattijs/keyviz/pull/5)
+**Status** · Awaiting maintainer review on `m2/geometry-and-scene` in [PR #5](https://github.com/mattijs/keyviz/pull/5)
 
-**Next decision** · Review [M2](#m2-handoff) after technical verification.
+**Next decision** · Follow the [M2 walkthrough](docs/m2.md#review-in-expo) and review [ADR-0028](docs/adr/0028-rectangle-union-tracing.md) before approving [M2](#m2-handoff).
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -23,7 +23,7 @@ milestone checklists. E means Expo and C means catalog.
 | M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
-| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | In progress |
+| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Awaiting maintainer review |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
@@ -194,11 +194,10 @@ M4–M5.
 
 ## M2 handoff
 
-**Assignment** · E2 · Public exports, Expo inspector and maintainer walkthrough.
-
-GPT-6.2 Sol (high) implements each assignment. The coordinator independently
-reviews the changes and reruns the checks. E2 exercises the built public
-exports before maintainer review. No registry publication or DOM renderer.
+**Technical review complete** · GPT-6.2 Sol (high) implemented M2a–M2g,
+M2p and E2. The coordinator reviewed each assignment and reran the checks.
+The [scene inspector](docs/m2.md#review-in-expo) shows numeric results.
+M3a starts visual keyboard rendering with SVG and HTML.
 
 **M2a · P2.1** · The 90° pivot and inverse passed, along with singular-matrix rejection and 512 seeded round trips. An independent sweep of 5,761 angles stayed within 1.4 × 10⁻¹⁴ u of the reference orbit. Node 24 passed privacy, typecheck, lint, all 212 tests, build and offline fixtures. These helpers are internal until E2.
 
@@ -214,7 +213,34 @@ exports before maintainer review. No registry publication or DOM renderer.
 
 **M2f · P2.7** · Verified F30 and F31 and 88 extra query and priority comparisons across all paired views. A disabled border initially hid the dashed highlight. The fallback now works for rectangles, the ISO key and the encoder. All 291 tests, privacy, types, lint, build, fixtures and 12,072 viewport checks passed.
 
-**M2g · P2.8** · The host half of F34 passed all 297 unit tests and the same Node checks. Replayed 1,000 additional transitions including 260 no-ops and 141 rejected patches. Nine historical states recompiled unchanged after caller edits. Final assertions passed on rerun. E2 connects this implementation to the public entries. The controller comparison belongs to M3.
+**M2g · P2.8** · All 297 unit tests, including the host half of F34, and the same Node checks passed. Replayed 1,000 additional transitions including 260 no-ops and 141 rejected patches. Nine historical states recompiled unchanged after caller edits. Final assertions passed on rerun. E2 connects this implementation to the public entries. The controller comparison belongs to M3.
+
+**E2** · [Implementation 4e48e42](https://github.com/mattijs/keyviz/commit/4e48e4265712351d3204e38e8a06676103ae67a67d2ae100aad4c2e2c3439f18)
+exposes scenes, highlights and host state in `keyviz/core` and the projection
+and picking functions in `keyviz/geometry`. Follow the
+[local preview](expo/README.md#local-preview) to open the
+[inspector](http://127.0.0.1:8001/layouts/scene-inspector/). The original
+letterbox probe missed in both presets. At (525, 2), **Fit both spaces**
+now picks `k2` and **Crop to both spaces** returns **No hit**. The browser
+test checks both results. A separate recovery test now checks the cleared
+alert even when the page hides it.
+
+**Independent review** · Clean installs on Node 24 and 26 passed
+`npm run check:privacy`, `npm ci --offline`, `npm run lint`,
+`npm run typecheck`, `npm test` (297), `npm run build`,
+`npm run test:fixtures` and `npm run test:browser` (9) with local Chromium 158.
+The [CI run](https://github.com/mattijs/keyviz/actions/runs/51847867932) used
+Playwright's pinned browser. Local `npm pack` checks and a separate TypeScript
+and Node consumer verified the private package without DOM APIs. To repeat the
+built consumer check, run `npm run build` and `node tests/consumer/native.mjs`.
+No registry publication. At 375 and 1280 CSS pixels, the staged page and standalone
+example agreed. Verified source contents, keyboard activation, light and dark
+paint, invalid style rollback, all seven replay actions, two resets and
+recovery from failed layout and keymap requests.
+
+**Maintainer** · Awaiting the [M2 review](docs/18-review-checkpoints.md#m2--can-we-trust-the-geometry-and-shared-state)
+and a decision on [ADR-0028](docs/adr/0028-rectangle-union-tracing.md).
+After explicit approval, record the decision and merge PR #5 before assigning M3a.
 
 ## Handoff template
 

@@ -60,7 +60,7 @@ the built core before a renderer is available. Keep browser code in Expo.
       its diagnostic path and recovery. Compare explicit compact expansion
       with native output, set space width to zero, then correct it.
       Do not wait for a visual renderer.
-- [ ] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
+- [x] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
 - [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
