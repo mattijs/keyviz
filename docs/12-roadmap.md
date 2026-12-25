@@ -187,7 +187,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       nondefault pivot, stable ID/order, mapping and view selection.
 - [x] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
       Use F28–F29, including the shared-edge filter case.
-- [ ] P2.7 Resolve highlight groups and binding queries in the scene.
+- [x] P2.7 Resolve highlight groups and binding queries in the scene.
       Require complete light/dark palettes. Test F30–F31 before adding UI.
 - [ ] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
       [F34](11-testing.md#additional-contract-checks) with frozen inputs.

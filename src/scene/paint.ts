@@ -1,5 +1,5 @@
 import type { Appearance, KeyOverride } from "../appearance/appearance.js";
-import { isRole } from "../appearance/theme.js";
+import { isRole, referenceMetrics } from "../appearance/theme.js";
 import type { Color, Metrics, Palette } from "../appearance/theme.js";
 import { elementBounds } from "../geometry/bounds.js";
 import type { Outline } from "../geometry/outlines.js";
@@ -18,9 +18,39 @@ export interface Paint {
   readonly selected: Color;
 }
 
+export interface HighlightMarker {
+  readonly stroke: Color;
+  readonly inset: number;
+  readonly strokeWidth: number;
+  readonly dash: readonly [number, number];
+}
+
 export function localBox(outline: Outline): Rect {
   const { minX, minY, maxX, maxY } = elementBounds(outline, [1, 0, 0, 1, 0, 0]);
   return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+function narrowestDimension(outline: Outline): number {
+  if (outline.type === "circle") return 2 * outline.radius;
+  const { w, h } = outline.type === "rect" ? outline : localBox(outline);
+  return Math.min(w, h);
+}
+
+export function resolveHighlightMarker(
+  outline: Outline,
+  stroke: Color,
+  baseStrokeWidth: number,
+): HighlightMarker {
+  const width = Math.min(
+    baseStrokeWidth || referenceMetrics.strokeWidth,
+    narrowestDimension(outline) / 4,
+  );
+  return {
+    stroke,
+    inset: width,
+    strokeWidth: width,
+    dash: [3 * width, 2 * width],
+  };
 }
 
 export function resolvePaint(
@@ -43,8 +73,7 @@ export function resolvePaint(
   const nativeFill =
     override?.role === undefined ? body.appearance?.fill : undefined;
   const regular = outline.type !== "polygon";
-  const { w, h } = outline.type === "rect" ? outline : localBox(outline);
-  const width = outline.type === "circle" ? 2 * outline.radius : Math.min(w, h);
+  const width = narrowestDimension(outline);
   const inset = regular ? Math.min(metrics.inset, width / 2) : 0;
   const remaining = width - 2 * inset;
   return {

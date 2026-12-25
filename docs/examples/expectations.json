@@ -79,6 +79,18 @@
     {"layer": "nav", "spacebar": "split", "query": {"transparent": true}, "ids": ["space-left"]},
     {"layer": "nav", "spacebar": "split", "query": {"tap": "Enter"}, "ids": []}
   ],
+  "highlights": {
+    "groups": [
+      {"id": "pair", "label": "Example chord", "keys": ["k1", "k2"], "style": "shortcut"},
+      {"id": "return", "label": "Enter binding", "query": {"tap": "Enter"}, "style": "secondary"}
+    ],
+    "base": [
+      {"id": "k1", "highlightIds": ["pair"], "highlightLabels": ["Example chord"], "paint": {"fill": "#2563EB", "text": "#FFFFFF", "stroke": "#173B85"}},
+      {"id": "k2", "highlightIds": ["pair", "return"], "highlightLabels": ["Example chord", "Enter binding"], "paint": {"fill": "#F59E0B", "text": "#111827", "stroke": "#92400E"}}
+    ],
+    "navigationK2": {"highlightIds": ["pair"], "highlightLabels": ["Example chord"], "paint": {"fill": "#2563EB", "text": "#FFFFFF", "stroke": "#173B85"}},
+    "darkNavigationK2": {"fill": "#93C5FD", "text": "#101926", "stroke": "#DBEAFE"}
+  },
   "invalid": [
     {"input": "keymap", "replace": "/layers/0/bindings/3/target/col", "value": 99, "code": "UNKNOWN_TARGET", "path": "/layers/0/bindings/3/target"},
     {"input": "keymap", "replace": "/layers/1/id", "value": "base", "code": "DUPLICATE_ID", "path": "/layers/1/id"},

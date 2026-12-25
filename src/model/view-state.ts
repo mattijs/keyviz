@@ -496,6 +496,7 @@ export function resolveView(input: KeyboardState): ResolvedView {
 export function resolveActiveView(input: KeyboardState): {
   readonly layout: Layout;
   readonly id: string;
+  readonly physical: Physical;
   readonly bodies: readonly Body[];
   readonly view: ResolvedView;
 } {
@@ -531,6 +532,7 @@ export function resolveActiveView(input: KeyboardState): {
   return {
     layout: current.layout,
     id: state.layout,
+    physical: configuration.physical,
     bodies: configuration.elements,
     view: deepFreeze({ elements, diagnostics: configuration.diagnostics }),
   };

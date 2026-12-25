@@ -44,6 +44,8 @@ interface SceneElement {
               turn?: { cw?: string; ccw?: string } }; // resolved inspector data
   highlightIds: readonly Id[]; // all matching groups in declaration order
   highlightLabels: readonly string[]; // same order, accessible descriptions
+  highlightMarker?: { stroke: Color; inset: number; strokeWidth: number;
+                      dash: readonly [number, number] };
   paint: Paint;
   faceHints?: { nub?: boolean; stepped?: boolean; ghost?: boolean };
   accessibleName: string;
@@ -187,6 +189,11 @@ const ids = findKeysByBinding(keyboard.getSnapshot().scene, { hold: 'Ctrl' });
    IDs and expose all labels as accessible descriptions alongside the key
    name. Add an inset dashed outline for membership, distinct from focus
    and selection. Provide a host text legend when explaining multiple groups.
+   The marker uses the winning stroke color and falls back to the 0.02u
+   reference width if the base stroke is disabled. Cap the marker width
+   at one quarter of the narrowest outline dimension and clip it to the
+   outline. Its inset equals its width, with dash and gap lengths of three
+   and two widths respectively.
    Hidden members never cause a visible group to lose its styling.
    To dim unrelated keys, a host can supply low-emphasis fill and text
    overrides for the board and let highlights win. Keep readable contrast,

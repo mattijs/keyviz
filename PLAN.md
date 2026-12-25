@@ -194,7 +194,7 @@ M4–M5.
 
 ## M2 handoff
 
-**Assignment** · M2f · P2.7, highlights and binding queries.
+**Assignment** · M2g · P2.8, host-owned state and replay.
 
 GPT-6.2 Sol (high) implements each assignment. The coordinator independently
 reviews the changes and reruns the checks. E2 exercises the built public
@@ -211,6 +211,8 @@ exports before maintainer review. No registry publication or DOM renderer.
 **M2p · P2.9** · Verified the [F20–F27 fixtures](tests/fixtures/synthetic/README.md) independently against 497 interior probes across nine layouts. All bodies matched, with no unexpected overlap diagnostics. All 265 tests, privacy, typecheck, lint, build and offline fixtures passed. Restored two missing documentation changes after reconnecting and checked all 608 links.
 
 **M2e · P2.6** · F28–F29 now preserve the shared edge when zoomed and filtered. Independent checks first caught 93 boundary failures across 500 host sizes and two more with a separately calculated anchor. Corrected midpoint alignment and pan rounding. All 12,072 boundary, nearby and anchor probes now pass, along with all 277 unit tests, privacy, lint, typecheck, build and fixtures.
+
+**M2f · P2.7** · Verified F30 and F31 and 88 extra query and priority comparisons across all paired views. A disabled border initially hid the dashed highlight. The fallback now works for rectangles, the ISO key and the encoder. All 291 tests, privacy, types, lint, build, fixtures and 12,072 viewport checks passed.
 
 ## Handoff template
 
