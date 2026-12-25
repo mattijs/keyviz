@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspect geometry, viewports and state · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="./inspector.css">
+</head>
+<body>
+  <main class="inspector">
+    <p class="kicker">Layouts · M2 walkthrough</p>
+    <h1>Inspect a keyboard scene</h1>
+    <p>Start on Base with one spacebar. Use the presets to inspect a point, change the view, or replay a host action. All results come from the built Keyviz package. Keyboard rendering starts in M3.</p>
+    <nav class="actions inspector-nav" aria-label="Inspector sections">
+      <a href="#geometry">Geometry</a><a href="#viewport">Viewport</a><a href="#bindings">Bindings and highlights</a><a href="#host-state">Host state</a>
+      <button type="button" id="reset" disabled>Reset</button>
+    </nav>
+    <p id="load-error" role="alert"></p>
+
+    <section class="panel inspector-section" id="geometry" aria-labelledby="geometry-title">
+      <h2 id="geometry-title">Geometry and point hits</h2>
+      <p>Rotate around the board-space pivot (1, 1) by 90°. The local points (0, 0) and (1, 0) land at (1, 2) and (1, 3). The inverse returns each original point.</p>
+      <div class="inspector-grid">
+        <div class="inspector-card">
+          <h3>Off-center pivot</h3>
+          <fieldset id="transform-controls" class="presets" disabled>
+            <legend>Local point</legend>
+            <button type="button" data-local="0" aria-pressed="true">(0, 0)</button>
+            <button type="button" data-local="1" aria-pressed="false">(1, 0)</button>
+          </fieldset>
+          <dl class="readout" id="transform-result" aria-live="polite">
+            <div><dt>Board point</dt><dd id="world-point">—</dd></div>
+            <div><dt>Inverse result</dt><dd id="local-point">—</dd></div>
+            <div><dt>Matrix</dt><dd id="pose-matrix">—</dd></div>
+          </dl>
+        </div>
+        <div class="inspector-card">
+          <h3>Physical outlines</h3>
+          <p>Try the ISO lip and notch, or the encoder center and corner. The notch and corner should miss.</p>
+          <fieldset id="probe-controls" class="presets" disabled>
+            <legend>Point preset</legend>
+            <button type="button" data-probe="lip" aria-pressed="true">ISO lip</button>
+            <button type="button" data-probe="notch" aria-pressed="false">ISO notch</button>
+            <button type="button" data-probe="center" aria-pressed="false">Encoder center</button>
+            <button type="button" data-probe="corner" aria-pressed="false">Encoder corner</button>
+          </fieldset>
+          <dl class="readout" aria-live="polite">
+            <div><dt>ISO contour</dt><dd id="iso-area">—</dd></div>
+            <div><dt>Board point</dt><dd id="probe-point">—</dd></div>
+            <div><dt>Picked key</dt><dd id="probe-hit">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <dl class="readout bounds-readout" aria-label="Scene bounds">
+        <div><dt>Content bounds</dt><dd id="content-bounds">—</dd></div>
+        <div><dt>Padded size</dt><dd id="padded-size">—</dd></div>
+        <div><dt>Active bodies</dt><dd id="body-count">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel inspector-section" id="viewport" aria-labelledby="viewport-title">
+      <h2 id="viewport-title">Viewport at 530 × 380 CSS pixels</h2>
+      <p>These presets use the split spacebar. After zooming and panning, the point (125, 310) hits the right half. Isolate the left half, then clear the visible set to see how the same point resolves. Fit both spaces leaves k2 pickable at (525, 2). Crop to both spaces excludes it.</p>
+      <fieldset id="viewport-controls" class="presets" disabled>
+        <legend>View preset</legend>
+        <button type="button" data-view="fit" aria-pressed="true">Fit board</button>
+        <button type="button" data-view="zoom" aria-pressed="false">Zoom 2× at (115, 315)</button>
+        <button type="button" data-view="pan" aria-pressed="false">Pan (10, −5)</button>
+        <button type="button" data-view="left" aria-pressed="false">Isolate left</button>
+        <button type="button" data-view="empty" aria-pressed="false">Empty filter</button>
+        <button type="button" data-view="spaces" aria-pressed="false">Fit both spaces</button>
+        <button type="button" data-view="crop" aria-pressed="false">Crop to both spaces</button>
+      </fieldset>
+      <dl class="readout bounds-readout" aria-live="polite">
+        <div><dt>Matrix</dt><dd id="view-matrix">—</dd></div>
+        <div><dt>CSS probe</dt><dd id="view-probe">—</dd></div>
+        <div><dt>Picked key</dt><dd id="view-hit">—</dd></div>
+        <div><dt>Frame</dt><dd id="view-frame">—</dd></div>
+        <div><dt>Hard crop</dt><dd id="view-crop">—</dd></div>
+        <div><dt>Letterbox hit at (525, 2)</dt><dd id="letterbox-hit">—</dd></div>
+        <div class="full-width"><dt>Visible interactive IDs</dt><dd id="view-visible">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel inspector-section" id="bindings" aria-labelledby="bindings-title">
+      <h2 id="bindings-title">Bindings, highlights and palette</h2>
+      <p>On Base, Backspace has zero matches with one spacebar and one match on space-right after splitting. Apply the example groups to see the Enter query win over the physical chord on k2. Switch to Navigation to keep the chord and drop the query.</p>
+      <fieldset id="binding-controls" class="presets pickers" disabled>
+        <legend>Scene configuration</legend>
+        <div><label for="spacebar">Spacebar</label><select id="spacebar"><option value="one">One space</option><option value="split">Split space</option></select></div>
+        <div><label for="layer">Layer</label><select id="layer"><option value="base">Base</option><option value="nav">Navigation</option></select></div>
+        <div><label for="mode">Color mode</label><select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div class="presets full-width">
+          <button type="button" id="groups" aria-pressed="false">Apply example groups</button>
+          <button type="button" id="select-k2" aria-pressed="false">Select k2</button>
+          <button type="button" id="invalid-style">Try invalid style</button>
+        </div>
+      </fieldset>
+      <dl class="readout bounds-readout" aria-live="polite">
+        <div><dt>Backspace tap matches</dt><dd id="backspace-matches">—</dd></div>
+        <div><dt>Ctrl hold matches</dt><dd id="ctrl-matches">—</dd></div>
+        <div><dt>Scene background</dt><dd id="scene-background">—</dd></div>
+      </dl>
+      <p id="bindings-error" role="alert"></p>
+      <table aria-label="Paint and group membership">
+        <thead><tr><th scope="col">Key</th><th scope="col">Groups</th><th scope="col">Fill</th><th scope="col">Selection</th></tr></thead>
+        <tbody id="highlight-rows"></tbody>
+      </table>
+    </section>
+
+    <section class="panel inspector-section" id="host-state" aria-labelledby="host-title">
+      <h2 id="host-title">Replay host-owned state</h2>
+      <p>Start with one spacebar on Base. Step through selection, a split, a layer change and two checks for snapshot identity. This replay has its own state.</p>
+      <div class="inspector-grid">
+        <div class="inspector-card">
+          <div class="actions">
+            <button type="button" class="primary" id="replay-next" disabled>Next action</button>
+            <button type="button" id="replay-reset" disabled>Reset replay</button>
+          </div>
+          <ol id="replay-steps"></ol>
+        </div>
+        <div class="inspector-card">
+          <dl class="readout" aria-live="polite">
+            <div><dt>Last action</dt><dd id="replay-action">—</dd></div>
+            <div><dt>Snapshot identity</dt><dd id="replay-identity">—</dd></div>
+            <div><dt>Layer and spacebar</dt><dd id="replay-current">—</dd></div>
+            <div><dt>Selected IDs</dt><dd id="replay-selection">—</dd></div>
+            <div><dt>Active legends</dt><dd id="replay-legends">—</dd></div>
+            <div><dt>Color mode</dt><dd id="replay-mode">—</dd></div>
+          </dl>
+          <p id="replay-error" role="alert"></p>
+        </div>
+      </div>
+    </section>
+    <p>The standalone example imports the staged builds of <code>keyviz/core</code>, <code>keyviz/geometry</code> and <code>keyviz/adapters</code> from <code>../../lib/</code>. Keep those relative paths and serve the HTML, JavaScript and JSON together over HTTP.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../keymaps/split-space/">Keymap example</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/04-geometry.md">Geometry contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

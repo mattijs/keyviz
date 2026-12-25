@@ -7,6 +7,7 @@ import { build } from "vite";
 export async function stageExamples(files, pages, read) {
   const entries = {
     core: "keyviz/core",
+    geometry: "keyviz/geometry",
     adapters: "keyviz/adapters",
     compact: "keyviz/adapters/compact",
   };

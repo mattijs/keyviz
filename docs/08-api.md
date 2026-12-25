@@ -1,8 +1,9 @@
 # 08 — Public API, integration and lifecycle
 
-The [M1 API guide](m1.md) covers the implemented subset. The remaining
-contracts in this document describe the target for the internal 0.1 milestone.
-Use ES modules from one package with subpath exports.
+The [M1 API guide](m1.md) covers layouts and keymaps. The [M2 walkthrough](m2.md)
+covers the implemented scene, geometry and host state APIs. This document
+also describes later APIs planned for the internal 0.1 milestone. Use ES
+modules from one package with subpath exports.
 
 See [controls](15-controls.md) and [appearance](16-theming.md). Examples
 are independent and assume validated inputs unless demonstrating parsing.
@@ -130,8 +131,11 @@ the same. An internal signal-only update produces no public revision. The pure s
 has an updated `systemMode` for the next command. Use the same defaults and
 validation as [appearance resolution](16-theming.md#pure-resolution).
 `compileScene` accepts the result of `createState` or `reduceState` directly
-and derives the effective mode from the explicit signal. A resolved snapshot
-is never accepted as a partial theme patch.
+and reads highlight groups from `state.highlights`. When restoring a saved
+state, recompute its effective mode from the requested mode and explicit
+signal. A resolved snapshot is never accepted as a partial theme patch.
+To replace a theme and remove or rename an active highlight style, supply
+the replacement theme and groups in the same `configure` action.
 
 ## Renderer interface
 

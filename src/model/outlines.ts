@@ -16,7 +16,7 @@ function exactCoordinate(value: number): bigint {
   return value < 0 ? -magnitude : magnitude;
 }
 
-function orientation(a: Point, b: Point, c: Point): number {
+export function orientation(a: Point, b: Point, c: Point): number {
   if ((a.x === b.x && b.x === c.x) || (a.y === b.y && b.y === c.y)) return 0;
   const left = (b.x - a.x) * (c.y - a.y);
   const right = (b.y - a.y) * (c.x - a.x);
@@ -85,8 +85,8 @@ function edgeIndices(edges: number[]): Map<number, number> {
   );
 }
 
-/** Detect one simple exterior using cells split at rectangle edges. */
-export function hasSimpleRectUnion(rects: readonly Rect[]): boolean {
+/** Trace one simple exterior using cells split at rectangle edges. */
+function traceRectUnion(rects: readonly Rect[]) {
   const boxes = rects.map(({ x, y, w, h }) => ({
     x,
     y,
@@ -102,7 +102,7 @@ export function hasSimpleRectUnion(rects: readonly Rect[]): boolean {
         !Number.isFinite(bottom),
     )
   )
-    return false;
+    return null;
 
   const xs = edgeIndices(boxes.flatMap(({ x, right }) => [x, right]));
   const ys = edgeIndices(boxes.flatMap(({ y, bottom }) => [y, bottom]));
@@ -133,22 +133,45 @@ export function hasSimpleRectUnion(rects: readonly Rect[]): boolean {
       const topRight = topLeft + 1;
       const bottomLeft = topLeft + stride;
       const bottomRight = bottomLeft + 1;
-      if (!cells[topLeft - stride] && !add(topLeft, topRight)) return false;
-      if (!cells[topRight] && !add(topRight, bottomRight)) return false;
-      if (!cells[bottomLeft] && !add(bottomRight, bottomLeft)) return false;
+      if (!cells[topLeft - stride] && !add(topLeft, topRight)) return null;
+      if (!cells[topRight] && !add(topRight, bottomRight)) return null;
+      if (!cells[bottomLeft] && !add(bottomRight, bottomLeft)) return null;
       if ((col === 0 || !cells[topLeft - 1]) && !add(bottomLeft, topLeft))
-        return false;
+        return null;
     }
   }
 
   const start = edges.keys().next().value;
-  if (start === undefined) return false;
-  let end = start;
+  if (start === undefined) return null;
+  // Row-major insertion starts at the top-leftmost vertex. Keep only turns
+  // along the clockwise path, dropping intermediate grid vertices on edges.
+  const corners = [start];
+  let current = start;
+  let previousStep = 0;
   do {
-    const next = edges.get(end);
-    if (next === undefined) return false;
-    edges.delete(end);
-    end = next;
-  } while (end !== start);
-  return edges.size === 0;
+    const next = edges.get(current);
+    if (next === undefined) return null;
+    const step = next - current;
+    if (current !== start && step !== previousStep) corners.push(current);
+    previousStep = step;
+    edges.delete(current);
+    current = next;
+  } while (current !== start);
+  return edges.size === 0 ? { corners, xs, ys } : null;
+}
+
+export function hasSimpleRectUnion(rects: readonly Rect[]): boolean {
+  return traceRectUnion(rects) !== null;
+}
+
+/** Return the validated union's canonical boundary, or null for invalid topology. */
+export function rectUnionContour(rects: readonly Rect[]): Point[] | null {
+  const trace = traceRectUnion(rects);
+  if (trace === null) return null;
+  const xs = [...trace.xs.keys()];
+  const ys = [...trace.ys.keys()];
+  return trace.corners.map((corner) => ({
+    x: xs[corner % xs.length]!,
+    y: ys[Math.floor(corner / xs.length)]!,
+  }));
 }

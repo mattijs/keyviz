@@ -43,6 +43,18 @@
     ],
     "export": {"pixelsPerUnit": 120, "width": 636, "height": 456}
   },
+  "scene": {
+    "background": {"light": "#F5F6F8", "dark": "#15191F"},
+    "k1Boxes": [
+      {"x": 0.365, "y": 0.365, "w": 0.27, "h": 0.27},
+      {"x": 0.365, "y": 0.635, "w": 0.27, "h": 0.27}
+    ],
+    "k2Box": {"x": 0.06, "y": 0.06, "w": 1.38, "h": 0.88},
+    "k1Paint": {
+      "fill": "#FFFFFF", "stroke": "#536276", "text": "#202630", "strokeWidth": 0.02,
+      "radius": 0.07, "inset": 0.035, "bevel": 0, "focus": "#1243AD", "selected": "#922D00"
+    }
+  },
   "viewport": {
     "spacebar": "split",
     "hostCssPx": [530, 380],
@@ -67,6 +79,18 @@
     {"layer": "nav", "spacebar": "split", "query": {"transparent": true}, "ids": ["space-left"]},
     {"layer": "nav", "spacebar": "split", "query": {"tap": "Enter"}, "ids": []}
   ],
+  "highlights": {
+    "groups": [
+      {"id": "pair", "label": "Example chord", "keys": ["k1", "k2"], "style": "shortcut"},
+      {"id": "return", "label": "Enter binding", "query": {"tap": "Enter"}, "style": "secondary"}
+    ],
+    "base": [
+      {"id": "k1", "highlightIds": ["pair"], "highlightLabels": ["Example chord"], "paint": {"fill": "#2563EB", "text": "#FFFFFF", "stroke": "#173B85"}},
+      {"id": "k2", "highlightIds": ["pair", "return"], "highlightLabels": ["Example chord", "Enter binding"], "paint": {"fill": "#F59E0B", "text": "#111827", "stroke": "#92400E"}}
+    ],
+    "navigationK2": {"highlightIds": ["pair"], "highlightLabels": ["Example chord"], "paint": {"fill": "#2563EB", "text": "#FFFFFF", "stroke": "#173B85"}},
+    "darkNavigationK2": {"fill": "#93C5FD", "text": "#101926", "stroke": "#DBEAFE"}
+  },
   "invalid": [
     {"input": "keymap", "replace": "/layers/0/bindings/3/target/col", "value": 99, "code": "UNKNOWN_TARGET", "path": "/layers/0/bindings/3/target"},
     {"input": "keymap", "replace": "/layers/1/id", "value": "base", "code": "DUPLICATE_ID", "path": "/layers/1/id"},

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-overlap",
+  "name": "Interactive overlap and shared edge",
+  "units": "u",
+  "defaultLayout": "main",
+  "layouts": [{
+    "id": "main",
+    "elements": [
+      { "id": "key", "kind": "key", "pose": { "x": 0, "y": 0 }, "shape": { "type": "rect", "w": 2, "h": 1.5 } },
+      { "id": "knob", "kind": "encoder", "pose": { "x": 1.25, "y": 0.75 }, "shape": { "type": "circle", "center": { "x": 0, "y": 0 }, "radius": 0.5 }, "encoder": { "kind": "encoder", "index": 0 } },
+      { "id": "decal", "kind": "decal", "pose": { "x": 0.5, "y": 0.25 }, "shape": { "type": "rect", "w": 1.5, "h": 1.5 } },
+      { "id": "neighbor", "kind": "key", "pose": { "x": 2, "y": 0 }, "shape": { "type": "rect", "w": 1, "h": 1 } },
+      { "id": "blocker", "kind": "blocker", "pose": { "x": 2, "y": 0 }, "shape": { "type": "rect", "w": 1, "h": 1 } }
+    ]
+  }]
+}

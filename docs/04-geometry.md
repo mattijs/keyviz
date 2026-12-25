@@ -25,11 +25,16 @@ M = T(o) * R(a) * T(-o) * T(p)
 R(a) = [cos(a), sin(a), -sin(a), cos(a), 0, 0]
 ```
 
-Convert degrees to radians for sin/cos. Rightmost transform applies first.
+Reduce whole turns and convert degrees to radians for sin/cos.
+`compose(left, right)` applies the rightmost transform first. Use
+`applyPoint(M, q)` to map local to world and `applyPoint(inverse, world)` to
+map world to local.
 For q=(0,0), p=(2,1), o=(1,1), angle=90°, the world point is (1,2).
 For q=(1,0) the result is (1,3). Include this deterministic golden test.
-Store both M and its inverse (rigid transforms are nonsingular). Do not add
-renderer-specific translation/rotation a second time.
+Store both M and its inverse (rigid transforms are nonsingular). `invert`
+returns null if the determinant is zero or the inverse cannot be computed
+with finite arithmetic. Do not add renderer-specific translation/rotation a
+second time.
 
 Shared public helpers: `compose`, `applyPoint`, `invert`, `poseMatrix`,
 `outline`, `elementBounds`, `unionBounds`, `resolveGeometry`,
@@ -56,7 +61,9 @@ physical bounds and hit region must still match.
 ## Outline validation
 
 M1 model validation owns a pure shape-checking module with no imports from
-geometry, scene or the browser. Geometry reuses it. Validate all shapes,
+geometry, scene or the browser. Geometry uses the same edge traversal to
+emit the rectangle union boundary. [S04](research/s04-shape-union.md) compared
+it with polygon-clipping. Validate all shapes,
 including inactive choices. A union can have up to 32 rectangles. Test
 containment, a shared edge, a corner-only join, duplicates, three overlapping
 rectangles, a four-strip ring and the maximum count. Reject disconnected
@@ -76,6 +83,11 @@ without visible elements returns explicit empty bounds; renderers render an empt
 scene with contentBounds null and final bounds (0,0)–(1,1) u, no further
 padding and no pick. A zero-sized host suspends fit, drawing and pointer
 mapping until resize supplies a positive viewport. Never invert zero scale.
+
+`resolveGeometry` takes validated active elements in draw order and returns
+their immutable outlines, transforms, inverses, bounds and diagnostics.
+`unionBounds` returns null for an empty list. Geometry takes the active
+selection from its caller.
 
 Geometry bounds exclude theme effects. Scene adds declared uniform padding and
 explicit stroke/overlay/shadow extents where required. Default 0.15u padding;
@@ -133,6 +145,16 @@ the fit matrix above. `resolveViewport(viewport, sceneBounds, size)` returns
 intersected with the crop (null for no intersection). Both functions return
 null for a zero-sized host. Size is `{ width, height }` in CSS pixels.
 Geometry takes bounds and IDs from the caller and never imports the scene.
+`fitViewport` raises `INVALID_VIEWPORT` for invalid bounds or host dimensions,
+or when the result has no representable inverse.
+
+Start a pure view with `createViewport()`. Apply an action with
+`updateViewport(viewport, action, { bounds, elements, size })`, using the
+current padded bounds, active elements and host size. Call
+`reconcileViewport(viewport, previousLayout, { layout, elements })` on scene
+changes to prune inactive filter IDs or reset the viewport for a named layout
+change. Resizing supplies a new size to `resolveViewport` and keeps the view
+snapshot.
 
 - Start with zoom 1, pan (0,0), no frame, crop or filter. Fit the frame or
   padded scene to the host. A 2× zoom doubles the fitted pitch inside that
@@ -141,6 +163,9 @@ Geometry takes bounds and IDs from the caller and never imports the scene.
 - Let C be the CSS center, F the fit transform and P the current pan. Map a
   world point q to `C + P + zoom * (F(q) - C)`. For absolute zoom z about
   CSS anchor A (default C), set `P' = A - C - (z/zoom) * (A - C - P)`.
+  For an explicit anchor, solve that equation from the board point under A
+  using the realized fit. This reduces cancellation in the pan and matrix
+  translations.
   Positive pan moves the drawing right/down. On resize retain frame, crop,
   zoom and CSS pan and recompute fit. Suspend input at zero size.
 - `fitKeys` stores a frame from the union of transformed world bounds of
@@ -162,9 +187,17 @@ Geometry takes bounds and IDs from the caller and never imports the scene.
   results. Deduplicate IDs. Return immutable viewport data. Rejection raises
   `INVALID_VIEWPORT` and keeps the previous view. Creating a frame from
   existing bounds is valid while suspended. Reject anchored zoom until
-  a positive size exists.
+  a positive size exists. A zoom without an explicit anchor continues to
+  scale pan about the host center, including during suspension.
 
 ### Clipping and input
+
+`visibleViewportElements` returns the ordered, allowed outlines with positive
+intersection area against the resolved clip. Use the same clip when drawing
+those outlines and their legends. `pickViewportElement` checks the host and
+hard crop in CSS pixels, inverse-maps the point and tests eligible outlines
+in reverse draw order. A point on a projected edge can recover an outline
+extent within the rounding error of the viewport transform.
 
 Clip each physical outline to the visible rectangle. Require positive
 intersection area for keyboard navigation and Canvas companions. A fully
@@ -184,7 +217,13 @@ boundary-inclusive policy, union of rects, distance to circle center).
 Choose topmost active interactive item by explicit scene draw order, with
 reverse traversal of active elements in document order. Last wins, including
 shared edges. Decals, blockers and overlays are noninteractive. Overlap
-between valid active keys is diagnosable and picking order deterministic.
+between active interactive shapes raises an `OVERLAP` warning for a
+positive-area intersection. Edge and corner contact alone are valid, and
+diagnostics are capped at 100 warnings per resolution. The warning identifies
+the later element and names the earlier one. Bounds only narrow the overlap
+checks, which use the contours or analytic circles. Picks against transformed
+edges account for affine round-off. An untransformed contour keeps its exact
+boundaries, including narrow notches and slits.
 Default interaction region is the full physical shape, including visible cap
 gap. If visual-only hit testing is wanted later, define separate shared region.
 CSS rectangular element bounds are not a sufficient hit test for an L-shape.

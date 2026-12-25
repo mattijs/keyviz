@@ -47,6 +47,13 @@
     ],
     "gapPick": { "world": [0, 0], "id": null }
   },
+  "f07": {
+    "contentBounds": [-3.816987298107781, -0.383974596215562, -1.334936490538903, 1.915063509461097],
+    "picks": [
+      { "world": [-2.575961894323342, 0.765544456622768], "id": "thumb" },
+      { "world": [-3.5, -0.25], "id": null }
+    ]
+  },
   "f12": {
     "legacy": {
       "alignment": 4,
@@ -95,6 +102,106 @@
       { "layout": "negative", "ids": ["negative-key"], "contentBounds": [-4,-3,-2.5,-2.5], "bounds": [-4.15,-3.15,-2.35,-2.35], "pick": [-2.5,-2.5], "id": "negative-key", "paddedOnly": [-2.4,-2.8] },
       { "layout": "empty", "ids": [], "contentBounds": null, "bounds": [0,0,1,1], "pick": [0.5,0.5], "id": null, "paddedOnly": null }
     ]
+  },
+  "f17": {
+    "contentBounds": [0, 0, 3, 1.75],
+    "drawOrder": ["key", "knob", "decal", "neighbor", "blocker"],
+    "overlap": ["key", "knob"],
+    "picks": [
+      { "world": [1.25, 0.75], "id": "knob" },
+      { "world": [1.75, 0.75], "id": "knob" },
+      { "world": [1.73, 1.22], "id": "key" },
+      { "world": [2, 0.5], "id": "neighbor" },
+      { "world": [0.75, 1.625], "id": null }
+    ]
+  },
+  "f20": {
+    "ansi": {
+      "count": 104, "contentBounds": [0, 0, 23, 6.5], "clusters": { "main": 61, "function": 16, "navigation": 10, "numpad": 17 },
+      "picks": [
+        { "world": [15.25, 2], "id": null }, { "world": [18.75, 2], "id": null },
+        { "world": [22.75, 1.75], "id": "pad-minus" }, { "world": [22.75, 4], "id": "pad-plus" },
+        { "world": [22.75, 6], "id": "pad-enter" }, { "world": [14.75, 3], "id": "backslash" }
+      ]
+    },
+    "iso": {
+      "count": 105, "contentBounds": [0, 0, 23, 6.5], "clusters": { "main": 62, "function": 16, "navigation": 10, "numpad": 17 },
+      "picks": [
+        { "world": [13.625, 3], "id": "enter" }, { "world": [13.625, 4], "id": "iso-hash" },
+        { "world": [14.75, 4], "id": "enter" }, { "world": [1.75, 5], "id": "iso-backslash" },
+        { "world": [22.75, 6], "id": "pad-enter" }, { "world": [15.25, 2], "id": null }
+      ]
+    }
+  },
+  "f21": {
+    "count": 87, "contentBounds": [0, 0, 18.5, 6.5],
+    "picks": [
+      { "world": [17.75, 6], "id": "right" }, { "world": [19.25, 2], "id": null },
+      { "world": [22.75, 6], "id": null }
+    ]
+  },
+  "f22": {
+    "count": 32, "contentBounds": [0, -1, 14, 5],
+    "picks": [
+      { "world": [4.433012701892219, 2.915063509461097], "id": "b-left" },
+      { "world": [9.566987298107781, 2.915063509461097], "id": "b-right" },
+      { "world": [0.5, 0.5], "id": "left-outer-1" }, { "world": [13.5, 2.5], "id": "right-outer-3" },
+      { "world": [3.5, 4.5], "id": "space-left" }, { "world": [10.5, 4.5], "id": "space-right" },
+      { "world": [7, 4.5], "id": null }
+    ],
+    "bIds": ["b-left", "b-right"], "bTap": "B", "disabledId": "b-right"
+  },
+  "f23": {
+    "count": 31, "contentBounds": [0, 0, 10, 4], "rowCounts": [10, 9, 8, 4],
+    "picks": [
+      { "world": [0.5, 0.5], "id": "q" }, { "world": [3.5, 3.5], "id": "space-left" },
+      { "world": [4.75, 3.5], "id": null }, { "world": [5.5, 3.5], "id": "space-right" }
+    ],
+    "base": ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    "digits": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+  },
+  "f24": {
+    "count": 14, "contentBounds": [0, 0, 8, 3],
+    "picks": [
+      { "world": [1.5, 2.5], "id": "muhenkan" }, { "world": [3.5, 2.5], "id": "space" },
+      { "world": [5.25, 2.5], "id": "henkan" }, { "world": [6.5, 2.5], "id": "kana" }
+    ],
+    "bottomAssignments": [
+      { "id": "muhenkan", "matrix": [2, 1], "legend": "無変換", "tap": "NonConvert" },
+      { "id": "henkan", "matrix": [2, 3], "legend": "変換", "tap": "Convert" },
+      { "id": "kana", "matrix": [2, 4], "legend": "かな", "tap": "KanaMode" }
+    ]
+  },
+  "f25": {
+    "count": 4, "contentBounds": [0, 0, 4, 2],
+    "picks": [
+      { "world": [0.5, 0.5], "id": "encoder-volume" }, { "world": [3.5, 1.5], "id": "encoder-zoom" },
+      { "world": [0.01, 0.01], "id": null }, { "world": [3.99, 1.99], "id": null }
+    ],
+    "encoders": [
+      { "id": "encoder-volume", "matrix": [0, 0], "index": 0, "push": "Mute", "cw": "Volume+", "ccw": "Volume-", "alternateCw": "NextTrack" },
+      { "id": "encoder-zoom", "matrix": [1, 3], "index": 1, "push": "ResetZoom", "cw": "Zoom+", "ccw": "Zoom-", "alternateCw": "Zoom+" }
+    ]
+  },
+  "f26": {
+    "count": 104, "contentBounds": [-4.5, 0, 18.5, 6.5], "numpadShiftX": -23.5,
+    "picks": [
+      { "world": [-4.25, 2], "id": "pad-num" }, { "world": [-0.75, 6], "id": "pad-enter" },
+      { "world": [-0.25, 2], "id": null }, { "world": [16.75, 5], "id": "up" },
+      { "world": [15.75, 6], "id": "left" }, { "world": [17.75, 6], "id": "right" }
+    ]
+  },
+  "f27": {
+    "count": 16, "contentBounds": [0, 0, 2, 8], "bounds": [-0.15, -0.15, 2.15, 8.15],
+    "picks": [
+      { "world": [0.5, 0.5], "id": "r1c1" }, { "world": [1.5, 7.5], "id": "r8c2" }
+    ],
+    "hostCssPx": [800, 664], "fit": [80, 0, 0, 80, 320, 12],
+    "picksCssPx": [
+      { "point": [360, 52], "id": "r1c1" }, { "point": [440, 612], "id": "r8c2" },
+      { "point": [100, 332], "id": null }, { "point": [700, 332], "id": null }
+    ],
+    "exportAt120": [276, 996]
   },
   "packed": {
     "defaultRawBounds": [0,0,3,1],
