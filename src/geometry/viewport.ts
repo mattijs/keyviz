@@ -6,7 +6,7 @@ import type { Matrix } from "./affine.js";
 import { unionBounds } from "./bounds.js";
 import type { Bounds } from "./bounds.js";
 import { outlineMeetsBounds } from "./overlap.js";
-import { containsWorldPoint, pickElement } from "./pick.js";
+import { containsWorldPoint, pickElementWhere } from "./pick.js";
 import type { GeometryElement } from "./resolve.js";
 
 export interface Size {
@@ -425,7 +425,7 @@ export function pickViewportElement<T extends GeometryElement>(
     y: Math.max(clip.minY, Math.min(clip.maxY, world.y)),
   };
   const allowed = viewport.visibleKeys && new Set(viewport.visibleKeys);
-  return pickElement(context.elements, clamped, (element, point) => {
+  return pickElementWhere(context.elements, clamped, (element, point) => {
     if (allowed && !allowed.has(element.id)) return false;
     const { minX, minY, maxX, maxY } = element.worldBounds;
     const candidate = {

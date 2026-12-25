@@ -74,7 +74,14 @@ export function containsWorldPoint(
 export function pickElement<T extends GeometryElement>(
   elements: readonly T[],
   world: Readonly<Point>,
-  matches: (element: T, point: Readonly<Point>) => boolean = containsWorldPoint,
+): T | null {
+  return pickElementWhere(elements, world, containsWorldPoint);
+}
+
+export function pickElementWhere<T extends GeometryElement>(
+  elements: readonly T[],
+  world: Readonly<Point>,
+  matches: (element: T, point: Readonly<Point>) => boolean,
 ): T | null {
   if (!Number.isFinite(world.x) || !Number.isFinite(world.y)) return null;
   for (let index = elements.length - 1; index >= 0; index--) {

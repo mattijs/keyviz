@@ -102,7 +102,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 - [ ] **M2e · P2.6** In a 530 × 380 host, zoom 2× at (115,315), then pan (10,−5). At (125,310), the shared edge picks the right space. Isolate the left one and the same point picks left. An empty filter produces no hits.
 - [ ] **M2f · P2.7** Query Backspace before and after splitting. Expect zero then one match. A Ctrl hold matches k1. Check overlapping group priority, independent selection and invalid style rollback.
 - [ ] **M2g · P2.8** Replay F34 with host-owned state. A repeated action returns the same object. Invalid input preserves previous snapshots.
-- [ ] **E2** Inspect bounds, pivots, point hits, matching IDs and state transitions. Ask Sol to explain any unexpected result against the hand-authored answers.
+- [ ] **E2** Open `/layouts/scene-inspector/` and follow the [review steps](m2.md#review-in-expo). Compare the results with the hand-authored answers, then reset twice and try the standalone source.
 
 **Pass when** core tests run without browser APIs. Expect pure math within approximately 10⁻⁸ keyboard units. Sol should demonstrate the underlying checks for F20–F31 and the host half of F34.
 
