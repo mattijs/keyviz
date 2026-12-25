@@ -191,7 +191,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       Require complete light/dark palettes. Test F30–F31 before adding UI.
 - [ ] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
       [F34](11-testing.md#additional-contract-checks) with frozen inputs.
-- [ ] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
+- [x] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
       assignments with independent expectations. Split into small batches
       before the corresponding feature, including F22/F25 before P2.7.
 - Gate: deterministic shared scene for F01/F03/F06/F07/F15, picking notch and
