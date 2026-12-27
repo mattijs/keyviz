@@ -1,11 +1,9 @@
 import type { Outline } from "../geometry/outlines.js";
 import type { Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
+import { createLegendMetrics, styleLegendText } from "./legend-metrics.js";
 
 const namespace = "http://www.w3.org/2000/svg";
-// Lay out glyphs at a normal font size. Sub-unit fonts can round away or
-// pick up incorrect baseline metrics before the viewBox scales them up.
-const legendLayoutFontSize = 100;
 
 function svgNode<K extends keyof SVGElementTagNameMap>(
   document: Document,
@@ -85,7 +83,10 @@ function setSvgFocus(node: SvgKey, focused: boolean) {
   );
 }
 
-function drawSvgElement(node: SvgKey) {
+function drawSvgElement(
+  node: SvgKey,
+  legends: ReturnType<typeof createLegendMetrics>,
+) {
   const { control: group, clipPrefix, element } = node;
   const document = group.ownerDocument;
   const { outline, paint } = element;
@@ -132,16 +133,18 @@ function drawSvgElement(node: SvgKey) {
           rectangle(document, legend.box),
         ),
       });
+      const { scale, baseline } = legends.fit(legend);
       const text = svgNode(document, "text", {
         // Only the glyphs are scaled; the line and face clips stay in key units.
-        transform: `translate(${x + offset} ${y + h / 2}) scale(${legend.fontSize / legendLayoutFontSize})`,
+        transform: `translate(${x + offset} ${y + h / 2}) scale(${scale})`,
+        y: baseline,
         "text-anchor": anchor,
-        "dominant-baseline": legend.baseline,
-        "font-size": legendLayoutFontSize,
-        "font-family": "system-ui, sans-serif",
+        "dominant-baseline": "alphabetic",
+        // Keep glyph advances independent of viewport-level font hinting.
+        "text-rendering": "geometricPrecision",
         fill: legend.color,
       });
-      text.style.whiteSpace = "pre";
+      styleLegendText(text);
       text.textContent = legend.text;
       line.append(text);
       face.append(line);
@@ -186,6 +189,7 @@ export function createSvgView(document: Document): DomView<SvgKey> {
       document.defaultView!.crypto.getRandomValues(new Uint32Array(4)),
       (word) => word.toString(16).padStart(8, "0"),
     ).join("");
+  const legends = createLegendMetrics(document);
   let serial = 0;
   return {
     root,
@@ -200,9 +204,13 @@ export function createSvgView(document: Document): DomView<SvgKey> {
         clipPrefix: `${prefix}-${++serial}`,
       };
     },
-    drawKey: drawSvgElement,
+    drawKey(node) {
+      drawSvgElement(node, legends);
+    },
     setFocus: setSvgFocus,
-    drawScene({ bounds: { minX, minY, maxX, maxY } }) {
+    drawScene(scene) {
+      legends.measure(scene);
+      const { minX, minY, maxX, maxY } = scene.bounds;
       root.setAttribute(
         "viewBox",
         `${minX} ${minY} ${maxX - minX} ${maxY - minY}`,

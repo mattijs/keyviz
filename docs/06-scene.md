@@ -124,11 +124,13 @@ For a rect-union use the first rectangle for the legend region. For circles
 use an inscribed square within the inset face. For simple polygons clip the
 bounding-box grid to the contour. Test thin concavities explicitly. Use textContent or
 Canvas fillText. Keep Unicode and full names even when clipping.
-At first use common system fonts, browser may measure differently. Introduce
-explicit font measurement service only if deterministic wrap/truncation cannot
-be achieved otherwise. No promise of pixel-identical font rendering across
-platforms. Export waits for selected local font readiness or uses fallback and
-reports it. Do not bundle third-party fonts without rights.
+The resolved font size is nominal. The mounted DOM renderers measure their
+system font and can shrink a line at its existing anchor to fit its width.
+The scene, line boxes, face clip and accessible text do not change. See
+[DOM legend fitting](07-renderers.md#dom-legend-fitting). No promise of
+pixel-identical font rendering across platforms. Export waits for selected
+local font readiness or uses fallback and reports it. Do not bundle third-party
+fonts without rights.
 
 For the [walkthrough expectations](examples/expectations.json), the unit
 square's inner origin is 0.035u inset plus 0.06u legend padding. Its remaining

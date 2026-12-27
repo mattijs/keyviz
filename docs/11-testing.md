@@ -288,12 +288,16 @@ remount. The Expo check runs
 `/renderers/keyboard/` and its standalone page at desktop and phone sizes,
 including source fidelity, shared selection, reset, and touch emulation.
 The [legend painting regression](../tests/browser/svg-legends.spec.ts) uses
-screenshots with legends shown and hidden to measure visible ink around the
-Base Split line centers. It checks both renderers at 1280 and 375 CSS px,
-with default text rendering and inherited `geometricPrecision`, which can
-expose SVG sub-unit font layout errors. No screenshot baselines are recorded
-at this checkpoint. CI runs the full suite on Chromium; to check this focused
-regression on installed Chromium, Firefox and WebKit builds, run:
+screenshots with legends shown, hidden and with the line clips disabled.
+It compares the painted edges of Ctrl and Backspace to the same lines
+without their box clips, checks their horizontal alignment against the
+resolved centers, and directly compares vertical ink centers between SVG
+and HTML for every Base Split line, including Vol and Space. It checks
+1280 and 375 CSS px under default page styles and inherited
+`geometricPrecision` (which exposed earlier SVG font layout errors).
+No screenshot baselines are recorded at this checkpoint. CI runs the full
+suite on Chromium; to check this focused regression on installed Chromium,
+Firefox and WebKit builds, run:
 
 ```sh
 npm run stage:expo

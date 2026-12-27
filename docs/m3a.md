@@ -47,7 +47,7 @@ they stack without horizontal scrolling. Start on Base with four keys in each.
 
 | Action | Expected result |
 | --- | --- |
-| On **Base**, choose **Split** and compare the legends at desktop and phone widths. Then use **Reset**. | Q and Ctrl are visible on separate lines. Enter, Vol and both space keys' labels are centered vertically on their own label regions, not at the bottom of the clips. |
+| On **Base**, choose **Split** and compare the legends at desktop and phone widths. Then use **Reset**. | Q and Ctrl are visible on separate lines. Ctrl and Backspace fit in both views without losing their first or last letters and are centered in their line boxes. Space and Vol sit at the same relative height in both views. |
 | Click just inside the upper-left lip of the tilted **Enter** in SVG, above the inside corner. | `SVG · k2 · pointer · 1 activation`. Enter shows as selected in both views. |
 | Click in the notch below the lip, just left of the lower stem. Then click the square corner outside **Vol**. | The count does not change. Try the same misses in HTML. |
 | Click just inside the curved **Vol** edge in HTML, then just outside toward a corner. | `HTML · encoder-0 · pointer · 2 activations` after the inside click. The outside click leaves the result alone. |

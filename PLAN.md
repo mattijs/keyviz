@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3a — independent SVG and HTML renderers
 
-**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · SVG legend correction ready for maintainer retest. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · Legend fit and baseline correction ready for maintainer retest. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3c only after M3a approval and merge.
 
@@ -246,6 +246,7 @@ The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
 
 Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs/18-review-checkpoints.md#m3--does-it-feel-right-to-use)
 
+- [x] P3.1–2 second review · Sol (high) · Fit Ctrl and Backspace within existing boxes and use measured alphabetic baselines. Base → Split painted comparison failed before and passed after in all six browser/width combinations. Coordinator inspected WebKit desktop and Chromium phone-width captures and reran lint, typecheck, 297 unit, 29 Chromium and 6 focused cross-engine tests. Maintainer retest pending.
 - [x] P3.1 review correction · Sol (high) · Maintainer screenshot: SVG legends sat low and both lines on Q were clipped. Scale normal-sized glyphs into scene units. Independent rerun: 297 unit and 29 Chromium tests passed; painted legend checks passed on Chromium, WebKit and Firefox at 375/1280. Inspected WebKit Base → Split. Related WebKit failure reproduced with geometricPrecision, not the exact original offset. Retest in maintainer browser pending.
 - [x] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review: 297 unit and 18 Chromium tests passed after fixing multi-touch focus ownership and using native type-ahead in the pre-existing macOS split-space test.
 - [x] P3.2 · Sol (high) · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test. Review found a box focus ring crossing the ISO notch. Sol corrected both inner strokes and polygon focus, with a six-edge regression test.

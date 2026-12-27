@@ -31,14 +31,37 @@ const bands = [
 ];
 
 async function paintedBands(host: Locator) {
-  const visible = await host.screenshot({ scale: "css" });
+  const { width: cssWidth, height: cssHeight } = (await host.boundingBox())!;
+  const visible = await host.screenshot();
   const hidden = await host.screenshot({
-    scale: "css",
     style:
       '#svg-view text, #html-view [data-part="legend"] { visibility: hidden }',
   });
+  // Compare the same painted glyphs with the line clip disabled. Keep the
+  // face clips in place so unrelated contours don't change in the reference.
+  const unclipped = await host.screenshot({
+    style: `
+      #svg-view [data-part="legends"] > g { clip-path: none !important }
+      #html-view [data-part="legend"] { overflow: visible !important }
+    `,
+  });
   return host.evaluate(
-    async (_, { visible, hidden, bands, em, minX, minY, maxX, maxY }) => {
+    async (
+      _,
+      {
+        visible,
+        hidden,
+        unclipped,
+        bands,
+        em,
+        minX,
+        minY,
+        maxX,
+        maxY,
+        cssWidth,
+        cssHeight,
+      },
+    ) => {
       // Read the actual browser screenshots, not SVG text bounds (which ignore clips).
       async function decode(base64: string) {
         const image = new Image();
@@ -52,54 +75,72 @@ async function paintedBands(host: Locator) {
         context.drawImage(image, 0, 0);
         return context.getImageData(0, 0, width, height);
       }
-      const [{ data, width, height }, { data: blank }] = await Promise.all([
-        decode(visible),
-        decode(hidden),
-      ]);
-      const scale = Math.min(width / (maxX - minX), height / (maxY - minY));
+      const [{ data, width, height }, { data: blank }, { data: reference }] =
+        await Promise.all([decode(visible), decode(hidden), decode(unclipped)]);
+      const scale = Math.min(
+        cssWidth / (maxX - minX),
+        cssHeight / (maxY - minY),
+      );
+      const dpr = window.devicePixelRatio;
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
       const ink = bands.map(({ name }) => ({
         name,
         top: Infinity,
         bottom: -Infinity,
+        left: Infinity,
+        right: -Infinity,
+        referenceLeft: Infinity,
+        referenceRight: -Infinity,
         center: false,
       }));
+      // Ignore faint antialiasing; a changed pixel can be light or dark ink.
+      const changed = (pixels: Uint8ClampedArray, i: number) =>
+        [i, i + 1, i + 2].some((j) => Math.abs(pixels[j]! - blank[j]!) > 40);
       for (let row = 0; row < height; row++) {
         for (let col = 0; col < width; col++) {
           const i = 4 * (row * width + col);
-          // Ignore faint antialiasing; a changed pixel can be light or dark ink.
-          if (
-            ![i, i + 1, i + 2].some((j) => Math.abs(data[j]! - blank[j]!) > 40)
-          )
-            continue;
-          const x = cx + (col + 0.5 - width / 2) / scale;
-          const y = cy + (row + 0.5 - height / 2) / scale;
+          const painted = changed(data, i);
+          const revealed = changed(reference, i);
+          if (!(painted || revealed)) continue;
+          const x = cx + (col + 0.5 - width / 2) / (scale * dpr);
+          const y = cy + (row + 0.5 - height / 2) / (scale * dpr);
           for (const [j, band] of bands.entries()) {
             const dx = x - band.x;
             const dy = y - band.y;
             const u = dx * Math.cos(band.angle) + dy * Math.sin(band.angle);
             const v = dy * Math.cos(band.angle) - dx * Math.sin(band.angle);
-            if (Math.abs(u) >= band.w / 2 || Math.abs(v) >= band.h / 2)
+            if (Math.abs(u) >= band.w / 2 + em || Math.abs(v) >= band.h / 2)
               continue;
             const line = ink[j]!;
-            line.top = Math.min(line.top, v);
-            line.bottom = Math.max(line.bottom, v);
-            line.center ||= Math.abs(v) < em / 4;
+            if (revealed) {
+              line.referenceLeft = Math.min(line.referenceLeft, u * scale);
+              line.referenceRight = Math.max(line.referenceRight, u * scale);
+            }
+            if (painted) {
+              line.left = Math.min(line.left, u * scale);
+              line.right = Math.max(line.right, u * scale);
+              line.top = Math.min(line.top, v);
+              line.bottom = Math.max(line.bottom, v);
+              line.center ||= Math.abs(v) < em / 4;
+            }
           }
         }
       }
-      return ink;
+      return { ink, scale };
     },
     {
       visible: visible.toString("base64"),
       hidden: hidden.toString("base64"),
+      unclipped: unclipped.toString("base64"),
       bands,
       em,
       minX,
       minY,
       maxX,
       maxY,
+      cssWidth,
+      cssHeight,
     },
   );
 }
@@ -112,7 +153,7 @@ for (const width of [1280, 375]) {
       hasTouch: width === 375,
     });
 
-    test("Base Split legends paint around their line centers", async ({
+    test("Base Split legends fit and align on both rendered views", async ({
       page,
     }) => {
       await page.goto(url);
@@ -120,14 +161,26 @@ for (const width of [1280, 375]) {
       for (const mode of ["default", "geometricPrecision"]) {
         await test.step(mode, async () => {
           if (mode === "geometricPrecision")
-            // An inherited, valid SVG rendering mode exposes subpixel font layout.
+            // Exercise the same host style that exposed earlier SVG font layout errors.
             await page.addStyleTag({
               content: "body { text-rendering: geometricPrecision }",
             });
-          for (const view of ["svg", "html"]) {
-            for (const { name, top, bottom, center } of await paintedBands(
-              page.locator(`#${view}-view`),
-            )) {
+          const svg = await paintedBands(page.locator("#svg-view"));
+          const html = await paintedBands(page.locator("#html-view"));
+          for (const [view, result] of [
+            ["svg", svg],
+            ["html", html],
+          ] as const) {
+            for (const {
+              name,
+              top,
+              bottom,
+              center,
+              left,
+              right,
+              referenceLeft,
+              referenceRight,
+            } of result.ink) {
               const label = `${view} ${name}`;
               expect.soft(center, `${label} ink near the center`).toBe(true);
               expect.soft(top, `${label} ink above the center`).toBeLessThan(0);
@@ -137,7 +190,38 @@ for (const width of [1280, 375]) {
               expect
                 .soft(bottom - top, `${label} visible glyph height`)
                 .toBeGreaterThan(em / 2);
+              if (name === "Ctrl" || name === "Backspace") {
+                expect
+                  .soft(
+                    left - referenceLeft,
+                    `${label} ink lost on the left (CSS px)`,
+                  )
+                  .toBeLessThanOrEqual(1);
+                expect
+                  .soft(
+                    referenceRight - right,
+                    `${label} ink lost on the right (CSS px)`,
+                  )
+                  .toBeLessThanOrEqual(1);
+                expect
+                  .soft(
+                    Math.abs((left + right) / 2),
+                    `${label} horizontal ink center (CSS px from anchor)`,
+                  )
+                  .toBeLessThanOrEqual(1.5);
+              }
             }
+          }
+          for (const [index, line] of svg.ink.entries()) {
+            const peer = html.ink[index]!;
+            const svgCenter = ((line.top + line.bottom) / 2) * svg.scale;
+            const htmlCenter = ((peer.top + peer.bottom) / 2) * html.scale;
+            expect
+              .soft(
+                Math.abs(svgCenter - htmlCenter),
+                `${line.name} vertical ink offset between views (CSS px)`,
+              )
+              .toBeLessThanOrEqual(1.5);
           }
         });
       }

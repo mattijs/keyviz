@@ -56,11 +56,11 @@ keycap effects, highlight markers or serialization. Try the
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
    Create path/rect/circle local geometry; reserve named subgroups for body,
    cap details, legends and state. Use merged contour for L-shaped body.
-3. Text alignment via anchor and baseline on each resolved line; textContent
-   for literal strings. Lay out SVG text at a normal font size and scale it to
-   the resolved size at the line anchor. This avoids rounding and baseline
-   errors from sub-unit fonts. Keep both clips in local key units and use
-   internally generated IDs to avoid collisions across multiple SVGs.
+3. Use native `<text>` and `textContent` for literal strings. Lay out SVG text
+   at a normal font size with geometric precision so glyph advances don't
+   depend on viewport hinting. Scale around the resolved anchor and place the
+   alphabetic baseline using the measured line metrics. Keep both clips in
+   local key units and use internal IDs to avoid collisions across SVGs.
 4. SVG hit region: actual outline, not text; pointer-events none on decorative
    layers; if gap inset separates visual body from physical pick region, include
    transparent hit path. Focusable interactive groups with role/button,
@@ -94,8 +94,10 @@ transformed around its local `(0, 0)`. CSS clips the full physical button
 with a circle or the resolved single polygon, separate from the inset
 visual face. The scene picker still decides every pointer activation.
 
-Legends are literal text clipped to the resolved face and line box. Selection
-colors the face edge; the focus ring sits on a noninteractive companion so the
+Legends are literal text clipped to the resolved face and line box. A separate
+max-content text span anchors the line to its left, center or right position
+before scaling so overflow cannot push it toward the start. Selection colors
+the face edge; the focus ring sits on a noninteractive companion so the
 shape clip cannot hide it. For polygons, positioned CSS segments follow every
 edge of the resolved contour, including concave notches. The normal and
 selected strokes are clipped inside the face; the focus segments are centered
@@ -135,6 +137,22 @@ button rules do not corrupt dimensions. Provide importable CSS and optional
 Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
 escape all strings, inline or package CSS; no scripts unless explicitly
 requested by a trusted integration.
+
+## DOM legend fitting
+
+Both mounted renderers measure the same system font in a temporary, hidden
+HTML probe. For each distinct new line, they measure the advance (layout
+width) and where the alphabetic baseline sits relative to the line center.
+They add all probes before reading any metrics, reuse measurements for
+unchanged text, and don't remeasure on viewport resize. HTML centers its
+line box directly; SVG places its alphabetic baseline at the corresponding
+offset. The SVG text remains native and HTML does not load SVG or raster code.
+
+Scale overflowing glyphs uniformly to fit the existing line width, down to
+75% of the nominal size. Longer strings, tall glyphs and overhangs can still
+be clipped by the line or face. Don't move the anchor, change the key shape,
+wrap or truncate the source text, or change its accessible name. System font
+fallbacks and antialiasing can differ between platforms.
 
 ## Portable raster drawing
 

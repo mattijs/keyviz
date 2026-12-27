@@ -58,18 +58,15 @@
 }
 
 .keyviz-html .keyviz-html-legend {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  display: block;
   overflow: hidden;
-  font:
-    normal 1rem/1.2 system-ui,
-    sans-serif;
-  direction: ltr;
-  unicode-bidi: plaintext;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: pre;
+}
+
+.keyviz-html .keyviz-html-legend > span {
+  position: absolute;
+  top: 50%;
+  width: max-content;
+  transform-origin: 0 0;
 }
 
 .keyviz-html .keyviz-html-focus {

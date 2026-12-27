@@ -2,6 +2,7 @@ import type { Matrix } from "../geometry/affine.js";
 import { elementBounds } from "../geometry/bounds.js";
 import type { Point, Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
+import { createLegendMetrics, styleLegendText } from "./legend-metrics.js";
 
 // Lay out in a larger CSS coordinate system to avoid subpixel layout
 // quantization and tiny CSS font sizes before the board fit is applied.
@@ -47,7 +48,10 @@ export interface HtmlKey extends DomKey {
   readonly ring: HTMLSpanElement;
 }
 
-function drawHtmlKey({ slot, control, face, ring, element }: HtmlKey) {
+function drawHtmlKey(
+  { slot, control, face, ring, element }: HtmlKey,
+  legends: ReturnType<typeof createLegendMetrics>,
+) {
   const { outline, paint } = element;
   const polygon = outline.type === "polygon";
   slot.classList.toggle("keyviz-html-polygon", polygon);
@@ -98,10 +102,16 @@ function drawHtmlKey({ slot, control, face, ring, element }: HtmlKey) {
       line.className = "keyviz-html-legend";
       line.dataset.part = "legend";
       place(line, { x: x - minX - inset, y: y - minY - inset, w, h });
-      line.style.fontSize = px(legend.fontSize);
-      line.style.textAlign = legend.align;
-      line.style.color = legend.color;
-      line.textContent = legend.text;
+      const text = face.ownerDocument.createElement("span");
+      const anchor =
+        legend.align === "left" ? 0 : legend.align === "right" ? 100 : 50;
+      const { scale } = legends.fit(legend);
+      styleLegendText(text);
+      text.style.left = `${anchor}%`;
+      text.style.transform = `scale(${scale * pixelsPerUnit}) translate(${-anchor}%, -50%)`;
+      text.style.color = legend.color;
+      text.textContent = legend.text;
+      line.append(text);
       return line;
     }),
   );
@@ -113,6 +123,7 @@ export function createHtmlView(document: Document): DomView<HtmlKey> {
   const board = document.createElement("div");
   board.className = "keyviz-html-board";
   root.append(board);
+  const legends = createLegendMetrics(document);
   return {
     root,
     board,
@@ -136,7 +147,10 @@ export function createHtmlView(document: Document): DomView<HtmlKey> {
       slot.append(control, ring);
       return { slot, control, face, ring, element };
     },
-    drawKey: drawHtmlKey,
+    drawScene: legends.measure,
+    drawKey(node) {
+      drawHtmlKey(node, legends);
+    },
     setFocus({ ring, element }, focused) {
       ring.style.visibility = focused || element.focused ? "visible" : "hidden";
     },
