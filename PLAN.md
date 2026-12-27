@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3a — independent SVG and HTML renderers
 
-**Status** · P3.1 reviewed. P3.2 assigned for implementation. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · Technical review complete; awaiting explicit maintainer approval. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3c only after M3a approval and merge.
 
@@ -24,7 +24,7 @@ milestone checklists. E means Expo and C means catalog.
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
-| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | In progress |
+| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Awaiting review |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
@@ -247,9 +247,10 @@ The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
 Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs/18-review-checkpoints.md#m3--does-it-feel-right-to-use)
 
 - [x] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review: 297 unit and 18 Chromium tests passed after fixing multi-touch focus ownership and using native type-ahead in the pre-existing macOS split-space test.
-- [ ] P3.2 · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test.
-- [ ] Verify fixture picks, projected outlines within 0.5 CSS px, keyboard and mobile behavior, clean Node 24/26 checks, packed consumers and CI.
-- **Maintainer review** · Pending. No controller, advanced viewport integration, visual baselines or catalog work here.
+- [x] P3.2 · Sol (high) · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test. Review found a box focus ring crossing the ISO notch. Sol corrected both inner strokes and polygon focus, with a six-edge regression test.
+- [x] Independent verification at `d18fe97` · Separate clean worktrees on Node 24.24.0 and 26.15.0 with npm 11.21.3 passed privacy, offline ci, lint, typecheck, 297 unit tests, build, fixture verification, 5 site checks and 27 Chromium tests each. Includes 0.5 CSS px projected landmarks and an isolated offline tarball with TypeScript, Node and unbundled browser ESM/CSS checks. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52146295557).
+- [x] Coordinator browser review · At 375 and 1280 CSS px in both Expo and standalone, checked independently projected lip/notch and knob points, Tab, Space, Enter, shared selection, Navigation, Split and double Reset. Inspected the corrected contour at both widths. Mobile emulation only, not a physical phone.
+- **Maintainer review** · Pending on [PR #6](https://github.com/mattijs/keyviz/pull/6). Follow the [walkthrough](docs/m3a.md#review-in-expo). No new ADR. Defer controller, advanced viewport integration, visual baselines and catalog. Stop before merge and M3c.
 
 ## Handoff template
 
