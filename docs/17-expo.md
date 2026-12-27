@@ -3,7 +3,7 @@
 **R17 · E0–E7.** The [local preview](../expo/README.md#local-preview)
 includes the topic index, `/layouts/compact/` (R01, R10, R17) and
 `/keymaps/split-space/` (R01, R04, R10, R15, R17). Both E1 pages show
-structured output. The visual controls example follows in E3.
+structured output. The [layer switching example](#worked-example-and-acceptance-test) adds synchronized interactive views and host controls in P3.3.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -132,26 +132,24 @@ catalog link. Keep editor workflows out of the 0.1 inventory.
 
 ## Worked example and acceptance test
 
-**Route** `/keymaps/layer-switching/` · **Requirements** R04, R15, R17 · **Stage** E3.
-Use the [paired layout](examples/layout.json), [keymap](examples/keymap.json)
-and [independent expectations](examples/expectations.json). Start on Base
-with the single spacebar. Mount the built-in selector and a labeled host
-control bound to the same controller.
+**Route** `/keymaps/layer-switching/` · **Requirements** R04, R08, R17 · **Stage** P3.3.
+The [standalone source](../expo/pages/keymaps/layer-switching/index.html) uses
+one controller, an ordinary host layer select and attached SVG and HTML views.
+It starts on Base using the [paired layout](examples/layout.json),
+[keymap](examples/keymap.json) and [independent expectations](examples/expectations.json).
 
 | Action | What the reader and browser test should observe |
 | --- | --- |
-| Open the route directly | Both controls show Base, four bodies are active and k1 shows Q with Ctrl |
-| Select Navigation using the host control | Both controls show Navigation, k1 shows Home, geometry stays fixed and there is one layer transition |
-| Replace the map with a copy adding `legends: [{ text: 'Top', anchor: 'center' }]` to the Home binding on Navigation | Both controls still show Navigation. The visible and accessible label updates to Top. Restore the original map and check Home |
-| Return to Base using the built-in selector | The host follows. Selecting Base again programmatically triggers no extra transition |
-| Choose split, then Navigation | Five active bodies. Left is transparent, right shows Delete. The configuration panel shows both choices |
-| Reset twice and repeat the first change | The original state returns each time. One subsequent change still produces only one transition |
+| Open the route directly | The select shows Base, four bodies are active in each view and k1 shows Q with Ctrl |
+| Tab to k1 and press Space | Both views select k1. The initiating key keeps focus and only one activation is reported |
+| Choose Navigation | Both legends and accessible names change to Home; the select keeps focus |
+| Choose Change Home to Top | Both views show and announce Top. Selection persists and the edit button keeps focus |
+| Try invalid target, then Restore original map | `UNKNOWN_TARGET` does not alter the Top snapshot or revision; restoring changes both views back to Home |
+| Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset returns to Base with no activation; the next activation counts once |
 
-At E3 the host can call `setChoice` directly for the spacebar. Add the
-standalone variant selector at E5. Use the public controller and
-[composable controls](15-controls.md).
-Verify the same behavior with keyboard input. The test should inspect visible
-output as well as controller state. Do not depend on internal renderer fields.
+Check the staged route and standalone source at desktop and phone widths.
+The [composable controls](15-controls.md) follow in the next assignment.
+The split example remains available in [the renderer walkthrough](m3a.md#review-in-expo).
 
 ## Staging and delivery
 

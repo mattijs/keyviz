@@ -10,5 +10,5 @@
     "outDir": "dist"
   },
   "include": ["src/**/*.ts", "src/model/generated/*.js"],
-  "exclude": ["src/renderers"]
+  "exclude": ["src/renderers", "src/viewer"]
 }

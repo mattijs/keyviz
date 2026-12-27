@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "layoutId": "synthetic-demo",
+  "layers": [
+    {
+      "id": "base",
+      "name": "Base",
+      "bindings": [
+        { "target": { "kind": "matrix", "row": 0, "col": 0 }, "tap": "Q", "hold": "Ctrl" },
+        { "target": { "kind": "matrix", "row": 0, "col": 1 }, "tap": "Enter" },
+        { "target": { "kind": "matrix", "row": 1, "col": 0 }, "tap": "Space" },
+        { "target": { "kind": "matrix", "row": 1, "col": 1 }, "tap": "Backspace" },
+        { "target": { "kind": "encoder", "index": 0 }, "turn": { "ccw": "Vol-", "cw": "Vol+" } }
+      ]
+    },
+    {
+      "id": "nav",
+      "name": "Navigation",
+      "bindings": [
+        { "target": { "kind": "matrix", "row": 0, "col": 0 }, "tap": "Home" },
+        { "target": { "kind": "matrix", "row": 0, "col": 1 }, "tap": "End" },
+        { "target": { "kind": "matrix", "row": 1, "col": 0 }, "transparent": true },
+        { "target": { "kind": "matrix", "row": 1, "col": 1 }, "tap": "Delete" }
+      ]
+    }
+  ]
+}

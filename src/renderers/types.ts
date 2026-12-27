@@ -4,6 +4,7 @@ import type {
   Point,
   PositionAddress,
 } from "../model/types.js";
+import type { Scene } from "../scene/compile.js";
 
 export interface RendererCapabilities {
   readonly interactive: boolean;
@@ -35,4 +36,11 @@ export interface KeyEvent {
 export interface MountOptions {
   readonly interactive?: boolean;
   readonly onEvent?: (event: KeyEvent) => void;
+}
+
+export interface Renderer {
+  readonly capabilities: RendererCapabilities;
+  mount(container: HTMLElement, scene: Scene, options?: MountOptions): void;
+  update(scene: Scene): void;
+  dispose(): void;
 }

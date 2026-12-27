@@ -13,6 +13,14 @@
       "types": "./dist/geometry/index.d.ts",
       "import": "./dist/geometry/index.js"
     },
+    "./controller": {
+      "types": "./dist/controller/index.d.ts",
+      "import": "./dist/controller/index.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer/index.d.ts",
+      "import": "./dist/viewer/index.js"
+    },
     "./renderers/svg": {
       "types": "./dist/renderers/svg.d.ts",
       "import": "./dist/renderers/svg.js"

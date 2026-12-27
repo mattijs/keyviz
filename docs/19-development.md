@@ -106,12 +106,13 @@ reserves internal `0.1` for the M7 acceptance gate. The accepted
 [privacy decision](adr/0019-private-package.md) keeps builds and tarballs local.
 
 TypeScript emits unbundled ESM and declarations from `src/` into `dist/`.
-`tsconfig.build.json` checks the pure modules without DOM, Node or fixture
-types. `tsconfig.renderers.json` adds DOM types for `keyviz/renderers/svg`
-and `keyviz/renderers/html`; Node can import either without mounting.
-The build copies the opt-in `keyviz/renderers/html.css` alongside the
-renderer modules. The other public entries are `keyviz/core`,
-`keyviz/geometry`, `keyviz/adapters` and `keyviz/adapters/compact`. There is no root import.
+`tsconfig.build.json` checks the pure modules, including `keyviz/controller`,
+without DOM, Node or fixture types. `tsconfig.renderers.json` adds DOM types
+for `keyviz/renderers/svg`, `keyviz/renderers/html` and `keyviz/viewer`.
+Node can import these entries without mounting. The build copies the opt-in
+`keyviz/renderers/html.css` alongside the renderer modules. The other public
+entries are `keyviz/core`, `keyviz/geometry`, `keyviz/adapters` and
+`keyviz/adapters/compact`. There is no root import.
 The native JSON schemas ship alongside the compiled library. Ajv and
 json-schema-to-typescript run locally during generation. The generated
 validators run without loading either development tool at runtime.

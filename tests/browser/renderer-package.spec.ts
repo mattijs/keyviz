@@ -15,6 +15,8 @@ import { expect, test } from "@playwright/test";
 const entries = [
   "keyviz/adapters",
   "keyviz/core",
+  "keyviz/controller",
+  "keyviz/viewer",
   "keyviz/renderers/html",
   "keyviz/renderers/html.css",
 ];
@@ -26,7 +28,7 @@ const npm = (...args: string[]) =>
     { encoding: "utf8" },
   );
 
-test("the packed HtmlRenderer works as unbundled browser ESM and CSS over HTTP", async ({
+test("the packed controller and attached HtmlRenderer work as unbundled browser ESM and CSS over HTTP", async ({
   page,
 }) => {
   const temporary = realpathSync(
@@ -98,6 +100,26 @@ test("the packed HtmlRenderer works as unbundled browser ESM and CSS over HTTP",
       assert(files.some(url => url.endsWith("/core/index.js")));
       assert(!files.some(url => /\\/(renderers|adapters|controller|controls|viewer)\\//.test(url)), files.join("\\n"));
       files.length = 0;
+      files.length = 0;
+      const { createKeyboard } = await import("keyviz/controller");
+      assert(files.some(url => url.endsWith("/controller/index.js")));
+      assert(!files.some(url => /\\/(renderers|adapters|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+      const keyboard = createKeyboard({ layout: {
+        schemaVersion: 1, units: "u", id: "test", name: "Test", defaultLayout: "main",
+        layouts: [{ id: "main", elements: [
+          { id: "key", kind: "key", pose: { x: 0, y: 0 }, shape: { type: "rect", w: 1, h: 1 } }
+        ] }]
+      } });
+      assert.equal(keyboard.getSnapshot().revision, 0);
+      keyboard.select(["key"]);
+      assert.equal(keyboard.exportScene().elements[0].selected, false);
+      await assert.rejects(import("keyviz/controller/view-interaction"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+      files.length = 0;
+      const { attach } = await import("keyviz/viewer");
+      assert.equal(typeof attach, "function");
+      assert(!files.some(url => /\\/(renderers|adapters|controls)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+      keyboard.dispose();
+      files.length = 0;
       const { HtmlRenderer } = await import("keyviz/renderers/html");
       assert(files.some(url => url.endsWith("/renderers/html.js")));
       assert(!files.some(url => /\\/(svg[^/]*\\.js|adapters\\/|controller\\/|controls\\/|viewer\\/)/.test(url)), files.join("\\n"));
@@ -140,6 +162,9 @@ test("the packed HtmlRenderer works as unbundled browser ESM and CSS over HTTP",
       `
       import { compileScene, type Scene } from "keyviz/core";
       import { fitViewport } from "keyviz/geometry";
+      import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
+      export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();
+      export { createKeyboard };
       export const fit = (scene: Scene) => fitViewport(scene.bounds, { width: 260, height: 160 });
       export { compileScene };
     `,
@@ -151,6 +176,11 @@ test("the packed HtmlRenderer works as unbundled browser ESM and CSS over HTTP",
       import type { Scene } from "keyviz/core";
       import { SvgRenderer } from "keyviz/renderers/svg";
       import { HtmlRenderer, type KeyEvent } from "keyviz/renderers/html";
+      import type { Keyboard } from "keyviz/controller";
+      import { attach, type Renderer } from "keyviz/viewer";
+      export function attachHtml(keyboard: Keyboard, host: HTMLElement, view: Renderer = new HtmlRenderer()) {
+        return attach(keyboard, view, host, { interactive: true });
+      }
       export function mount(host: HTMLElement, scene: Scene, onEvent: (event: KeyEvent) => void) {
         for (const view of [new SvgRenderer(), new HtmlRenderer()])
           view.mount(host, scene, { interactive: true, onEvent });
@@ -225,6 +255,15 @@ test("the packed HtmlRenderer works as unbundled browser ESM and CSS over HTTP",
     await expect(page.locator("output")).toHaveText("key · pointer · 1");
     await key.press("Space");
     await expect(page.locator("output")).toHaveText("key · keyboard · 2");
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+    await key.press("Escape");
+    await expect(key).toHaveAttribute("aria-pressed", "false");
+    await expect(key).toBeFocused();
+    await page.locator("#outside").click();
+    await expect(key).toHaveCount(0);
+    await expect(page.locator("#outside")).toBeVisible();
+    for (const entry of ["keyviz/controller", "keyviz/viewer"])
+      expect(responses.get(imports[entry]!)).toBe("text/javascript");
     expect(responses.get(css)).toBe("text/css");
     expect(responses.get(imports["keyviz/renderers/html"]!)).toBe(
       "text/javascript",

@@ -8,7 +8,11 @@ No renderer creates a toolbar. See [ADR-0015](adr/0015-composable-controls.md).
 ## Browser API
 
 Use the [controller types](08-api.md#controller-contract) and renderer
-interface. Controls and the viewer share the same mount/dispose lifecycle.
+interface. P3.3 provides [`attach`](08-api.md#multiple-synchronized-views)
+from `keyviz/viewer` for a caller-owned keyboard and renderer. It defaults
+to static rendering and leaves selection on activation off unless opted in.
+Controls, `createViewer` and `connectSystemColorMode` below are planned
+separately.
 
 ```ts
 interface ControlOptions {

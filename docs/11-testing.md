@@ -304,12 +304,22 @@ npm run stage:expo
 npx playwright test --browser=all tests/browser/svg-legends.spec.ts
 ```
 
+P3.3 covers the DOM-free [controller contract](../tests/unit/controller.test.ts)
+and [C06 attachment](../tests/browser/viewer-attach.spec.ts) against the staged
+exports. The browser tests check inclusive press ownership across view, pointer,
+keyboard and host sources, cancellation and variant removal, focus and hover
+ownership, scoped Escape, revision delivery, and repeated detach/dispose.
+The [layer-switching walkthrough](17-expo.md#worked-example-and-acceptance-test)
+checks synchronized selection, visible and accessible live-edit labels, rollback
+and reset at 375px and 1280px, using the Expo shell and standalone source.
+
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,
 and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
-The plain HTML page uses an import map resolved from the package exports.
-The check also verifies that core loads no DOM modules, that HTML works
-without loading SVG, and that the stylesheet does not affect host buttons.
+The plain HTML page uses an import map resolved from the package exports and
+mounts the HTML renderer using `attach`. Deferred package paths are not exposed:
+core and controller load no DOM modules, importing the viewer loads no backend,
+HTML works without loading SVG, and its stylesheet does not affect host buttons.
 
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document

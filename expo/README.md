@@ -42,6 +42,11 @@ focus to the search field. Try a word that has no matches, then clear again.
   and choose Split, then resize and reset. Follow the
   [renderer walkthrough](../docs/m3a.md#review-in-expo) for expected results
   and copying the standalone example with its stylesheet.
+- [Switch layers in synchronized views](http://127.0.0.1:8001/keymaps/layer-switching/)
+  uses `createKeyboard` and `attach`. Select Q in one view, switch to
+  Navigation, change Home to Top and try the invalid target. Both views keep
+  Top on rejection, then show Home on restore. Try Escape from a focused key
+  and reset twice. See the [expected actions](../docs/17-expo.md#worked-example-and-acceptance-test).
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 

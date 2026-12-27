@@ -129,7 +129,9 @@ The [M1 guide](m1.md) covers native and compact input through
 `keyviz/adapters` and `keyviz/adapters/compact`. The [M2 walkthrough](m2.md)
 uses `keyviz/core` and `keyviz/geometry` for scenes, state and projections.
 The [M3a walkthrough](m3a.md) uses `keyviz/renderers/svg`,
-`keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. The
+`keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. P3.3
+provides `createKeyboard` in `keyviz/controller` and `attach` in
+`keyviz/viewer`; the viewer does not import renderer implementations. The
 table also includes planned entry points for the internal 0.1 milestone.
 
 | Subpath | Scope |

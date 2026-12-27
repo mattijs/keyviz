@@ -385,9 +385,83 @@ async function checkRendererKeyboard(page: Page) {
   await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
 }
 
+async function checkLayerSwitching(page: Page) {
+  const layer = page.getByLabel("Layer", { exact: true });
+  const result = page.locator("#configuration");
+  const activation = page.locator("#activation");
+  const svg = page.locator('#svg-view [data-key-id="k1"]');
+  const html = page.locator('#html-view [data-key-id="k1"]');
+  const keys = [svg, html];
+  const nav = () => layer.selectOption("nav");
+  const edit = page.getByRole("button", { name: "Change Home to Top" });
+  const restore = page.getByRole("button", { name: "Restore original map" });
+  const invalid = page.getByRole("button", { name: "Try invalid target" });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  const error = page.getByRole("alert");
+  async function names(name: string, legend = name) {
+    for (const key of keys) await expect(key).toHaveAccessibleName(name);
+    await expect(svg.locator("text").first()).toHaveText(legend);
+    await expect(html.locator('[data-part="legend"]').first()).toHaveText(
+      legend,
+    );
+  }
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await names("Q, Ctrl", "Q");
+  await svg.focus();
+  await page.keyboard.press("Space");
+  await expect(svg).toBeFocused();
+  await expect(activation).toHaveText("SVG · k1 · keyboard · 1 activation");
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+  await layer.focus();
+  const beforeLayer = Number(
+    (await result.textContent())?.split("revision ")[1],
+  );
+  await page.keyboard.press("n");
+  await expect(result).toHaveText(
+    `Navigation · selection: k1 · revision ${beforeLayer + 1}`,
+  );
+  await expect(layer).toBeFocused();
+  await expect(layer).toHaveValue("nav");
+  await names("Home");
+  await edit.focus();
+  await page.keyboard.press("Enter");
+  await expect(edit).toBeFocused();
+  await names("Top");
+  await expect(result).toContainText("Navigation · selection: k1");
+  const beforeReject = await result.textContent();
+  await invalid.click();
+  await expect(error).toContainText(
+    "UNKNOWN_TARGET at /layers/1/bindings/0/target",
+  );
+  await expect(result).toHaveText(beforeReject!);
+  await names("Top");
+  await restore.click();
+  await expect(restore).toBeFocused();
+  await expect(error).toBeEmpty();
+  await names("Home");
+  await html.focus();
+  await page.keyboard.press("Escape");
+  await expect(html).toBeFocused();
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "false");
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await expect(layer).toHaveValue("base");
+    await names("Q, Ctrl", "Q");
+    await expect(activation).toHaveText("No activation yet.");
+  }
+  await nav();
+  await html.click();
+  await expect(activation).toHaveText("HTML · k1 · pointer · 1 activation");
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
+  "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
 };
@@ -594,6 +668,25 @@ test("the renderer example works in the Expo shell and as a standalone page on d
   }
 });
 
+test("synchronized layer switching also works in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "keymaps/layer-switching/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkLayerSwitching(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -602,6 +695,7 @@ test("the built package also resolves in Node without the browser shell", () => 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
   ["keymaps/split-space/", "layout.json"],
+  ["keymaps/layer-switching/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
   ["renderers/keyboard/", "layout.json"],
 ] as const) {

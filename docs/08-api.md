@@ -2,7 +2,7 @@
 
 The [M1 API guide](m1.md) covers layouts and keymaps. The [M2 walkthrough](m2.md)
 covers the implemented scene, geometry and host state APIs. See the
-[M3a walkthrough](m3a.md) for the DOM renderers. This document also describes later APIs planned for the internal 0.1 milestone. Use ES
+[M3a walkthrough](m3a.md) for the DOM renderers and the [worked Expo example](17-expo.md#worked-example-and-acceptance-test) for synchronized views. This document also describes later APIs planned for the internal 0.1 milestone. Use ES
 modules from one package with subpath exports.
 
 See [controls](15-controls.md) and [appearance](16-theming.md). Examples
@@ -303,57 +303,68 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
   ID. Each view renders a revision at most once.
 - configure validates the whole patch before a single commit. Setters use the
   same path. Rejection preserves state, focus and revision. Reject reentrant
-  mutations during notification with INVALID_LIFECYCLE. Report subscriber
-  exceptions after delivery without undoing commits or skipping listeners.
+  mutations during notification with `INVALID_LIFECYCLE`. If a subscriber
+  throws, the command reports an `AggregateError` containing subscriber
+  exceptions in delivery order, after all listeners receive the committed
+  snapshot. Use `getSnapshot()` to read that commit.
 - `replaceKeymap` compares binding content as well as IDs and names. A host
   can replace one legend in a copy of the map and submit it. Refresh the
   scene and accessible names together, retain selection and leave the prior
   snapshot untouched. An invalid replacement preserves the last good map.
   The host owns the source document and any edit history.
 - Unsubscribe and dispose are idempotent. Controller disposal releases
-  subscriptions and browser preference cleanup. Detach caller-owned views
-  and controls first. Further commands, subscriptions and exportScene reject
-  with INVALID_LIFECYCLE. Previously returned snapshots remain readable.
+  subscriptions. Detach caller-owned views and controls first. Further
+  commands, subscriptions and `exportScene` reject with `INVALID_LIFECYCLE`.
+  Snapshot and layer queries remain readable. Browser preference cleanup
+  belongs to the later preference bridge.
 
 ## Multiple synchronized views
+
+`attach` is available for the P3.3 SVG and HTML views. The viewport methods,
+Canvas backend, serializers and convenience viewer are planned separately.
 
 ```ts
 import { createKeyboard } from 'keyviz/controller';
 import { attach } from 'keyviz/viewer';
-import { SvgRenderer, renderSvg } from 'keyviz/renderers/svg';
+import { SvgRenderer } from 'keyviz/renderers/svg';
 import { HtmlRenderer } from 'keyviz/renderers/html';
-import { CanvasRenderer, renderImage } from 'keyviz/renderers/canvas';
 import 'keyviz/renderers/html.css';
 
 const keyboard = createKeyboard({ layout, keymap, layer: 'base' });
 const detach = [
   attach(keyboard, new SvgRenderer(), document.querySelector<HTMLElement>('#svg')!,
-         { selectOnActivate: true }),
-  attach(keyboard, new HtmlRenderer(), document.querySelector<HTMLElement>('#html')!),
-  attach(keyboard, new CanvasRenderer(), document.querySelector<HTMLElement>('#canvas')!,
-         { interactive: false })
+         { interactive: true, selectOnActivate: true }),
+  attach(keyboard, new HtmlRenderer(), document.querySelector<HTMLElement>('#html')!,
+         { interactive: true, selectOnActivate: true })
 ];
 keyboard.select(['k1']);
 keyboard.setChoice('spacebar', 'split');
 keyboard.configure({ layer: 'nav', appearance: { style: 'keycap', colorMode: 'dark' } });
 try {
-  const clean = keyboard.exportScene();
-  const svgString = renderSvg(clean);
-  const png = await renderImage(clean, { mimeType: 'image/png', pixelsPerUnit: 120, background: null });
+  const clean = keyboard.exportScene(); // a Scene without transient state or highlights
 } finally {
   detach.forEach(fn => fn());
   keyboard.dispose();
 }
 ```
 
-Browser-only attach accepts MountOptions plus `selectOnActivate` (default
-false). It mounts the current scene, subscribes, bridges events to controller
-state and optional callbacks, and returns an idempotent unsubscribe and view
-disposer. Scope each press by view plus pointerId or key. Cancellation
-emits release without activation. Mirrored state updates never emit input
-events. Use enter/leave for pointer transitions and focus/blur for DOM focus. The same renderer instance cannot be attached twice. Encoder
-activation identifies both optional push and turn address. Direction controls
-belong to the host in 0.1. Activation never invents a turn or a push.
+Browser-only `attach` takes a keyboard from `createKeyboard` and
+`AttachOptions` (MountOptions plus `selectOnActivate`, default `false`). Set
+`interactive: true` for input; omitting it keeps the built-in renderers static.
+Give the host a width and height. Attachment mounts the scene in a dedicated
+child of the host, subscribes, bridges events to state and optional callbacks,
+and returns an idempotent detach function. Detachment removes only the
+view's own resources. The same renderer instance cannot be attached twice.
+
+The pressed state is a union of host `setPressed` IDs and all active view
+presses. A view press is scoped by view and `pointerId` or keyboard key.
+Cancellation releases only the corresponding press without activating.
+`enter`/`leave` and DOM `focus`/`blur` update hover and focus. Mirrored state
+updates do not emit input or move focus to a sibling. If a key disappears,
+real focus reconciliation in its owning view is handled after the current
+snapshot delivery. Unmodified Escape clears selection only while an
+interactive view has focus. Encoder activation identifies its optional push
+and turn addresses; it invents neither action.
 
 ## Export convenience
 

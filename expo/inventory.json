@@ -34,6 +34,15 @@
       "testId": "split-space"
     },
     {
+      "id": "layer-switching",
+      "title": "Switch layers in synchronized views",
+      "topic": "keymaps",
+      "route": "keymaps/layer-switching/",
+      "requirements": ["R04", "R08", "R17"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "layer-switching"
+    },
+    {
       "id": "scene-inspector",
       "title": "Inspect geometry, viewports and state",
       "topic": "layouts",

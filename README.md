@@ -6,8 +6,10 @@ Keyviz reads keyboard layouts and keymaps in JavaScript and TypeScript.
 Load a native v1 document or expand a small compact layout, then try
 different physical options and logical layers. Compile a scene, inspect its
 geometry and exercise viewports and highlights. Mount that scene in the
-browser with `keyviz/renderers/svg` or `keyviz/renderers/html`. Canvas and
-image export follow in later milestones.
+browser with `keyviz/renderers/svg` or `keyviz/renderers/html`. Use the
+[optional controller and `attach`](docs/08-api.md#multiple-synchronized-views)
+to share selection and layer changes across views. Canvas and image export
+follow in later milestones.
 
 **Package policy.** The repository is public. The Keyviz package stays
 private and is built locally. There is no registry publication step.

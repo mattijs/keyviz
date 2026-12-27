@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3c — managed controller, appearance and composable controls
 
-**Status** · P3.3 assigned. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · P3.3 reviewed. P3.4 assigned. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3v only after M3c approval and merge.
 
@@ -258,7 +258,7 @@ Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs
 
 Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) implements one assignment at a time.
 
-- [ ] P3.3 · R04/R08 · Assigned: controller, browser attachment and ownership, C06.
+- [x] P3.3 · R04/R08 · Controller and browser attachment, C06. Independently passed lint, types, 302 unit, 36 Chromium and 15 cross-engine attach checks. At `/keymaps/layer-switching/` and standalone, Space selected in both views without focus transfer, Home → Top edit, rollback, Escape and reset passed at 375/1280.
 - [ ] P3.4 · R16 · Scoped appearance and renderer styles.
 - [ ] P3.6 · R15/R16 · Viewer, controls and system preference bridge, C01–C05.
 - [ ] Independent checks, clean Node 24/26, Expo review and CI.
