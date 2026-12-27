@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M2 — geometry and scene foundations
+**Current checkpoint** · M3a — independent SVG and HTML renderers
 
-**Status** · Approved on 2026-12-27 for [PR #5](https://github.com/mattijs/keyviz/pull/5)
+**Status** · P3.1 assigned for implementation. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M3a will compare the first SVG and HTML renderers against the same scene.
+**Next checkpoint** · M3c only after M3a approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -24,7 +24,7 @@ milestone checklists. E means Expo and C means catalog.
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
-| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
+| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | In progress |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
@@ -241,6 +241,15 @@ recovery from failed layout and keymap requests.
 **Maintainer** · Approved M2 and [ADR-0028](docs/adr/0028-rectangle-union-tracing.md)
 on 2026-12-27 and authorized merging [PR #5](https://github.com/mattijs/keyviz/pull/5).
 The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
+
+## M3a handoff
+
+Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs/18-review-checkpoints.md#m3--does-it-feel-right-to-use)
+
+- [ ] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review pending.
+- [ ] P3.2 · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test.
+- [ ] Verify fixture picks, projected outlines within 0.5 CSS px, keyboard and mobile behavior, clean Node 24/26 checks, packed consumers and CI.
+- **Maintainer review** · Pending. No controller, advanced viewport integration, visual baselines or catalog work here.
 
 ## Handoff template
 
