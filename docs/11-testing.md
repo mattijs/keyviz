@@ -65,10 +65,11 @@ No 0.1 check requires a standalone KLE import.
 | F33 Headless output | Paired example | Bare Node SVG, detached browser PNG and Node raster feasibility report |
 | F34 Controlled state | Paired example | Compare host and controller transitions, immutable old states, errors, no-ops and notifications |
 
-F20–F27 are planned synthetic cases. Write the inputs and expected counts,
-picks and bounds before the corresponding implementation test. F28–F34
-reuse existing data with explicit operations. These rows add no vendor files
-or new owned boards. Use the same native cases in all applicable backends.
+The [F20–F27 synthetic cases](../tests/fixtures/synthetic/README.md) keep
+their authored counts, picks, bounds and binding expectations separate from
+the native fixture builders. The pure checks run in
+`tests/unit/extended-fixtures.test.ts`. F28–F34 reuse existing data with
+explicit operations. Use these native cases in all applicable backends.
 
 The [real keyboard fixture collection](../tests/fixtures/keyboards/README.md)
 contains eight scenarios: WT60-D ANSI, WT60-D ISO, Prophet WKL, Planck rev6,

@@ -1,0 +1,34 @@
+.inspector { display: grid; gap: 1.3rem }
+.inspector h1 { margin-block: 0; max-width: 24ch }
+.inspector h3 { margin: 0; font-size: 1.1rem }
+.inspector #load-error:empty, .inspector [role=alert]:empty { display: none }
+.inspector-nav { gap: .4rem 1rem; margin-block: 0 .4rem }
+.inspector-nav a { padding-block: .4rem }
+.inspector-nav button { margin-inline-start: auto }
+.inspector-section { scroll-margin-block: 1rem }
+.inspector-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem }
+.inspector-card { min-width: 0; border: 1px solid var(--line); padding: 1rem; border-radius: .75rem; background: #f7faf6 }
+.inspector-card > * + * { margin-top: .75rem }
+.presets { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; border: 0; margin-inline: 0; padding: 0; min-inline-size: 0 }
+.presets button { max-width: 100%; padding-inline: .8rem; text-wrap: balance }
+.presets legend { font-weight: 650; color: var(--muted); margin-block-end: .45rem }
+.presets .full-width { flex-basis: 100% }
+.readout { display: grid; gap: .55rem; margin-bottom: 0 }
+.readout > div { min-width: 0; padding: .65rem .75rem; border-radius: .5rem; background: #eaf1eb }
+.readout dt { font-weight: 650; color: var(--muted); font-size: .79rem }
+.readout dd { margin: .15rem 0 0; font: 650 .93rem/1.45 var(--mono); overflow-wrap: anywhere }
+.bounds-readout { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.readout .full-width { grid-column: 1 / -1 }
+.fill-swatch { display: inline-block; vertical-align: -.1em; width: .9em; height: .9em; border-radius: .2em; border: 1px solid #718a81; margin-inline-end: .35em }
+#replay-steps { padding-left: 1.3rem; margin-bottom: 0; color: var(--muted) }
+#replay-steps li { padding: .17rem .3rem }
+#replay-steps [aria-current=step] { background: #dfede4; color: var(--deep); font-weight: 700; border-radius: .25rem }
+@media (max-width: 780px) {
+  .inspector-nav button { margin-inline-start: 0 }
+  .inspector-grid { grid-template-columns: minmax(0, 1fr) }
+  .bounds-readout { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 400px) {
+  .inspector { gap: 1rem }
+  .bounds-readout { grid-template-columns: minmax(0, 1fr) }
+}

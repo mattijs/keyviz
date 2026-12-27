@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { hasSimpleRectUnion } from "../../src/model/outlines.js";
+import {
+  hasSimpleRectUnion,
+  rectUnionContour,
+} from "../../src/model/outlines.js";
 
 // Independent of boundary traversal: both foreground and background must
 // be edge-connected, including the empty border around the 4 × 3 sample.
@@ -32,5 +35,17 @@ test("all nonempty 4 × 3 masks agree with a flood-fill oracle", () => {
     }
     const simple = connected(filled) && connected(empty);
     expect(hasSimpleRectUnion(rects), mask.toString(2)).toBe(simple);
+    const points = rectUnionContour(rects);
+    if (!simple) {
+      expect(points, mask.toString(2)).toBeNull();
+      continue;
+    }
+    let twiceArea = 0;
+    if (points === null) throw new Error(`Missing contour for mask ${mask}`);
+    for (const [index, { x, y }] of points.entries()) {
+      const next = points[(index + 1) % points.length]!;
+      twiceArea += x * next.y - next.x * y;
+    }
+    expect(twiceArea, mask.toString(2)).toBe(2 * filled.size);
   }
 });

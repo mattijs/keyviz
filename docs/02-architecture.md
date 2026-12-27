@@ -125,9 +125,10 @@ depends on an example application. Keep all three outside package output.
 
 ### Entry points
 
-The [M1 guide](m1.md) lists the available functions in `keyviz/core`,
-`keyviz/adapters` and `keyviz/adapters/compact`. The table shows the
-planned scope of each entry at the internal 0.1 milestone.
+The [M1 guide](m1.md) covers native and compact input through
+`keyviz/adapters` and `keyviz/adapters/compact`. The [M2 walkthrough](m2.md)
+uses `keyviz/core` and `keyviz/geometry` for scenes, state and projections.
+The table also includes planned entry points for the internal 0.1 milestone.
 
 | Subpath | Scope |
 | --- | --- |

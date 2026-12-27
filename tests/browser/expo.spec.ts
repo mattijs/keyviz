@@ -167,9 +167,120 @@ async function checkCompact(page: Page) {
   ).toBe(7);
 }
 
+async function checkSceneInspector(page: Page) {
+  const press = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const show = (id: string, value: string) =>
+    expect(page.locator(`#${id}`)).toHaveText(value);
+  await expect(page.getByText(/Keyboard rendering starts in M3/)).toBeVisible();
+  await show("world-point", "(1, 2)");
+  await show("local-point", "(0, 0)");
+  const second = page.getByRole("button", { name: "(1, 0)", exact: true });
+  await second.focus();
+  await page.keyboard.press("Enter");
+  await expect(second).toBeFocused();
+  await show("world-point", "(1, 3)");
+  await show("local-point", "(1, 0)");
+  await show("iso-area", "6 vertices · 2.5 u²");
+  await show("probe-hit", "k2");
+  for (const [label, winner] of [
+    ["ISO notch", "No hit"],
+    ["Encoder center", "encoder-0"],
+    ["Encoder corner", "No hit"],
+  ] as const) {
+    await press(label);
+    await show("probe-hit", winner);
+  }
+  await show("content-bounds", "(−0.5, 0) → (4.5, 3.5)");
+  await show("padded-size", "5.3 × 3.8 u");
+
+  await show("view-matrix", "[100, 0, 0, 100, 65, 15]");
+  await press("Zoom 2× at (115, 315)");
+  await show("view-matrix", "[200, 0, 0, 200, 15, −285]");
+  await press("Pan (10, −5)");
+  await show("view-matrix", "[200, 0, 0, 200, 25, −290]");
+  await show("view-probe", "(125, 310)");
+  await show("view-hit", "space-right");
+  await press("Isolate left");
+  await show("view-probe", "(125, 310)");
+  await show("view-hit", "space-left");
+  await show("view-visible", "space-left");
+  await press("Empty filter");
+  await show("view-hit", "No hit");
+  await show("view-visible", "None");
+  await press("Fit both spaces");
+  await show("view-frame", "(−0.5, 2.5) → (1.5, 3.5)");
+  await show("view-crop", "None");
+  await show("letterbox-hit", "k2");
+  await press("Crop to both spaces");
+  await show("view-crop", "(−0.5, 2.5) → (1.5, 3.5)");
+  await show("letterbox-hit", "No hit");
+
+  const k2 = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: "k2", exact: true }) });
+  await show("backspace-matches", "0 matches");
+  await show("ctrl-matches", "1 · k1");
+  await page.getByLabel("Spacebar", { exact: true }).selectOption("split");
+  await show("backspace-matches", "1 · space-right");
+  await press("Apply example groups");
+  await expect(k2).toContainText("Example chord, Enter binding");
+  await expect(k2).toContainText("#F59E0B");
+  await press("Select k2");
+  await page.getByLabel("Layer", { exact: true }).selectOption("nav");
+  await expect(k2).toContainText("Example chord");
+  await expect(k2).not.toContainText("Enter binding");
+  await expect(k2).toContainText("#2563EB");
+  await page.getByLabel("Color mode", { exact: true }).selectOption("dark");
+  await show("scene-background", "#15191F");
+  await show("padded-size", "5.3 × 3.8 u");
+  await expect(k2).toContainText("#93C5FD");
+  await expect(k2).toContainText("Selected");
+  await press("Try invalid style");
+  await expect(page.locator("#bindings-error")).toContainText(
+    "INVALID_HIGHLIGHT at /highlights/0/style",
+  );
+  await expect(k2).toContainText("Example chord");
+
+  await show("replay-current", "Base · One space");
+  await press("Next action");
+  await show("replay-selection", "k1, space");
+  await press("Next action");
+  await show("replay-selection", "k1");
+  await press("Next action");
+  await show("replay-current", "Navigation · Split space");
+  await expect(page.locator("#replay-legends")).toContainText("Delete");
+  await press("Next action");
+  await show("replay-current", "Movement · Split space");
+  await press("Next action");
+  await show("replay-identity", "Same object");
+  await press("Next action");
+  await show("replay-identity", "Rejected · Previous object kept");
+  await expect(page.locator("#replay-error")).toContainText(
+    "UNKNOWN_LAYER at /layer",
+  );
+  await show("replay-current", "Movement · Split space");
+  await press("Next action");
+  await show("replay-mode", "Dark");
+  await show("replay-selection", "k1");
+
+  for (let i = 0; i < 2; i++) {
+    await press("Reset");
+    await show("world-point", "(1, 2)");
+    await show("probe-hit", "k2");
+    await show("view-matrix", "[100, 0, 0, 100, 65, 15]");
+    await show("backspace-matches", "0 matches");
+    await show("scene-background", "#F5F6F8");
+    await show("replay-identity", "Initial snapshot");
+    await expect(page.locator("#bindings-error")).toBeEmpty();
+    await expect(page.locator("#replay-error")).toBeEmpty();
+  }
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
+  "scene-inspector": checkSceneInspector,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -262,6 +373,7 @@ test("Expo links all staged ready routes and serves just the staged site", async
   page,
   request,
 }) => {
+  test.slow();
   const response = await request.get(new URL("inventory.json", expo).href);
   expect(response.ok()).toBe(true);
   const { topics, pages }: Inventory = await response.json();
@@ -327,6 +439,7 @@ test("the built package also resolves in Node without the browser shell", () => 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
   ["keymaps/split-space/", "layout.json"],
+  ["layouts/scene-inspector/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,
@@ -334,7 +447,7 @@ for (const [route, fixture] of [
     const data = new URL(route + fixture, expo).href;
     await page.route(data, (request) => request.fulfill({ status: 503 }));
     await page.goto(new URL(route + "index.html", expo).href);
-    const error = page.getByRole("alert");
+    const error = page.getByRole("alert", { includeHidden: true }).first();
     await expect(error).toContainText(`Could not load ${fixture}`);
     const source = page.locator("#source");
     await expect(source.locator("pre code")).toContainText("import");

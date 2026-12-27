@@ -118,9 +118,10 @@ inventory. Stage real code for every step and preserve reset behavior.
 
 | Route | Requirements and stage | Action and result |
 | --- | --- | --- |
-| `/views/overview-detail/` | R18 · E2/E3/E6 | Inspect fit and inverse math, then select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
-| `/interaction/highlights/` | R19 · E2/E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
-| `/interaction/controlled/` | R20 · E2/E3 | Replay F34, first with a host reducer then beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
+| `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
+| `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
+| `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
+| `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
 | `/appearance/themes/` | R16 · E3 | Edit complete light and dark palettes. Submit an incomplete inactive palette and check rollback. Restore defaults and switch modes |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 

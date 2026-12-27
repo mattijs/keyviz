@@ -60,7 +60,7 @@ the built core before a renderer is available. Keep browser code in Expo.
       its diagnostic path and recovery. Compare explicit compact expansion
       with native output, set space width to zero, then correct it.
       Do not wait for a visual renderer.
-- [ ] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
+- [x] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
 - [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
@@ -176,22 +176,22 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M2 — Geometry and scene foundations
 
-- [ ] P2.1 Affine utilities, pose transform, invert and world-point functions.
-- [ ] P2.2 Reuse M1 shape validation, resolve polygon and circle bounds and union
+- [x] P2.1 Affine utilities, pose transform, invert and world-point functions.
+- [x] P2.2 Reuse M1 shape validation, resolve polygon and circle bounds and union
       S04 spike; preserve stepped visual metadata; golden ISO Enter tests.
-- [ ] P2.3 Resolve active element geometry, world bounds, inverse matrices and
+- [x] P2.3 Resolve active element geometry, world bounds, inverse matrices and
       board viewport fit/negative positions. Picking by actual shapes and z-order.
-- [ ] P2.4 Scene compiler, layout binding resolution, semantic label boxes,
+- [x] P2.4 Scene compiler, layout binding resolution, semantic label boxes,
       flat theme paint, padding and optional inert decals/blockers.
-- [ ] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
+- [x] P2.5 Include synthetic F07 arbitrary pivots and F17 overlap. Tests for transforms, union, empty/all-negative, rotations around
       nondefault pivot, stable ID/order, mapping and view selection.
-- [ ] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
+- [x] P2.6 Implement the pure viewport functions in `keyviz/geometry`.
       Use F28–F29, including the shared-edge filter case.
-- [ ] P2.7 Resolve highlight groups and binding queries in the scene.
+- [x] P2.7 Resolve highlight groups and binding queries in the scene.
       Require complete light/dark palettes. Test F30–F31 before adding UI.
-- [ ] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
+- [x] P2.8 Expose `createState` and `reduceState` in `keyviz/core`. Test
       [F34](11-testing.md#additional-contract-checks) with frozen inputs.
-- [ ] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
+- [x] P2.9 Write synthetic F20–F27 and verify counts, bounds, picks and
       assignments with independent expectations. Split into small batches
       before the corresponding feature, including F22/F25 before P2.7.
 - Gate: deterministic shared scene for F01/F03/F06/F07/F15, picking notch and
