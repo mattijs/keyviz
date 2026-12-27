@@ -287,7 +287,18 @@ responsive fit, once-only input, focus ownership, cancellation, zero size and
 remount. The Expo check runs
 `/renderers/keyboard/` and its standalone page at desktop and phone sizes,
 including source fidelity, shared selection, reset, and touch emulation.
-No screenshot baselines are recorded at this checkpoint.
+The [legend painting regression](../tests/browser/svg-legends.spec.ts) uses
+screenshots with legends shown and hidden to measure visible ink around the
+Base Split line centers. It checks both renderers at 1280 and 375 CSS px,
+with default text rendering and inherited `geometricPrecision`, which can
+expose SVG sub-unit font layout errors. No screenshot baselines are recorded
+at this checkpoint. CI runs the full suite on Chromium; to check this focused
+regression on installed Chromium, Firefox and WebKit builds, run:
+
+```sh
+npm run stage:expo
+npx playwright test --browser=all tests/browser/svg-legends.spec.ts
+```
 
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,

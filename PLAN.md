@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3a — independent SVG and HTML renderers
 
-**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · Technical review complete; awaiting explicit maintainer approval. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · SVG legend correction ready for maintainer retest. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3c only after M3a approval and merge.
 
@@ -24,7 +24,7 @@ milestone checklists. E means Expo and C means catalog.
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
-| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Awaiting review |
+| M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | In review · SVG legends |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
@@ -246,6 +246,7 @@ The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
 
 Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs/18-review-checkpoints.md#m3--does-it-feel-right-to-use)
 
+- [x] P3.1 review correction · Sol (high) · Maintainer screenshot: SVG legends sat low and both lines on Q were clipped. Scale normal-sized glyphs into scene units. Independent rerun: 297 unit and 29 Chromium tests passed; painted legend checks passed on Chromium, WebKit and Firefox at 375/1280. Inspected WebKit Base → Split. Related WebKit failure reproduced with geometricPrecision, not the exact original offset. Retest in maintainer browser pending.
 - [x] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review: 297 unit and 18 Chromium tests passed after fixing multi-touch focus ownership and using native type-ahead in the pre-existing macOS split-space test.
 - [x] P3.2 · Sol (high) · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test. Review found a box focus ring crossing the ISO notch. Sol corrected both inner strokes and polygon focus, with a six-edge regression test.
 - [x] Independent verification at `d18fe97` · Separate clean worktrees on Node 24.24.0 and 26.15.0 with npm 11.21.3 passed privacy, offline ci, lint, typecheck, 297 unit tests, build, fixture verification, 5 site checks and 27 Chromium tests each. Includes 0.5 CSS px projected landmarks and an isolated offline tarball with TypeScript, Node and unbundled browser ESM/CSS checks. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52146295557).

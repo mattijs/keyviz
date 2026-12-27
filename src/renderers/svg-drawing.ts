@@ -3,6 +3,9 @@ import type { Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
 
 const namespace = "http://www.w3.org/2000/svg";
+// Lay out glyphs at a normal font size. Sub-unit fonts can round away or
+// pick up incorrect baseline metrics before the viewBox scales them up.
+const legendLayoutFontSize = 100;
 
 function svgNode<K extends keyof SVGElementTagNameMap>(
   document: Document,
@@ -122,23 +125,26 @@ function drawSvgElement(node: SvgKey) {
           : legend.align === "right"
             ? [w, "end"]
             : [w / 2, "middle"];
-      const text = svgNode(document, "text", {
-        x: x + offset,
-        y: y + h / 2,
-        "text-anchor": anchor,
-        "dominant-baseline": legend.baseline,
-        "font-size": legend.fontSize,
-        "font-family": "system-ui, sans-serif",
-        fill: legend.color,
+      const line = svgNode(document, "g", {
         "clip-path": clip(
           defs,
           `${clipPrefix}-line-${index}`,
           rectangle(document, legend.box),
         ),
       });
+      const text = svgNode(document, "text", {
+        // Only the glyphs are scaled; the line and face clips stay in key units.
+        transform: `translate(${x + offset} ${y + h / 2}) scale(${legend.fontSize / legendLayoutFontSize})`,
+        "text-anchor": anchor,
+        "dominant-baseline": legend.baseline,
+        "font-size": legendLayoutFontSize,
+        "font-family": "system-ui, sans-serif",
+        fill: legend.color,
+      });
       text.style.whiteSpace = "pre";
       text.textContent = legend.text;
-      face.append(text);
+      line.append(text);
+      face.append(line);
     }
     group.append(defs, face);
   }

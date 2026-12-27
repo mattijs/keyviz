@@ -57,8 +57,10 @@ keycap effects, highlight markers or serialization. Try the
    Create path/rect/circle local geometry; reserve named subgroups for body,
    cap details, legends and state. Use merged contour for L-shaped body.
 3. Text alignment via anchor and baseline on each resolved line; textContent
-   for literal strings. Clip to shared label region via internally generated IDs
-   scoped per rendered instance to avoid collisions across multiple SVGs.
+   for literal strings. Lay out SVG text at a normal font size and scale it to
+   the resolved size at the line anchor. This avoids rounding and baseline
+   errors from sub-unit fonts. Keep both clips in local key units and use
+   internally generated IDs to avoid collisions across multiple SVGs.
 4. SVG hit region: actual outline, not text; pointer-events none on decorative
    layers; if gap inset separates visual body from physical pick region, include
    transparent hit path. Focusable interactive groups with role/button,
