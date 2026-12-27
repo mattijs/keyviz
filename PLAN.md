@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3c — managed controller, appearance and composable controls
 
-**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · P3.3 reviewed. P3.4 assigned. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · P3.3 and P3.4 reviewed. P3.6 assigned. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3v only after M3c approval and merge.
 
@@ -259,7 +259,7 @@ Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs
 Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) implements one assignment at a time.
 
 - [x] P3.3 · R04/R08 · Controller and browser attachment, C06. Independently passed lint, types, 302 unit, 36 Chromium and 15 cross-engine attach checks. At `/keymaps/layer-switching/` and standalone, Space selected in both views without focus transfer, Home → Top edit, rollback, Escape and reset passed at 375/1280.
-- [ ] P3.4 · R16 · Scoped appearance and renderer styles.
+- [x] P3.4 · R16 · Scoped styles, flat irregular fallback. Independent lint, types, 302 unit, 44 Chromium, 24 cross-engine checks passed. `/appearance/themes/` and standalone at 375/1280: Lagoon, Keycap, role change, selection, invalid rollback, both dark, independent layers and reset passed.
 - [ ] P3.6 · R15/R16 · Viewer, controls and system preference bridge, C01–C05.
 - [ ] Independent checks, clean Node 24/26, Expo review and CI.
 - **Maintainer review** · Pending. Defer M3v, M3s, M3d and catalog.

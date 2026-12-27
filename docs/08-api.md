@@ -320,8 +320,11 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 
 ## Multiple synchronized views
 
-`attach` is available for the P3.3 SVG and HTML views. The viewport methods,
-Canvas backend, serializers and convenience viewer are planned separately.
+`attach` is available for the SVG and HTML views. Both paint the resolved
+appearance, including the [P3.4 flat and keycap styles](07-renderers.md#dom-appearance),
+from each snapshot. Try [host-owned appearance controls](17-expo.md#worked-appearance-example)
+for a complete example. The viewport methods, Canvas backend, serializers
+and convenience viewer are planned separately.
 
 ```ts
 import { createKeyboard } from 'keyviz/controller';

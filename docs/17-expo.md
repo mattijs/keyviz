@@ -3,7 +3,10 @@
 **R17 · E0–E7.** The [local preview](../expo/README.md#local-preview)
 includes the topic index, `/layouts/compact/` (R01, R10, R17) and
 `/keymaps/split-space/` (R01, R04, R10, R15, R17). Both E1 pages show
-structured output. The [layer switching example](#worked-example-and-acceptance-test) adds synchronized interactive views and host controls in P3.3.
+structured output. The [layer switching example](#worked-example-and-acceptance-test)
+adds synchronized interactive views and host controls in P3.3. The
+[appearance example](#worked-appearance-example) adds flat/keycap drawing
+and scoped theme changes in P3.4.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -123,7 +126,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 | `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
 | `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
 | `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
-| `/appearance/themes/` | R16 · E3 | Edit complete light and dark palettes. Submit an incomplete inactive palette and check rollback. Restore defaults and switch modes |
+| `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported
@@ -150,6 +153,31 @@ It starts on Base using the [paired layout](examples/layout.json),
 Check the staged route and standalone source at desktop and phone widths.
 The [composable controls](15-controls.md) follow in the next assignment.
 The split example remains available in [the renderer walkthrough](m3a.md#review-in-expo).
+
+## Worked appearance example
+
+**Route** `/appearance/themes/` · **Requirements** R16, R17 · **Stage** P3.4.
+The [standalone source](../expo/pages/appearance/themes/index.html) uses two
+controllers: a synchronized SVG/HTML pair and an independent SVG keyboard.
+The page owns its controls and explicit mode changes; no library toolbar or
+system preference bridge is used. The layout and keymap are the same inputs
+as the layer example, with both space keys initially active.
+
+| Action | Expected result |
+| --- | --- |
+| Open at 1280 and 375 CSS px, then choose **Keycap** | Rectangles and the knob gain a lower edge; the tilted ISO Enter stays flat. Ctrl and Backspace stay fitted and centered in their existing slots in both views. |
+| Focus the first key and press Space | Both views show selection and a distinct focus ring; actual focus stays on the initiating key. The independent keyboard stays unselected. |
+| Set **First key role** to Accent, choose **Use Lagoon**, then edit `light.roles.accent.fill` without changing `id` and apply | Both first keys use the edited swatch without losing selection. The second keyboard's palette stays as it was. |
+| In Light try **Try incomplete dark palette** | `INVALID_APPEARANCE` at `/appearance/theme/dark/roles/encoder`; neither the theme nor the attempted layer change applies. **Apply theme** with valid JSON clears the error. |
+| Change **Keyboard mode**, then **Both light** or **Both dark** | Only the explicit two-keyboard command changes the comparison mode. Distinct themes, layers and selections survive it. |
+| Press **Reset** twice, then activate a key again | The pair returns to Default, Flat, Light, Base; the comparison returns to Lagoon, Keycap, Dark, Navigation. Both clear selection and the next action selects normally. |
+
+Use **View source** to copy the HTML, module and paired JSON. Serve them
+together over HTTP; point the import map and stylesheet links at the locally
+staged files or the equivalent built package exports. Check the same actions
+with **Open example on its own**. If a data file is missing, the diagnostic
+names it and source and navigation remain available; restore the file and
+reload.
 
 ## Staging and delivery
 

@@ -53,8 +53,12 @@
 .keyviz-html .keyviz-html-face {
   display: block;
   overflow: hidden;
-  box-shadow: inset 0 0 0 var(--keyviz-html-stroke-width)
-    var(--keyviz-html-stroke);
+  background-color: var(--keyviz-html-fill);
+  --keyviz-html-edge-color: var(--keyviz-html-stroke);
+  --keyviz-html-edge-size: var(--keyviz-html-stroke-width);
+  box-shadow:
+    inset 0 0 0 var(--keyviz-html-edge-size) var(--keyviz-html-edge-color),
+    inset 0 calc(-1 * var(--keyviz-html-depth)) var(--keyviz-html-lower-edge);
 }
 
 .keyviz-html .keyviz-html-legend {
@@ -71,20 +75,23 @@
 
 .keyviz-html .keyviz-html-focus {
   visibility: hidden;
-  outline: var(--keyviz-html-focus-width) solid var(--keyviz-html-focus);
+  --keyviz-html-edge-width: var(--keyviz-html-focus-width);
+  --keyviz-html-edge-color: var(--keyviz-html-focus);
+  outline: var(--keyviz-html-edge-width) solid var(--keyviz-html-edge-color);
+}
+
+.keyviz-html .keyviz-html-focus[data-part="focus-backing"] {
+  --keyviz-html-edge-width: calc(2 * var(--keyviz-html-focus-width));
 }
 
 .keyviz-html .keyviz-html-polygon .keyviz-html-face {
   box-shadow: none;
-  --keyviz-html-edge-color: var(--keyviz-html-stroke);
   /* Only the inward half of each centered segment survives the physical clip. */
-  --keyviz-html-edge-width: calc(2 * var(--keyviz-html-stroke-width));
+  --keyviz-html-edge-width: calc(2 * var(--keyviz-html-edge-size));
 }
 
 .keyviz-html .keyviz-html-polygon .keyviz-html-focus {
   outline: none;
-  --keyviz-html-edge-color: var(--keyviz-html-focus);
-  --keyviz-html-edge-width: var(--keyviz-html-focus-width);
 }
 
 .keyviz-html .keyviz-html-polygon-edge {
@@ -105,12 +112,32 @@
 }
 
 @media (forced-colors: active) {
-  .keyviz-html .keyviz-html-focus {
-    outline-color: Highlight;
+  .keyviz-html {
+    forced-color-adjust: none;
+    background-color: Canvas !important;
   }
 
-  .keyviz-html .keyviz-html-focus > .keyviz-html-polygon-edge {
-    forced-color-adjust: none;
-    background-color: Highlight;
+  .keyviz-html .keyviz-html-face {
+    background-color: ButtonFace;
+    --keyviz-html-edge-color: ButtonText;
+    --keyviz-html-edge-size: max(2px, var(--keyviz-html-stroke-width));
+    box-shadow: inset 0 0 0 var(--keyviz-html-edge-size)
+      var(--keyviz-html-edge-color);
+  }
+
+  .keyviz-html .keyviz-html-face[data-selected] {
+    --keyviz-html-edge-color: Highlight;
+  }
+
+  .keyviz-html .keyviz-html-legend > span {
+    color: ButtonText !important;
+  }
+
+  .keyviz-html .keyviz-html-focus {
+    --keyviz-html-edge-color: Highlight;
+  }
+
+  .keyviz-html .keyviz-html-focus[data-part="focus-backing"] {
+    --keyviz-html-edge-color: Canvas;
   }
 }

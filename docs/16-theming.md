@@ -1,9 +1,11 @@
 # 16 — Appearance, themes and color mode
 
-**Planned 0.1 contract · R16 · M2–M3 and M6.** A page can switch from
-light to dark while a keyboard keeps its keycap colors. The same theme
-can be drawn flat or with depth, by any backend. See
-[ADR-0016](adr/0016-appearance.md) and [controls](15-controls.md).
+**R16 · M2–M3 and M6.** A page can switch from light to dark while a
+keyboard keeps its theme. Both DOM renderers draw flat or with depth as of
+P3.4. Try the [appearance example](17-expo.md#worked-appearance-example)
+using host-owned controls. The system preference bridge and export behavior
+are planned separately. See [ADR-0016](adr/0016-appearance.md) and
+[controls](15-controls.md).
 
 ## Inputs and defaults
 
@@ -87,7 +89,8 @@ fields retain their values during updates.
 5. Apply state indicators last. Hover strengthens the inner edge, press lowers
    the face within its outline, selection adds an inset mark and focus adds a
    distinct ring. Preserve simultaneous selection and focus. Provide a contrasting
-   backing for the ring on conflicting fills. Respect forced colors in DOM views.
+   backing for the ring on conflicting fills. See [DOM appearance](07-renderers.md#dom-appearance)
+   for edge, press and forced-colors behavior.
 6. Compile concrete paint and local text boxes once. Renderers use resolved
    values. Appearance may affect visual padding, never the physical outline,
    source IDs, address resolution or the picking region. Controls use the
@@ -130,7 +133,7 @@ negative. Clamp radius to half the smaller remaining face dimension.
 A 1u square at default flat settings has a 0.93u face and a 0.81u inner
 legend region before slot allocation. Physical hit width remains 1u.
 
-## Browser preference and updates
+## Appearance updates
 
 ```ts
 import { themes } from 'keyviz/core';
@@ -153,11 +156,18 @@ keyboard.setTheme(themes.default);
 keyboard.configure({ layer: 'nav', appearance: { theme: ocean, colorMode: 'system' } });
 ```
 
-- The pure core accepts `systemMode?: Mode` at creation or compilation.
-  The browser viewer calls `connectSystemColorMode(keyboard)` before mounting.
-  Composed consumers can call that same helper, or feed
-  `keyboard.setSystemMode('dark')` themselves. Use one preference source per
-  controller. No implicit global listeners in core, renderers or controls.
+The pure core accepts `systemMode?: Mode` at creation or compilation, and
+hosts can feed `keyboard.setSystemMode('dark')` themselves. Changing a
+controller's appearance updates its attached views, without setting page
+classes or remounting keys. Changing an independent keyboard requires a
+separate host command.
+
+### Planned browser preference and export behavior
+
+- The browser viewer will call `connectSystemColorMode(keyboard)` before
+  mounting. Composed consumers will be able to call the same helper.
+  Use one preference source per controller. No implicit global listeners in
+  core, renderers or controls.
 - The helper samples `matchMedia('(prefers-color-scheme: dark)')` and follows
   changes, falling back to light when unavailable. Retain the latest signal
   even during explicit mode. A signal with no effect on resolved appearance

@@ -458,12 +458,146 @@ async function checkLayerSwitching(page: Page) {
     await expect(key).toHaveAttribute("aria-pressed", "true");
 }
 
+async function checkAppearanceThemes(page: Page) {
+  const style = page.getByLabel("Style", { exact: true });
+  const mode = page.getByLabel("Keyboard mode", { exact: true });
+  const role = page.getByLabel("First key role", { exact: true });
+  const layer = page.getByLabel("Layer", { exact: true });
+  const main = page.locator("#configuration");
+  const comparison = page.locator("#comparison-status");
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const compareView = page.locator("#comparison-view");
+  const svgKey = svg.locator('[data-key-id="k1"]');
+  const htmlKey = html.locator('[data-key-id="k1"]');
+  const otherKey = compareView.locator('[data-key-id="k1"]');
+  const error = page.getByRole("alert");
+  const editor = page.getByLabel("Theme JSON", { exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const initialMain = "Default · flat · light · Base · selection: none";
+  const initialOther = "Lagoon · keycap · dark · Navigation · selection: none";
+  const svgRing = svgKey.locator('[data-part="focus"]');
+  const htmlRing = htmlKey.locator("..").locator('[data-part="focus"]');
+  async function firstFill(color: string) {
+    await expect(svgKey.locator('[data-part="body"]')).toHaveCSS("fill", color);
+    await expect(htmlKey.locator(".keyviz-html-face")).toHaveCSS(
+      "background-color",
+      color,
+    );
+  }
+  async function initial() {
+    await expect(mode).toHaveValue("light");
+    await expect(style).toHaveValue("flat");
+    await expect(layer).toHaveValue("base");
+    await expect(role).toHaveValue("alpha");
+    await expect(main).toHaveText(initialMain);
+    await expect(comparison).toHaveText(initialOther);
+    await expect(error).toBeEmpty();
+  }
+  await initial();
+  await firstFill("rgb(255, 255, 255)");
+  for (const view of [svg, html]) {
+    await expect(view.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
+    await expect(
+      view.getByRole("button", { name: "Backspace", exact: true }),
+    ).toBeVisible();
+  }
+  await style.focus();
+  await page.keyboard.press("k");
+  await expect(style).toBeFocused();
+  await expect(style).toHaveValue("keycap");
+  await expect(svgKey.locator('[data-part="base"]')).toBeVisible();
+  await expect(
+    svg.locator('[data-key-id="k2"] [data-part="base"]'),
+  ).toHaveCount(0);
+  await svgKey.focus();
+  await page.keyboard.press("Space");
+  await expect(svgKey).toBeFocused();
+  await expect(svgRing).toHaveCSS("visibility", "visible");
+  await expect(htmlRing).toHaveCSS("visibility", "visible");
+  for (const key of [svgKey, htmlKey])
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+  await expect(otherKey).toHaveAttribute("aria-pressed", "false");
+
+  await role.selectOption("accent");
+  await firstFill("rgb(36, 85, 166)");
+  await button("Use Lagoon").click();
+  await firstFill("rgb(18, 99, 87)");
+  await expect(comparison).toHaveText(initialOther);
+  await page.getByText("Edit the complete theme JSON", { exact: true }).click();
+  const theme = JSON.parse(await editor.inputValue());
+  expect(theme.id).toBe("lagoon");
+  theme.light.roles.accent.fill = "#642D7A";
+  await editor.fill(JSON.stringify(theme));
+  await button("Apply theme").click();
+  await firstFill("rgb(100, 45, 122)");
+  await button("Try incomplete dark palette").click();
+  await expect(error).toContainText(
+    "INVALID_APPEARANCE at /appearance/theme/dark/roles/encoder",
+  );
+  await expect(main).toHaveText(
+    "Lagoon · keycap · light · Base · selection: k1",
+  );
+  await expect(layer).toHaveValue("base");
+  await firstFill("rgb(100, 45, 122)");
+  await button("Apply theme").click();
+  await expect(error).toBeEmpty();
+
+  await button("Use Default").click();
+  await mode.selectOption("dark");
+  await firstFill("rgb(150, 194, 255)");
+  await expect(comparison).toHaveText(initialOther);
+  await button("Both light").click();
+  await expect(main).toHaveText(
+    "Default · keycap · light · Base · selection: k1",
+  );
+  await expect(comparison).toHaveText(
+    "Lagoon · keycap · light · Navigation · selection: none",
+  );
+  await expect(compareView.locator("svg")).toHaveCSS(
+    "background-color",
+    "rgb(228, 243, 238)",
+  );
+  await expect(svg.locator("svg")).toHaveCSS(
+    "background-color",
+    "rgb(245, 246, 248)",
+  );
+  await button("Both dark").click();
+  await expect(comparison).toHaveText(initialOther);
+  await layer.selectOption("nav");
+  await expect(main).toHaveText(
+    "Default · keycap · dark · Navigation · selection: k1",
+  );
+  await expect(htmlKey).toHaveAccessibleName("Home");
+  await expect(
+    html.getByRole("button", { name: "Delete", exact: true }),
+  ).toBeVisible();
+  await otherKey.focus();
+  await page.keyboard.press("Enter");
+  await expect(otherKey).toHaveAttribute("aria-pressed", "true");
+  for (let i = 0; i < 2; i++) {
+    await button("Reset").click();
+    await initial();
+    await expect(svgKey).toHaveAttribute("aria-pressed", "false");
+    await expect(otherKey).toHaveAttribute("aria-pressed", "false");
+  }
+  await htmlKey.focus();
+  await page.keyboard.press("Enter");
+  await expect(htmlKey).toBeFocused();
+  await expect(main).toHaveText(
+    "Default · flat · light · Base · selection: k1",
+  );
+  await expect(svgKey).toHaveAttribute("aria-pressed", "true");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
   "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
+  "appearance-themes": checkAppearanceThemes,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -687,6 +821,25 @@ test("synchronized layer switching also works in the phone Expo shell and deskto
   expect(failures).toEqual([]);
 });
 
+test("appearance also works in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "appearance/themes/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkAppearanceThemes(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -698,6 +851,7 @@ for (const [route, fixture] of [
   ["keymaps/layer-switching/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
   ["renderers/keyboard/", "layout.json"],
+  ["appearance/themes/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,

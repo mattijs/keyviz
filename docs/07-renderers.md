@@ -37,7 +37,7 @@ backend. Gestures and zoom toolbars belong to the host.
 ## SVG renderer
 
 **Implemented in P3.1:** `SvgRenderer` from `keyviz/renderers/svg` mounts a
-flat view of a compiled scene. Give its HTML host a width and height. Native
+compiled scene. Give its HTML host a width and height. Native
 `xMidYMid meet` fits the padded viewBox on resize; pointer events use the
 shared fit and picker, so transparent face gaps are physical hits but notches,
 encoder corners, decoration and letterbox margins are not hit regions. No
@@ -46,9 +46,9 @@ renderer stylesheet is required. Interactive mounts suspend input at zero size.
 Each interactive group has a resolved name, a physical hit shape and a focus
 ring distinct from selection. Clipped legends use literal text, with separate
 local clips for the face and line box. State updates retain groups by ID within
-the named layout. This first pass does not implement viewport commands,
-keycap effects, highlight markers or serialization. Try the
-[Expo renderer example](../expo/README.md#local-preview).
+the named layout. P3.4 adds [flat and keycap drawing](#dom-appearance).
+Advanced viewport commands, highlight markers and serialization are not
+implemented here. Try the [Expo renderer example](../expo/README.md#local-preview).
 
 1. By default create a namespace-aware root svg with viewBox from padded scene
    bounds; set width/height via responsive container. Use a wrapper only for
@@ -103,11 +103,12 @@ edge of the resolved contour, including concave notches. The normal and
 selected strokes are clipped inside the face; the focus segments are centered
 on the same edges and retain their screen thickness on resize. These layers
 are decorative and do not change the physical hit region. SVG has its own
-drawing code; only DOM reconciliation, event semantics and lifecycle are
-shared. No managed state, advanced viewport commands, keycap effects or
-serialization are included. See the [M3a walkthrough](m3a.md).
+drawing code. The backends share DOM reconciliation, event semantics,
+lifecycle and the common measurements used in drawing. The renderer does not
+own managed state or support advanced viewport commands, highlight markers
+or serialization. See the [M3a walkthrough](m3a.md).
 
-### Layout and future appearance
+### Layout and scope
 
 Use positioned HTML elements in a relatively positioned board. Set board size
 and offset from scene bounds; translate world origin through one shared viewport
@@ -121,22 +122,33 @@ doesn't double-offset. Decorative children pointer-events none; never treat
 concave cutout as active. Verify browser clip-path hit testing; if inconsistent,
 delegate to shared hit-test and use exact scene region.
 
-Layered appearance: outer/base layer, bevel, top surface, optional nub and
-legend grid (absolute positions based on shared boxes); mostly CSS with scoped
-classes and custom properties. Use CSS shadow/gradient deliberately, not
-external images by default. Keep DOM tree small; no CSS grid/flex for physical
-key arrangement (cannot handle arbitrary rotations). Use independent state
-classes/data attributes, e.g. selected, pressed and focused. Limit effects to
-provided style extents; keep focus visible even with clipped outlines (draw
-focus companion if required). Preserve page dark/light CSS through explicit
-theme config instead of inheriting unpredictable styles.
+ResizeObserver belongs to view lifecycle; do not cause a layout feedback loop.
+The importable stylesheet scopes its rules to the renderer so it does not
+reset host controls. Static HTML serialization is optional: escape all
+strings, inline or package CSS; no scripts unless explicitly requested by a
+trusted integration.
 
-ResizeObserver belongs to view lifecycle; do not cause layout feedback loop.
-Design for multiple keyboards in a host page and scoped stylesheet so host
-button rules do not corrupt dimensions. Provide importable CSS and optional
-Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
-escape all strings, inline or package CSS; no scripts unless explicitly
-requested by a trusted integration.
+## DOM appearance
+
+P3.4 paints the resolved scene in both views. `flat` uses the inset face and
+its inner edge. `keycap` adds a lower band in the resolved stroke color on
+rectangles and circles, with depth from `paint.bevel`. SVG clips an upward
+shifted surface to its base; HTML uses an inset shadow. Irregular shapes,
+including resolved rectangle unions, use their one flat contour in both
+styles. The band and inner edges stay within the face. The physical outline,
+legend boxes and face clip are the same in both styles; face hints such as
+nubs and steps do not add decorations in this pass.
+
+Hover strengthens the inner edge. Pressing a raised key collapses the lower
+band without moving its legends; pressing a flat key strengthens the edge.
+Selection thickens and recolors the inner edge independently of the backed
+focus ring at the physical outline. The focus ring sits behind the face so
+it does not hide selection at narrow sizes. The renderer uses scene interaction flags
+for shared cues and also shows local DOM focus. Forced colors uses system
+surface, text and indicator colors and suppresses the decorative band. HTML
+uses the opt-in stylesheet; SVG embeds only a scoped forced-colors rule (if
+inline stylesheets are blocked, its presentation attributes remain in effect).
+There is no system color-mode listener in either renderer.
 
 ## DOM legend fitting
 

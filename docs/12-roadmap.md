@@ -206,7 +206,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       shapes, CSS transforms). Same scene and viewport tests; no SVG dependency.
 - [x] P3.3 Controller actions/subscriptions, attach and dispose, focus/state
       transitions, event payloads. Single-key selection and layered mapping demo.
-- [ ] P3.4 Scoped appearance API, flat and keycap styles with documented fallbacks,
+- [x] P3.4 Scoped appearance API, flat and keycap styles with documented fallbacks,
       no global reset; literal labels with bounded overflow.
 - [ ] P3.5 Side-by-side development harness with one keyboard controller;
       keyboard navigation, pointer interaction, resize, multi-instance tests.

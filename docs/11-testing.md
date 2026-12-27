@@ -313,6 +313,20 @@ The [layer-switching walkthrough](17-expo.md#worked-example-and-acceptance-test)
 checks synchronized selection, visible and accessible live-edit labels, rollback
 and reset at 375px and 1280px, using the Expo shell and standalone source.
 
+P3.4 covers the renderer portion of C05 in
+[`dom-appearance.spec.ts`](../tests/browser/dom-appearance.spec.ts). It
+checks rendered fill and bevel pixels, a continuous polygon fallback,
+hover/press, selection and focus, forced colors, keyed node identity and
+physical picks before/after appearance changes. It also checks an external
+same-ID palette replacement, scoped overrides, a single layer/mode update
+and atomic rejection of an invalid inactive palette. The
+[appearance walkthrough](17-expo.md#worked-appearance-example) exercises host
+controls, UI theme edits, reset, failure recovery and independent boards at
+both widths in the Expo shell and standalone. The legend painting regression
+also runs the Base Split ink checks in keycap style in light and dark without
+changing the flat assertions or tolerances. Mixed/library controls and system
+mode observation remain P3.6 checks.
+
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,
 and serves the installed ESM and CSS byte-for-byte over loopback HTTP.

@@ -47,6 +47,12 @@ focus to the search field. Try a word that has no matches, then clear again.
   Navigation, change Home to Top and try the invalid target. Both views keep
   Top on rejection, then show Home on restore. Try Escape from a focused key
   and reset twice. See the [expected actions](../docs/17-expo.md#worked-example-and-acceptance-test).
+- [Style and theme a keyboard](http://127.0.0.1:8001/appearance/themes/)
+  compares Flat and Keycap in the same SVG/HTML pair. Set the first key role
+  to Accent, apply a palette edit and try the incomplete dark palette while
+  in Light. The last valid theme and layer survive. Try Both dark to update
+  a separate keyboard's mode without changing its theme or layer. See the
+  [appearance walkthrough](../docs/17-expo.md#worked-appearance-example).
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 
