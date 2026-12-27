@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M3a — independent SVG and HTML renderers
+**Current checkpoint** · M3c — managed controller, appearance and composable controls
 
-**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · M3a approved by the maintainer at `cc57cfd`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · P3.3 assigned. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M3c, starting with M3b controller work after the M3a merge and post-merge checks.
+**Next checkpoint** · M3v only after M3c approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -25,7 +25,7 @@ milestone checklists. E means Expo and C means catalog.
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Approved |
-| M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
+| M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | In progress |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
@@ -253,6 +253,16 @@ Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs
 - [x] Independent verification at `d18fe97` · Separate clean worktrees on Node 24.24.0 and 26.15.0 with npm 11.21.3 passed privacy, offline ci, lint, typecheck, 297 unit tests, build, fixture verification, 5 site checks and 27 Chromium tests each. Includes 0.5 CSS px projected landmarks and an isolated offline tarball with TypeScript, Node and unbundled browser ESM/CSS checks. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52146295557).
 - [x] Coordinator browser review · At 375 and 1280 CSS px in both Expo and standalone, checked independently projected lip/notch and knob points, Tab, Space, Enter, shared selection, Navigation, Split and double Reset. Inspected the corrected contour at both widths. Mobile emulation only, not a physical phone.
 - **Maintainer review** · Approved on [PR #6](https://github.com/mattijs/keyviz/pull/6) at `cc57cfd` after both legend corrections. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52169268397). No new ADR. Visual baselines remain a separate M3d decision.
+
+## M3c handoff
+
+Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) implements one assignment at a time.
+
+- [ ] P3.3 · R04/R08 · Assigned: controller, browser attachment and ownership, C06.
+- [ ] P3.4 · R16 · Scoped appearance and renderer styles.
+- [ ] P3.6 · R15/R16 · Viewer, controls and system preference bridge, C01–C05.
+- [ ] Independent checks, clean Node 24/26, Expo review and CI.
+- **Maintainer review** · Pending. Defer M3v, M3s, M3d and catalog.
 
 ## Handoff template
 
