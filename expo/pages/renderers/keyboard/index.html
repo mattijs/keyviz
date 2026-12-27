@@ -3,31 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mount an interactive SVG keyboard · Keyviz Expo</title>
+  <title>Compare SVG and HTML keyboards · Keyviz Expo</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
   <style>
-    .renderer-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+    .renderer-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
     .keyboard { width: 100%; height: clamp(180px, 36vw, 360px); border-radius: .5rem; overflow: hidden; }
     #result { min-height: 1.6em; }
+    .edge-guide { padding-inline-start: 1.25rem; max-width: 68ch; }
   </style>
   <script type="importmap">
     { "imports": {
       "keyviz/adapters": "../../lib/adapters.js",
       "keyviz/core": "../../lib/core.js",
-      "keyviz/renderers/svg": "../../lib/svg.js"
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js"
     } }
   </script>
 </head>
 <body>
   <main>
     <p class="kicker">Renderers</p>
-    <h1>Mount an interactive SVG keyboard</h1>
-    <p>Start on Base with four keys and a single spacebar. Click the wide top of the tilted Enter key, or Tab to it and press Enter or Space. Expect one activation of <code>k2</code>. The missing lower-left corner and the square corners outside the volume knob should do nothing.</p>
+    <h1>Compare SVG and HTML keyboards</h1>
+    <p>Both views start on Base with four keys, including the tilted L-shaped Enter and the round Vol knob. Try the same edges in both:</p>
+    <ul class="edge-guide">
+      <li>Click the upper-left lip of <strong>Enter</strong> just above its inside corner. Then move down into the empty <strong>notch</strong>, left of the lower stem. The lip activates <code>k2</code>; the notch does nothing.</li>
+      <li>Click just inside the curved edge of <strong>Vol</strong>, then just outside, toward a corner of its imaginary square. Only the inside click activates <code>encoder-0</code>.</li>
+      <li>Tab to a key and use Enter or Space. Each gesture counts once. Selection appears in both views, but focus stays where you used it.</li>
+    </ul>
     <div class="renderer-views">
       <section class="panel" aria-labelledby="svg-title">
         <h2 id="svg-title">SVG</h2>
         <div id="svg-view" class="keyboard"></div>
+      </section>
+      <section class="panel" aria-labelledby="html-title">
+        <h2 id="html-title">HTML</h2>
+        <div id="html-view" class="keyboard"></div>
       </section>
     </div>
     <form id="controls" class="actions" aria-label="Keyboard configuration">
@@ -44,11 +56,11 @@
     <p id="result" role="status">Loading the keyboard…</p>
     <p id="error" role="alert"></p>
     <p>Choose Navigation: Enter changes to End without moving, and the selection stays on the same key. Choose Split to show the right-hand Delete key. Resize the window: the same outlines fit the new space without stretching. Reset restores Base, one space and no activation.</p>
-    <p><code>compileScene</code> resolves geometry and legends. <code>SvgRenderer</code> mounts that scene and emits events; this page owns the selection. The view fits its container automatically. This example uses flat drawing and does not require a controller or renderer stylesheet.</p>
+    <p>The page calls <code>compileScene</code> once per state change and gives the same scene to <code>SvgRenderer</code> and <code>HtmlRenderer</code>. Each fits its own container. HTML uses native buttons and a scoped stylesheet; SVG is independent and needs no stylesheet. The page owns the selection without a controller.</p>
     <nav class="actions" aria-label="Related resources">
       <a href="../../#topics">Topic index</a>
       <a href="../../layouts/scene-inspector/">Inspect the scene geometry</a>
-      <a href="https://github.com/mattijs/keyviz/blob/main/docs/07-renderers.md#svg-renderer">SVG renderer contract</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/07-renderers.md#htmlcss-renderer">Renderer contracts</a>
     </nav>
   </main>
   <script type="module" src="./example.js"></script>

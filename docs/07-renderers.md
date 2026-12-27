@@ -82,6 +82,29 @@ geometry; use scene bounds as truth, never call getBBox to compute model.
 
 ## HTML/CSS renderer
 
+**Implemented in P3.2:** Mount `HtmlRenderer` from `keyviz/renderers/html`
+with `keyviz/renderers/html.css`. Load the stylesheet once and give the
+host a width and height, including for static mounts. A `ResizeObserver`
+fits the scene inside the host. Each interactive element is a native
+`button type="button"`; decals, blockers and static elements are not
+buttons. Its CSS box starts at the local outline bounds, inside a wrapper
+transformed around its local `(0, 0)`. CSS clips the full physical button
+with a circle or the resolved single polygon, separate from the inset
+visual face. The scene picker still decides every pointer activation.
+
+Legends are literal text clipped to the resolved face and line box. Selection
+colors the face edge; the focus ring sits on a noninteractive companion so the
+shape clip cannot hide it. For polygons, positioned CSS segments follow every
+edge of the resolved contour, including concave notches. The normal and
+selected strokes are clipped inside the face; the focus segments are centered
+on the same edges and retain their screen thickness on resize. These layers
+are decorative and do not change the physical hit region. SVG has its own
+drawing code; only DOM reconciliation, event semantics and lifecycle are
+shared. No managed state, advanced viewport commands, keycap effects or
+serialization are included. See the [M3a walkthrough](m3a.md).
+
+### Layout and future appearance
+
 Use positioned HTML elements in a relatively positioned board. Set board size
 and offset from scene bounds; translate world origin through one shared viewport
 transform. Each interactive key is an actual button type="button" with class,

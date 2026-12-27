@@ -1,10 +1,10 @@
 import type { Outline } from "../geometry/outlines.js";
 import type { Rect } from "../model/types.js";
-import type { SceneElement } from "../scene/compile.js";
+import type { DomKey, DomView } from "./dom-mount.js";
 
 const namespace = "http://www.w3.org/2000/svg";
 
-export function svgNode<K extends keyof SVGElementTagNameMap>(
+function svgNode<K extends keyof SVGElementTagNameMap>(
   document: Document,
   tag: K,
   attributes: Record<string, string | number> = {},
@@ -67,56 +67,26 @@ function clip(defs: SVGDefsElement, id: string, geometry: SVGGeometryElement) {
   return `url(#${id})`;
 }
 
-export interface SvgKey {
-  readonly group: SVGGElement;
+export interface SvgKey extends DomKey {
+  readonly slot: SVGGElement;
+  readonly control: SVGGElement;
   readonly clipPrefix: string;
-  element: SceneElement;
+  readonly active: boolean;
   focusRing?: SVGGeometryElement;
 }
 
-export function setSvgFocus(node: SvgKey, focused: boolean) {
+function setSvgFocus(node: SvgKey, focused: boolean) {
   node.focusRing?.setAttribute(
     "visibility",
     focused || node.element.focused ? "visible" : "hidden",
   );
 }
 
-export function drawSvgElement(
-  node: SvgKey,
-  element: SceneElement,
-  interactive: boolean,
-  ready: boolean,
-  focused: boolean,
-) {
-  const { group, clipPrefix } = node;
+function drawSvgElement(node: SvgKey) {
+  const { control: group, clipPrefix, element } = node;
   const document = group.ownerDocument;
   const { outline, paint } = element;
-  node.element = element;
   group.setAttribute("transform", `matrix(${element.transform.join(" ")})`);
-  const active = interactive && element.interactive;
-  if (active) {
-    group.removeAttribute("aria-hidden");
-    group.setAttribute("role", "button");
-    group.setAttribute("tabindex", ready ? "0" : "-1");
-    group.setAttribute("aria-label", element.accessibleName);
-    group.setAttribute("aria-pressed", String(element.selected));
-    if (element.highlightLabels.length)
-      group.setAttribute(
-        "aria-description",
-        element.highlightLabels.join(", "),
-      );
-    else group.removeAttribute("aria-description");
-  } else {
-    for (const attribute of [
-      "role",
-      "tabindex",
-      "aria-label",
-      "aria-pressed",
-      "aria-description",
-    ])
-      group.removeAttribute(attribute);
-    group.setAttribute("aria-hidden", "true");
-  }
 
   const body = shape(document, outline, paint.inset, paint.radius);
   body.setAttribute("data-part", "body");
@@ -183,10 +153,9 @@ export function drawSvgElement(
   ring.setAttribute("stroke-linejoin", "round");
   ring.setAttribute("vector-effect", "non-scaling-stroke");
   node.focusRing = ring;
-  setSvgFocus(node, focused);
   group.append(ring);
 
-  if (active) {
+  if (node.active) {
     const hit = shape(document, outline);
     hit.setAttribute("data-part", "hit");
     hit.setAttribute("aria-hidden", "true");
@@ -194,4 +163,44 @@ export function drawSvgElement(
     hit.setAttribute("pointer-events", "fill");
     group.append(hit);
   }
+}
+
+export function createSvgView(document: Document): DomView<SvgKey> {
+  const root = svgNode(document, "svg", {
+    width: "100%",
+    height: "100%",
+    preserveAspectRatio: "xMidYMid meet",
+  });
+  root.style.display = "block";
+  root.style.overflow = "hidden";
+  // SVG fragment references share document IDs, even for detached views.
+  const prefix =
+    "keyviz-" +
+    Array.from(
+      document.defaultView!.crypto.getRandomValues(new Uint32Array(4)),
+      (word) => word.toString(16).padStart(8, "0"),
+    ).join("");
+  let serial = 0;
+  return {
+    root,
+    board: root,
+    createKey(element, active) {
+      const group = svgNode(document, "g", active ? { role: "button" } : {});
+      return {
+        slot: group,
+        control: group,
+        element,
+        active,
+        clipPrefix: `${prefix}-${++serial}`,
+      };
+    },
+    drawKey: drawSvgElement,
+    setFocus: setSvgFocus,
+    drawScene({ bounds: { minX, minY, maxX, maxY } }) {
+      root.setAttribute(
+        "viewBox",
+        `${minX} ${minY} ${maxX - minX} ${maxY - minY}`,
+      );
+    },
+  };
 }

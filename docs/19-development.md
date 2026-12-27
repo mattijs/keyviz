@@ -93,6 +93,8 @@ over local HTTP and checks that interaction and its starting state in Chromium.
 `npm run stage:expo` prepares the [Expo topic index](../expo/README.md#local-preview).
 The browser suite stages Expo and starts separate local servers for the
 playground (4173) and Expo (4174). The manual Expo preview uses port 8001.
+The packed renderer smoke starts its own loopback server to exercise the
+unbundled build from a temporary offline tarball install.
 
 Run `python3 site/build.py` for the [catalog preview](../site/README.md#local-preview) on port 8000.
 
@@ -105,10 +107,11 @@ reserves internal `0.1` for the M7 acceptance gate. The accepted
 
 TypeScript emits unbundled ESM and declarations from `src/` into `dist/`.
 `tsconfig.build.json` checks the pure modules without DOM, Node or fixture
-types. `tsconfig.renderers.json` adds DOM types for the browser entry
-`keyviz/renderers/svg`; Node can import it without mounting. The other
-public entries are `keyviz/core`, `keyviz/geometry`, `keyviz/adapters` and
-`keyviz/adapters/compact`. There is no root import.
+types. `tsconfig.renderers.json` adds DOM types for `keyviz/renderers/svg`
+and `keyviz/renderers/html`; Node can import either without mounting.
+The build copies the opt-in `keyviz/renderers/html.css` alongside the
+renderer modules. The other public entries are `keyviz/core`,
+`keyviz/geometry`, `keyviz/adapters` and `keyviz/adapters/compact`. There is no root import.
 The native JSON schemas ship alongside the compiled library. Ajv and
 json-schema-to-typescript run locally during generation. The generated
 validators run without loading either development tool at runtime.

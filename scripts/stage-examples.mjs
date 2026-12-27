@@ -9,6 +9,7 @@ export async function stageExamples(files, pages, read) {
     core: "keyviz/core",
     geometry: "keyviz/geometry",
     svg: "keyviz/renderers/svg",
+    html: "keyviz/renderers/html",
     adapters: "keyviz/adapters",
     compact: "keyviz/adapters/compact",
   };
@@ -47,6 +48,10 @@ export async function stageExamples(files, pages, read) {
   files.set(
     "lib/AJV-LICENSE",
     readFileSync(new URL("../node_modules/ajv/LICENSE", import.meta.url)),
+  );
+  files.set(
+    "lib/html.css",
+    readFileSync(new URL(import.meta.resolve("keyviz/renderers/html.css"))),
   );
   files.set("example.css", read("example.css"));
   files.set("source.js", read("source.js"));

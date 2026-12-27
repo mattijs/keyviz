@@ -118,7 +118,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 
 | Route | Requirements and stage | Action and result |
 | --- | --- | --- |
-| `/renderers/keyboard/` | R03/R17 · P3.1 | Click the rotated Enter lip (`k2`); the notch misses. Tab to Enter and use Enter or Space for one activation. Navigation changes Enter to End without moving or clearing selection. Split reveals Delete; reset restores Base and no selection. Try resizing and open the standalone source. |
+| `/renderers/keyboard/` | R03/R17 · P3.1–2 | In both SVG and HTML, click the rotated Enter lip (`k2`); its notch and the corners outside the knob miss. The status names the backend and counts once per click or keyboard activation. Both views select the same key without moving focus. Navigation changes Enter to End and Split reveals Delete. Resize, reset and open the standalone source. |
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
 | `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
 | `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |

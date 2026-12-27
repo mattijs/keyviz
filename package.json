@@ -17,6 +17,11 @@
       "types": "./dist/renderers/svg.d.ts",
       "import": "./dist/renderers/svg.js"
     },
+    "./renderers/html": {
+      "types": "./dist/renderers/html.d.ts",
+      "import": "./dist/renderers/html.js"
+    },
+    "./renderers/html.css": "./dist/renderers/html.css",
     "./adapters": {
       "types": "./dist/adapters/index.d.ts",
       "import": "./dist/adapters/index.js"
@@ -26,6 +31,9 @@
       "import": "./dist/adapters/compact.js"
     }
   },
+  "sideEffects": [
+    "./dist/renderers/html.css"
+  ],
   "files": [
     "dist",
     "src/model/schemas"
@@ -39,7 +47,7 @@
     "generate:model": "node scripts/generate-model.mjs",
     "dev": "vite",
     "prebuild": "npm run generate:model",
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderers.json && vite build",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderers.json && node scripts/copy-renderer-css.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "pretypecheck": "npm run generate:model",
     "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.renderers.json && tsc",

@@ -279,47 +279,110 @@ async function checkSceneInspector(page: Page) {
 }
 
 async function checkRendererKeyboard(page: Page) {
-  const view = page.locator("#svg-view > svg");
-  const result = page.getByRole("status").filter({ hasText: /activation/ });
-  const enter = view.getByRole("button", { name: "Enter", exact: true });
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const views = [svg, html];
+  const result = page.locator("#result");
+  const svgEnter = svg.getByRole("button", { name: "Enter", exact: true });
+  const htmlEnter = html.getByRole("button", { name: "Enter", exact: true });
   const layer = page.getByLabel("Layer", { exact: true });
   const choice = page.getByLabel("Spacebar", { exact: true });
   const reset = page.getByRole("button", { name: "Reset", exact: true });
-  await expect(view.getByRole("button")).toHaveCount(4);
+  for (const view of views) {
+    await expect(view.getByRole("button")).toHaveCount(4);
+    await expect(
+      view.getByRole("button", { name: /Clockwise: Vol\+/ }),
+    ).toBeVisible();
+  }
+  await expect(htmlEnter).toHaveAttribute("type", "button");
+  await expect(svgEnter.locator("text")).toHaveText("Enter");
+  await expect(htmlEnter.locator('[data-part="legend"]')).toHaveText("Enter");
   await expect(result).toHaveText("No activation yet.");
-  await expect(enter.locator("text")).toHaveText("Enter");
-  await expect(
-    view.getByRole("button", { name: /Clockwise: Vol\+/ }),
-  ).toBeVisible();
-  await enter.focus();
-  await expect(enter.locator('[data-part="focus"]')).toHaveCSS(
+  const svgBox = (await svg.boundingBox())!;
+  const htmlBox = (await html.boundingBox())!;
+  if ((await page.viewportSize())!.width === 375)
+    expect(htmlBox.y).toBeGreaterThan(svgBox.y + svgBox.height);
+  else expect(htmlBox.x).toBeGreaterThan(svgBox.x + svgBox.width);
+
+  // Hand-projected points for the paired 5.3 × 3.8u padded frame.
+  async function clickWorld(view: typeof html, [x, y]: [number, number]) {
+    await view.scrollIntoViewIfNeeded();
+    const box = (await view.boundingBox())!;
+    const scale = Math.min(box.width / 5.3, box.height / 3.8);
+    await page.mouse.click(
+      box.x + box.width / 2 + (x - 2) * scale,
+      box.y + box.height / 2 + (y - 1.75) * scale,
+    );
+  }
+  // Rotate local x=0.25 across the inside corner at local y=1.
+  function enterWorld(y: number): [number, number] {
+    const sin = Math.sin(Math.PI / 12);
+    const cos = Math.cos(Math.PI / 12);
+    return [
+      0.5 + 0.5 * cos - (y - 0.5) * sin,
+      0.5 + 0.5 * sin + (y - 0.5) * cos,
+    ];
+  }
+  for (const [index, [view, backend]] of (
+    [
+      [svg, "SVG"],
+      [html, "HTML"],
+    ] as const
+  ).entries()) {
+    await clickWorld(view, enterWorld(0.94));
+    const message = `${backend} · k2 · pointer · ${index + 1} ${index ? "activations" : "activation"}`;
+    await expect(result).toHaveText(message);
+    await clickWorld(view, enterWorld(1.08));
+    await clickWorld(view, [3.6, 0.1]);
+    await expect(result).toHaveText(message);
+  }
+
+  await svgEnter.focus();
+  await expect(svgEnter.locator('[data-part="focus"]')).toHaveCSS(
     "visibility",
     "visible",
   );
   await page.keyboard.press("Space");
-  await expect(result).toHaveText("k2 · keyboard · 1 activation");
-  await expect(enter).toHaveAttribute("aria-pressed", "true");
+  await expect(result).toHaveText("SVG · k2 · keyboard · 3 activations");
+  await expect(svgEnter).toBeFocused();
+  await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
+  await expect(htmlEnter).toHaveAttribute("aria-pressed", "true");
   await layer.selectOption("nav");
-  const end = view.getByRole("button", { name: "End", exact: true });
-  await expect(end).toHaveAttribute("aria-pressed", "true");
-  await expect(end.locator("text")).toHaveText("End");
-  await choice.selectOption("split");
+  for (const view of views) {
+    const end = view.getByRole("button", { name: "End", exact: true });
+    await expect(end).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(svg.locator("text").filter({ hasText: "End" })).toHaveCount(1);
   await expect(
-    view.getByRole("button", { name: "Delete", exact: true }),
-  ).toBeVisible();
-  await expect(view.getByRole("button")).toHaveCount(5);
-  await view.getByRole("button", { name: "Vol", exact: true }).click();
-  await expect(result).toHaveText("encoder-0 · pointer · 2 activations");
+    html.locator('[data-part="legend"]').filter({ hasText: "End" }),
+  ).toHaveCount(1);
+  await choice.selectOption("split");
+  for (const view of views) {
+    await expect(
+      view.getByRole("button", { name: "Delete", exact: true }),
+    ).toBeVisible();
+    await expect(view.getByRole("button")).toHaveCount(5);
+  }
+  await clickWorld(html, [4.33, 0.83]);
+  await expect(result).toHaveText("HTML · encoder-0 · pointer · 4 activations");
+  await clickWorld(html, [4.38, 0.88]);
+  await expect(result).toHaveText("HTML · encoder-0 · pointer · 4 activations");
   for (let i = 0; i < 2; i++) {
     await reset.click();
     await expect(layer).toHaveValue("base");
     await expect(choice).toHaveValue("one");
     await expect(result).toHaveText("No activation yet.");
-    await expect(enter).toHaveAttribute("aria-pressed", "false");
+    await expect(svgEnter).toHaveAttribute("aria-pressed", "false");
+    await expect(htmlEnter).toHaveAttribute("aria-pressed", "false");
   }
-  await enter.focus();
+  await htmlEnter.focus();
   await page.keyboard.press("Enter");
-  await expect(result).toHaveText("k2 · keyboard · 1 activation");
+  await expect(result).toHaveText("HTML · k2 · keyboard · 1 activation");
+  await expect(htmlEnter).toBeFocused();
+  await expect(
+    htmlEnter.locator("..").locator('[data-part="focus"]'),
+  ).toHaveCSS("visibility", "visible");
+  await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
 }
 
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
@@ -487,7 +550,7 @@ test("the renderer example works in the Expo shell and as a standalone page on d
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(expo.href);
   await page
-    .getByRole("link", { name: "Mount an interactive SVG keyboard" })
+    .getByRole("link", { name: "Compare SVG and HTML keyboards" })
     .click();
   await expect(page).toHaveURL(new URL(route, expo).href);
   await checkRendererKeyboard(page);
@@ -516,7 +579,14 @@ test("the renderer example works in the Expo shell and as a standalone page on d
       .getByRole("button", { name: /Clockwise: Vol\+/ });
     await vol.tap();
     await expect(mobile.locator("#result")).toHaveText(
-      "encoder-0 · pointer · 1 activation",
+      "SVG · encoder-0 · pointer · 1 activation",
+    );
+    const htmlEnter = mobile
+      .locator("#html-view")
+      .getByRole("button", { name: "Enter", exact: true });
+    await htmlEnter.tap();
+    await expect(mobile.locator("#result")).toHaveText(
+      "HTML · k2 · pointer · 2 activations",
     );
     expect(failures).toEqual([]);
   } finally {

@@ -275,14 +275,26 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
 
 ## Browser and export tests
 
-P3.1 runs `tests/browser/svg-renderer.spec.ts` against the staged public SVG
-entry. It projects paired outline vertices and encoder landmarks to within
-0.5 CSS px and uses authored picks in the paired scene and F03, F06, F07,
-F15, F17 and F20–F27. The conformance check also covers clipping references,
-literal text, responsive fit, focus, cancellation, zero size and remount.
-The Expo check runs `/renderers/keyboard/` and its standalone page, including
-reset, source fidelity, and touch emulation. No screenshot baselines are
-recorded at this checkpoint.
+M3a runs [DOM conformance](../tests/browser/dom-renderers.spec.ts) against
+both staged public renderer entries. It measures authored outline landmarks
+at up to 0.5 CSS px, checks native clips just inside and outside the ISO
+notch and circular edge, and uses the authored picks for the paired scene,
+F03, F06, F07, F15, F17 and F20–F27. The HTML ISO Enter regression checks
+normal and selected strokes and keyboard focus against the authored contour,
+including both notch edges after resizing, without a screenshot golden. F12
+covers literal text and bounded legend clipping. Also covered: inert items,
+responsive fit, once-only input, focus ownership, cancellation, zero size and
+remount. The Expo check runs
+`/renderers/keyboard/` and its standalone page at desktop and phone sizes,
+including source fidelity, shared selection, reset, and touch emulation.
+No screenshot baselines are recorded at this checkpoint.
+
+The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
+actual local tarball offline, checks Node imports and consumer declarations,
+and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
+The plain HTML page uses an import map resolved from the package exports.
+The check also verifies that core loads no DOM modules, that HTML works
+without loading SVG, and that the stylesheet does not affect host buttons.
 
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document

@@ -5,9 +5,9 @@ Keyboard Visualizer
 Keyviz reads keyboard layouts and keymaps in JavaScript and TypeScript.
 Load a native v1 document or expand a small compact layout, then try
 different physical options and logical layers. Compile a scene, inspect its
-geometry and exercise viewports and highlights. Mount a responsive,
-interactive SVG in the browser with `keyviz/renderers/svg`. Other renderers
-and image export follow in later milestones.
+geometry and exercise viewports and highlights. Mount that scene in the
+browser with `keyviz/renderers/svg` or `keyviz/renderers/html`. Canvas and
+image export follow in later milestones.
 
 **Package policy.** The repository is public. The Keyviz package stays
 private and is built locally. There is no registry publication step.
@@ -37,9 +37,9 @@ console.log(result.ok ? result.value.layouts[0] : result.diagnostics);
 ```
 
 See the [M1 API guide](docs/m1.md) for native JSON and validation, and the
-[M2 walkthrough](docs/m2.md) for scenes, viewports and host-owned state. Try
-[the SVG keyboard in Expo](expo/README.md#local-preview) or read the
-[renderer API](docs/08-api.md#renderer-interface).
+[M2 walkthrough](docs/m2.md) for scenes, viewports and host-owned state. The
+[M3a walkthrough](docs/m3a.md) shows how to mount, compare and verify
+both renderers.
 
 The [M0 reports](docs/research/trials/README.md) include separate instructions
 for reproducing the parser, renderer and schema experiments.
@@ -63,7 +63,7 @@ before implementing interactive views.
 Three consumers serve different purposes.
 
 - [Expo](expo/README.md) shows compact authoring, keymaps, scene inspection
-  and an interactive SVG keyboard.
+  and a side-by-side comparison of interactive SVG and HTML keyboards.
 - The [personal keyboard catalog](site/README.md) demonstrates a collection site.
 - The [playground](docs/08-api.md#playground) currently checks the private package configuration.
 
