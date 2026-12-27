@@ -2,9 +2,9 @@
 
 **Current checkpoint** · M2 — geometry and scene foundations
 
-**Status** · Awaiting maintainer review on `m2/geometry-and-scene` in [PR #5](https://github.com/mattijs/keyviz/pull/5)
+**Status** · Approved on 2026-12-27 for [PR #5](https://github.com/mattijs/keyviz/pull/5)
 
-**Next decision** · Follow the [M2 walkthrough](docs/m2.md#review-in-expo) and review [ADR-0028](docs/adr/0028-rectangle-union-tracing.md) before approving [M2](#m2-handoff).
+**Next checkpoint** · M3a will compare the first SVG and HTML renderers against the same scene.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -23,7 +23,7 @@ milestone checklists. E means Expo and C means catalog.
 | M0a | P0.1–2 | Is the private package reproducible from a clean checkout? | Approved |
 | M0 | M0b, M0c, M0d, M0e, E0 | Are fixtures, parser comparison, geometry reuse and schema choices justified? | Approved |
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
-| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Awaiting maintainer review |
+| M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Pending |
 | M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
@@ -201,7 +201,7 @@ M3a starts visual keyboard rendering with SVG and HTML.
 
 **M2a · P2.1** · The 90° pivot and inverse passed, along with singular-matrix rejection and 512 seeded round trips. An independent sweep of 5,761 angles stayed within 1.4 × 10⁻¹⁴ u of the reference orbit. Node 24 passed privacy, typecheck, lint, all 212 tests, build and offline fixtures. These helpers are internal until E2.
 
-**M2b · P2.2** · Replayed [S04](docs/research/s04-shape-union.md). The model grid preserves the ISO notch and a narrow slit lost in the alternative. [ADR-0028](docs/adr/0028-rectangle-union-tracing.md) is proposed for maintainer review. All 228 tests and the same Node checks passed. An independent 511-mask sweep verified topology, area, perimeter and input reversal alongside the 4,095-mask suite.
+**M2b · P2.2** · Replayed [S04](docs/research/s04-shape-union.md). The model grid preserves the ISO notch and a narrow slit lost in the alternative. [ADR-0028](docs/adr/0028-rectangle-union-tracing.md) records the accepted approach. All 228 tests and the same Node checks passed. An independent 511-mask sweep verified topology, area, perimeter and input reversal alongside the 4,095-mask suite.
 
 **M2c · P2.3** · All 244 tests and the Node checks passed. Verified 43,326 split-board probes against separate equations for the two Enter rectangles, encoder and remaining keys. Covered F03, F06, F07, F15, F17 and both Sonsei overlaps. A fractional translation previously missed an edge. Its regression test passes.
 
@@ -238,9 +238,9 @@ example agreed. Verified source contents, keyboard activation, light and dark
 paint, invalid style rollback, all seven replay actions, two resets and
 recovery from failed layout and keymap requests.
 
-**Maintainer** · Awaiting the [M2 review](docs/18-review-checkpoints.md#m2--can-we-trust-the-geometry-and-shared-state)
-and a decision on [ADR-0028](docs/adr/0028-rectangle-union-tracing.md).
-After explicit approval, record the decision and merge PR #5 before assigning M3a.
+**Maintainer** · Approved M2 and [ADR-0028](docs/adr/0028-rectangle-union-tracing.md)
+on 2026-12-27 and authorized merging [PR #5](https://github.com/mattijs/keyviz/pull/5).
+The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
 
 ## Handoff template
 

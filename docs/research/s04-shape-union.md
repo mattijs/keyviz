@@ -1,6 +1,6 @@
 # S04 — Rectangle union contours
 
-M2b · P2.2 · R02 · [Proposal](../adr/0028-rectangle-union-tracing.md)
+M2b · P2.2 · R02 · [Accepted decision](../adr/0028-rectangle-union-tracing.md)
 
 ## Compared paths
 

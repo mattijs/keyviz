@@ -1,6 +1,6 @@
 ---
 id: ADR-0028
-status: proposed
+status: accepted
 date: 2026-12-24
 tags: [geometry, validation, dependencies]
 ---
@@ -57,5 +57,6 @@ general polygon Boolean operations or the validated rectangle limit changes.
 
 ## References
 
+- [M2 approval for PR #5](https://github.com/mattijs/keyviz/pull/5) on 2026-12-27
 - [Geometry contract](../04-geometry.md#outline-validation)
 - [S04 results and replay](../research/s04-shape-union.md)
