@@ -200,7 +200,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M3 — Two independent interactive renderers
 
-- [ ] P3.1 Minimal SVG renderer using scene transform/outline/legends; safe
+- [x] P3.1 Minimal SVG renderer using scene transform/outline/legends; safe
       XML/text, responsive viewBox and key activation.
 - [ ] P3.2 Minimal HTML renderer (actual buttons, absolute placement, clip-path
       shapes, CSS transforms). Same scene and viewport tests; no SVG dependency.

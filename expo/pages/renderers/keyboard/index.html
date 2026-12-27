@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mount an interactive SVG keyboard · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    .renderer-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+    .keyboard { width: 100%; height: clamp(180px, 36vw, 360px); border-radius: .5rem; overflow: hidden; }
+    #result { min-height: 1.6em; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Renderers</p>
+    <h1>Mount an interactive SVG keyboard</h1>
+    <p>Start on Base with four keys and a single spacebar. Click the wide top of the tilted Enter key, or Tab to it and press Enter or Space. Expect one activation of <code>k2</code>. The missing lower-left corner and the square corners outside the volume knob should do nothing.</p>
+    <div class="renderer-views">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG</h2>
+        <div id="svg-view" class="keyboard"></div>
+      </section>
+    </div>
+    <form id="controls" class="actions" aria-label="Keyboard configuration">
+      <div>
+        <label for="layer">Layer</label>
+        <select id="layer" disabled><option value="base">Base</option><option value="nav">Navigation</option></select>
+      </div>
+      <div>
+        <label for="spacebar">Spacebar</label>
+        <select id="spacebar" disabled><option value="one">One space</option><option value="split">Split</option></select>
+      </div>
+      <button type="button" id="reset" disabled>Reset</button>
+    </form>
+    <p id="result" role="status">Loading the keyboard…</p>
+    <p id="error" role="alert"></p>
+    <p>Choose Navigation: Enter changes to End without moving, and the selection stays on the same key. Choose Split to show the right-hand Delete key. Resize the window: the same outlines fit the new space without stretching. Reset restores Base, one space and no activation.</p>
+    <p><code>compileScene</code> resolves geometry and legends. <code>SvgRenderer</code> mounts that scene and emits events; this page owns the selection. The view fits its container automatically. This example uses flat drawing and does not require a controller or renderer stylesheet.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../layouts/scene-inspector/">Inspect the scene geometry</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/07-renderers.md#svg-renderer">SVG renderer contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

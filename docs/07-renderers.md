@@ -36,13 +36,27 @@ backend. Gestures and zoom toolbars belong to the host.
 
 ## SVG renderer
 
+**Implemented in P3.1:** `SvgRenderer` from `keyviz/renderers/svg` mounts a
+flat view of a compiled scene. Give its HTML host a width and height. Native
+`xMidYMid meet` fits the padded viewBox on resize; pointer events use the
+shared fit and picker, so transparent face gaps are physical hits but notches,
+encoder corners, decoration and letterbox margins are not hit regions. No
+renderer stylesheet is required. Interactive mounts suspend input at zero size.
+
+Each interactive group has a resolved name, a physical hit shape and a focus
+ring distinct from selection. Clipped legends use literal text, with separate
+local clips for the face and line box. State updates retain groups by ID within
+the named layout. This first pass does not implement viewport commands,
+keycap effects, highlight markers or serialization. Try the
+[Expo renderer example](../expo/README.md#local-preview).
+
 1. By default create a namespace-aware root svg with viewBox from padded scene
    bounds; set width/height via responsive container. Use a wrapper only for
    styling or accessibility.
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
    Create path/rect/circle local geometry; reserve named subgroups for body,
    cap details, legends and state. Use merged contour for L-shaped body.
-3. Text alignment via anchor, baseline, tspans for multiple lines; textContent
+3. Text alignment via anchor and baseline on each resolved line; textContent
    for literal strings. Clip to shared label region via internally generated IDs
    scoped per rendered instance to avoid collisions across multiple SVGs.
 4. SVG hit region: actual outline, not text; pointer-events none on decorative

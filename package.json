@@ -13,6 +13,10 @@
       "types": "./dist/geometry/index.d.ts",
       "import": "./dist/geometry/index.js"
     },
+    "./renderers/svg": {
+      "types": "./dist/renderers/svg.d.ts",
+      "import": "./dist/renderers/svg.js"
+    },
     "./adapters": {
       "types": "./dist/adapters/index.d.ts",
       "import": "./dist/adapters/index.js"
@@ -35,10 +39,10 @@
     "generate:model": "node scripts/generate-model.mjs",
     "dev": "vite",
     "prebuild": "npm run generate:model",
-    "build": "tsc -p tsconfig.build.json && vite build",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderers.json && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "pretypecheck": "npm run generate:model",
-    "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.renderers.json && tsc",
     "pretest": "npm run generate:model",
     "test": "vitest run",
     "stage:expo": "npm run build && node scripts/stage-expo.mjs",

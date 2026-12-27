@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3a — independent SVG and HTML renderers
 
-**Status** · P3.1 assigned for implementation. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · P3.1 reviewed. P3.2 assigned for implementation. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3c only after M3a approval and merge.
 
@@ -246,7 +246,7 @@ The [walkthrough](docs/m2.md#review-in-expo) documents the reviewed behavior.
 
 Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs/18-review-checkpoints.md#m3--does-it-feel-right-to-use)
 
-- [ ] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review pending.
+- [x] P3.1 · Sol (high) · Responsive SVG, literal legends, activation and built-export Expo example. Independent review: 297 unit and 18 Chromium tests passed after fixing multi-touch focus ownership and using native type-ahead in the pre-existing macOS split-space test.
 - [ ] P3.2 · Independent HTML buttons and CSS, same-scene comparison and unbundled smoke test.
 - [ ] Verify fixture picks, projected outlines within 0.5 CSS px, keyboard and mobile behavior, clean Node 24/26 checks, packed consumers and CI.
 - **Maintainer review** · Pending. No controller, advanced viewport integration, visual baselines or catalog work here.

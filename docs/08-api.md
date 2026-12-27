@@ -139,6 +139,39 @@ the replacement theme and groups in the same `configure` action.
 
 ## Renderer interface
 
+P3.1 exposes `SvgRenderer` and the `KeyEvent`, `MountOptions` and
+`RendererCapabilities` types from `keyviz/renderers/svg`. The entry can be
+imported in Node; its mount declarations use DOM types. Mount requires an
+HTML element from a browser document. Use `{ interactive: true, onEvent }`
+to opt in to named key buttons and semantic events. The default mount is a
+static image. Only interactive capability is available; export capability
+flags are `false`. The full common interface below describes later milestones;
+P3.1 provides `capabilities`, `mount`, `update` and `dispose` with responsive
+fit only.
+
+```ts
+import { SvgRenderer } from 'keyviz/renderers/svg';
+
+const view = new SvgRenderer();
+view.mount(host, scene, {
+  interactive: true,
+  onEvent(event) {
+    if (event.type === 'activate') console.log(event.layout, event.elementId);
+  }
+});
+view.update(nextScene);
+view.dispose();
+```
+
+SVG activation fires on pointer release over the original key, Enter down,
+or Space up, once per gesture. Pointer cancellation or releasing on another
+region does not activate. A detail-zero click on a key (for example from
+assistive technology) activates with `input: 'programmatic'`. Direct pointer
+focus reports `pointer`; focus changes without a known source report
+`programmatic`. Interactive SVG emits no hardware or encoder turn commands.
+The [working example](17-expo.md#additional-example-checks) uses the host to
+translate activation into selection and redraws without remounting.
+
 ```ts
 interface RendererCapabilities {
   interactive: boolean;

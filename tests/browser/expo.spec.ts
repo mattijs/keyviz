@@ -69,9 +69,10 @@ async function checkKeymaps(page: Page) {
     "Clockwise: Vol+, Counterclockwise: Vol-",
   );
   await choice.focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  // Native type-ahead selects Split without opening the macOS select popup.
+  await page.keyboard.press("s");
   await expect(choice).toBeFocused();
+  await expect(choice).toHaveValue("split");
   await expect(active).toHaveCount(5);
   await expect(active.nth(3)).toContainText("Backspace");
   await layer.selectOption("nav");
@@ -277,10 +278,55 @@ async function checkSceneInspector(page: Page) {
   }
 }
 
+async function checkRendererKeyboard(page: Page) {
+  const view = page.locator("#svg-view > svg");
+  const result = page.getByRole("status").filter({ hasText: /activation/ });
+  const enter = view.getByRole("button", { name: "Enter", exact: true });
+  const layer = page.getByLabel("Layer", { exact: true });
+  const choice = page.getByLabel("Spacebar", { exact: true });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  await expect(view.getByRole("button")).toHaveCount(4);
+  await expect(result).toHaveText("No activation yet.");
+  await expect(enter.locator("text")).toHaveText("Enter");
+  await expect(
+    view.getByRole("button", { name: /Clockwise: Vol\+/ }),
+  ).toBeVisible();
+  await enter.focus();
+  await expect(enter.locator('[data-part="focus"]')).toHaveCSS(
+    "visibility",
+    "visible",
+  );
+  await page.keyboard.press("Space");
+  await expect(result).toHaveText("k2 · keyboard · 1 activation");
+  await expect(enter).toHaveAttribute("aria-pressed", "true");
+  await layer.selectOption("nav");
+  const end = view.getByRole("button", { name: "End", exact: true });
+  await expect(end).toHaveAttribute("aria-pressed", "true");
+  await expect(end.locator("text")).toHaveText("End");
+  await choice.selectOption("split");
+  await expect(
+    view.getByRole("button", { name: "Delete", exact: true }),
+  ).toBeVisible();
+  await expect(view.getByRole("button")).toHaveCount(5);
+  await view.getByRole("button", { name: "Vol", exact: true }).click();
+  await expect(result).toHaveText("encoder-0 · pointer · 2 activations");
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await expect(layer).toHaveValue("base");
+    await expect(choice).toHaveValue("one");
+    await expect(result).toHaveText("No activation yet.");
+    await expect(enter).toHaveAttribute("aria-pressed", "false");
+  }
+  await enter.focus();
+  await page.keyboard.press("Enter");
+  await expect(result).toHaveText("k2 · keyboard · 1 activation");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
   "scene-inspector": checkSceneInspector,
+  "renderer-keyboard": checkRendererKeyboard,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -432,14 +478,62 @@ test("Expo links all staged ready routes and serves just the staged site", async
   }
 });
 
+test("the renderer example works in the Expo shell and as a standalone page on desktop and mobile", async ({
+  page,
+  browser,
+}) => {
+  const route = "renderers/keyboard/";
+  const failures = await observeLocalOnly(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(expo.href);
+  await page
+    .getByRole("link", { name: "Mount an interactive SVG keyboard" })
+    .click();
+  await expect(page).toHaveURL(new URL(route, expo).href);
+  await checkRendererKeyboard(page);
+  await checkSources(
+    page,
+    ["index.html", "example.js", "layout.json", "keymap.json"],
+    route,
+  );
+  await page.setViewportSize({ width: 375, height: 812 });
+  await checkRendererKeyboard(page);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  expect(failures).toEqual([]);
+
+  const mobile = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const failures = await observeLocalOnly(mobile);
+    await mobile.goto(new URL(route, expo).href);
+    const vol = mobile
+      .locator("#svg-view")
+      .getByRole("button", { name: /Clockwise: Vol\+/ });
+    await vol.tap();
+    await expect(mobile.locator("#result")).toHaveText(
+      "encoder-0 · pointer · 1 activation",
+    );
+    expect(failures).toEqual([]);
+  } finally {
+    await mobile.close();
+  }
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
+  execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
 });
 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
   ["keymaps/split-space/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
+  ["renderers/keyboard/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,
@@ -479,6 +573,8 @@ test("the staged Expo is excluded from the private package", () => {
   const [pack]: { files: { path: string }[] }[] = JSON.parse(output);
   const paths = pack?.files.map(({ path }) => path);
   expect(paths).toContain("dist/index.js");
+  expect(paths).toContain("dist/renderers/svg.js");
+  expect(paths).toContain("dist/renderers/svg.d.ts");
   expect(paths?.filter((path) => /^(expo|site|tests)\//.test(path))).toEqual(
     [],
   );

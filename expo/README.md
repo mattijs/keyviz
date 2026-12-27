@@ -2,6 +2,7 @@
 
 The index lists 13 topics. Filter by title or description. Three examples
 show structured results using the [M1 API](../docs/m1.md) and [M2 APIs](../docs/m2.md).
+The renderer example mounts the paired scene as an interactive SVG.
 The keycaps in the header are decorative artwork.
 
 - [Expo specification and example inventory](../docs/17-expo.md)
@@ -33,12 +34,20 @@ focus to the search field. Try a word that has no matches, then clear again.
 - [Scene inspector](http://127.0.0.1:8001/layouts/scene-inspector/) checks
   pivots, outline picks, viewports, highlights and the host reducer. Follow
   the [M2 review steps](../docs/m2.md#review-in-expo).
+- [SVG keyboard](http://127.0.0.1:8001/renderers/keyboard/) starts on Base
+  with four buttons. Click the tilted Enter lip and check `k2 · pointer · 1 activation`.
+  Its notch and the corners outside the volume knob do not change the count.
+  Use Tab and Space or Enter for one more activation. Choose Navigation: the
+  same key shows End and remains selected. Split reveals Delete. Resize and
+  reset, then open the standalone source. To move it to another local site,
+  serve the two JSON files and `example.js` beside `example.html`, and point
+  the import map and stylesheet at the staged `lib/` and `example.css`.
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 
 The staging script builds the package and replaces the generated
 `expo/public/` directory. Edit the sources here and stage again to preview
-changes. Serve only the generated directory. The stage bundles the four public
+changes. Serve only the generated directory. The stage bundles the public
 entries under `lib/` and keeps the original page HTML as `example.html`.
 The source viewer fetches those bytes and the same modules and JSON used
 by the example.

@@ -275,6 +275,15 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
 
 ## Browser and export tests
 
+P3.1 runs `tests/browser/svg-renderer.spec.ts` against the staged public SVG
+entry. It projects paired outline vertices and encoder landmarks to within
+0.5 CSS px and uses authored picks in the paired scene and F03, F06, F07,
+F15, F17 and F20–F27. The conformance check also covers clipping references,
+literal text, responsive fit, focus, cancellation, zero size and remount.
+The Expo check runs `/renderers/keyboard/` and its standalone page, including
+reset, source fidelity, and touch emulation. No screenshot baselines are
+recorded at this checkpoint.
+
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document
   exact versions.

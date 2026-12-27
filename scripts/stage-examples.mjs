@@ -8,6 +8,7 @@ export async function stageExamples(files, pages, read) {
   const entries = {
     core: "keyviz/core",
     geometry: "keyviz/geometry",
+    svg: "keyviz/renderers/svg",
     adapters: "keyviz/adapters",
     compact: "keyviz/adapters/compact",
   };
