@@ -1,8 +1,8 @@
 # 08 — Public API, integration and lifecycle
 
 The [M1 API guide](m1.md) covers layouts and keymaps. The [M2 walkthrough](m2.md)
-covers the implemented scene, geometry and host state APIs. This document
-also describes later APIs planned for the internal 0.1 milestone. Use ES
+covers the implemented scene, geometry and host state APIs. See the
+[M3a walkthrough](m3a.md) for the DOM renderers. This document also describes later APIs planned for the internal 0.1 milestone. Use ES
 modules from one package with subpath exports.
 
 See [controls](15-controls.md) and [appearance](16-theming.md). Examples
@@ -139,6 +139,42 @@ the replacement theme and groups in the same `configure` action.
 
 ## Renderer interface
 
+M3a exposes `SvgRenderer` from `keyviz/renderers/svg` and `HtmlRenderer`
+from `keyviz/renderers/html`. Both export `KeyEvent`, `MountOptions` and
+`RendererCapabilities`. Either JavaScript entry can be imported in Node;
+mount declarations use DOM types. Mount requires an HTML element from a
+browser document with a nonzero width and height for drawing and input.
+HTML also requires the scoped `keyviz/renderers/html.css` stylesheet. SVG
+needs no stylesheet. Use `{ interactive: true, onEvent }` to opt in to
+named key buttons and semantic events. The default mount is a static image.
+Only interactive capability is available; export capability flags are all
+`false`. These implementations provide `capabilities`, `mount`, `update`
+and `dispose` with responsive fit only.
+
+```ts
+import { SvgRenderer } from 'keyviz/renderers/svg';
+
+const view = new SvgRenderer();
+view.mount(host, scene, {
+  interactive: true,
+  onEvent(event) {
+    if (event.type === 'activate') console.log(event.layout, event.elementId);
+  }
+});
+view.update(nextScene);
+view.dispose();
+```
+
+Both backends activate on pointer release over the original key, Enter down,
+or Space up, once per gesture. Pointer cancellation or releasing on another
+region does not activate. A detail-zero click on a key (for example from
+assistive technology) activates with `input: 'programmatic'`. Direct pointer
+focus reports `pointer`; focus changes without a known source report
+`programmatic`. Neither renderer emits hardware or encoder turn commands.
+HTML suppresses the native button's keyboard-generated click for Enter and
+Space so it cannot double-emit or activate with a modifier. The [working example](17-expo.md#additional-example-checks) uses the host to
+translate activation into selection and redraws without remounting.
+
 ```ts
 interface RendererCapabilities {
   interactive: boolean;
@@ -170,7 +206,7 @@ interface Renderer extends ViewportControls {
 }
 ```
 
-The mounted renderer implements [viewport controls](04-geometry.md#viewport-operations).
+Later milestones add the mounted [viewport controls](04-geometry.md#viewport-operations).
 Keep the renderer reference passed to `attach` or `createViewer`. Before mount
 and after disposal, viewport calls raise `INVALID_LIFECYCLE`.
 

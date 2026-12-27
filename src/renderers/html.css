@@ -1,0 +1,116 @@
+.keyviz-html {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.keyviz-html .keyviz-html-board,
+.keyviz-html .keyviz-html-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.keyviz-html .keyviz-html-slot > .keyviz-html-key {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.keyviz-html .keyviz-html-slot > button.keyviz-html-key {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.keyviz-html .keyviz-html-face,
+.keyviz-html .keyviz-html-legend,
+.keyviz-html .keyviz-html-focus {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.keyviz-html .keyviz-html-face {
+  display: block;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 var(--keyviz-html-stroke-width)
+    var(--keyviz-html-stroke);
+}
+
+.keyviz-html .keyviz-html-legend {
+  display: block;
+  overflow: hidden;
+}
+
+.keyviz-html .keyviz-html-legend > span {
+  position: absolute;
+  top: 50%;
+  width: max-content;
+  transform-origin: 0 0;
+}
+
+.keyviz-html .keyviz-html-focus {
+  visibility: hidden;
+  outline: var(--keyviz-html-focus-width) solid var(--keyviz-html-focus);
+}
+
+.keyviz-html .keyviz-html-polygon .keyviz-html-face {
+  box-shadow: none;
+  --keyviz-html-edge-color: var(--keyviz-html-stroke);
+  /* Only the inward half of each centered segment survives the physical clip. */
+  --keyviz-html-edge-width: calc(2 * var(--keyviz-html-stroke-width));
+}
+
+.keyviz-html .keyviz-html-polygon .keyviz-html-focus {
+  outline: none;
+  --keyviz-html-edge-color: var(--keyviz-html-focus);
+  --keyviz-html-edge-width: var(--keyviz-html-focus-width);
+}
+
+.keyviz-html .keyviz-html-polygon-edge {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  /* Round ends meet at the vertices without offsetting the contour. */
+  width: calc(var(--keyviz-html-edge-length) + var(--keyviz-html-edge-width));
+  height: var(--keyviz-html-edge-width);
+  border-radius: calc(var(--keyviz-html-edge-width) / 2);
+  background-color: var(--keyviz-html-edge-color);
+  transform-origin: 0 0;
+  transform: rotate(var(--keyviz-html-edge-angle))
+    translate(
+      calc(var(--keyviz-html-edge-width) / -2),
+      calc(var(--keyviz-html-edge-width) / -2)
+    );
+}
+
+@media (forced-colors: active) {
+  .keyviz-html .keyviz-html-focus {
+    outline-color: Highlight;
+  }
+
+  .keyviz-html .keyviz-html-focus > .keyviz-html-polygon-edge {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}

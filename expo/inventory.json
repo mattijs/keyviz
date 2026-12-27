@@ -3,7 +3,7 @@
     { "id": "getting-started", "title": "Getting started", "description": "Load a native Keyviz layout and display your first keyboard." },
     { "id": "layouts", "title": "Layouts", "description": "Author layouts in native JSON or expand compact layouts. Inspect split halves, rotations and cutouts." },
     { "id": "keymaps", "title": "Keymaps", "description": "Match bindings to physical keys and switch layers." },
-    { "id": "renderers", "title": "Renderers", "description": "Compare the same layout in SVG, HTML and Canvas." },
+    { "id": "renderers", "title": "Renderers", "description": "Compare the same keyboard in SVG and HTML." },
     { "id": "controls", "title": "Controls", "description": "Use the built-in controls or connect your own." },
     { "id": "appearance", "title": "Appearance", "description": "Choose a keycap style, palette and light or dark mode." },
     { "id": "viewports", "title": "Viewports", "description": "Fit a board, zoom around a point or isolate a cluster." },
@@ -41,6 +41,15 @@
       "requirements": ["R02", "R04", "R10", "R16", "R17", "R18", "R19", "R20"],
       "sources": ["index.html", "example.js", "inspector.css", "layout.json", "keymap.json"],
       "testId": "scene-inspector"
+    },
+    {
+      "id": "renderer-keyboard",
+      "title": "Compare SVG and HTML keyboards",
+      "topic": "renderers",
+      "route": "renderers/keyboard/",
+      "requirements": ["R03", "R17"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "renderer-keyboard"
     }
   ]
 }

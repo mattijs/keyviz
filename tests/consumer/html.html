@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Unbundled HTML renderer consumer</title>
+  <link rel="icon" href="data:," />
+  <style>
+    #host {
+      width: 260px;
+      height: 160px;
+    }
+    button {
+      background: red;
+      border: 5px solid green;
+      min-height: 240px;
+      padding: 20px;
+    }
+  </style>
+  <link rel="stylesheet" href="__CSS__" />
+  <script type="importmap">__IMPORT_MAP__</script>
+  <form>
+    <div id="host"></div>
+    <button type="button" id="outside">Outside button</button>
+  </form>
+  <output>No activation</output>
+  <script type="module">
+    import { parseNative } from "keyviz/adapters";
+    import { compileScene, createState } from "keyviz/core";
+    import { HtmlRenderer } from "keyviz/renderers/html";
+
+    const layout = parseNative({
+      schemaVersion: 1,
+      id: "test",
+      name: "Test",
+      units: "u",
+      defaultLayout: "main",
+      layouts: [
+        {
+          id: "main",
+          elements: [
+            {
+              id: "key",
+              kind: "key",
+              pose: { x: -1, y: -1 },
+              shape: { type: "rect", w: 2, h: 1 },
+              legends: [{ text: "Test key", anchor: "center" }],
+            },
+          ],
+        },
+      ],
+    });
+    if (!layout.ok) throw new Error(JSON.stringify(layout.diagnostics));
+    const form = document.querySelector("form");
+    const output = document.querySelector("output");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      output.textContent = "Unexpected form submission";
+    });
+    let count = 0;
+    new HtmlRenderer().mount(
+      document.querySelector("#host"),
+      compileScene(createState({ layout: layout.value })),
+      {
+        interactive: true,
+        onEvent(event) {
+          if (event.type === "activate")
+            output.textContent = `${event.elementId} · ${event.input} · ${++count}`;
+        },
+      },
+    );
+  </script>
+</html>

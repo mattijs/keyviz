@@ -69,9 +69,10 @@ async function checkKeymaps(page: Page) {
     "Clockwise: Vol+, Counterclockwise: Vol-",
   );
   await choice.focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  // Native type-ahead selects Split without opening the macOS select popup.
+  await page.keyboard.press("s");
   await expect(choice).toBeFocused();
+  await expect(choice).toHaveValue("split");
   await expect(active).toHaveCount(5);
   await expect(active.nth(3)).toContainText("Backspace");
   await layer.selectOption("nav");
@@ -277,10 +278,118 @@ async function checkSceneInspector(page: Page) {
   }
 }
 
+async function checkRendererKeyboard(page: Page) {
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const views = [svg, html];
+  const result = page.locator("#result");
+  const svgEnter = svg.getByRole("button", { name: "Enter", exact: true });
+  const htmlEnter = html.getByRole("button", { name: "Enter", exact: true });
+  const layer = page.getByLabel("Layer", { exact: true });
+  const choice = page.getByLabel("Spacebar", { exact: true });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  for (const view of views) {
+    await expect(view.getByRole("button")).toHaveCount(4);
+    await expect(
+      view.getByRole("button", { name: /Clockwise: Vol\+/ }),
+    ).toBeVisible();
+  }
+  await expect(htmlEnter).toHaveAttribute("type", "button");
+  await expect(svgEnter.locator("text")).toHaveText("Enter");
+  await expect(htmlEnter.locator('[data-part="legend"]')).toHaveText("Enter");
+  await expect(result).toHaveText("No activation yet.");
+  const svgBox = (await svg.boundingBox())!;
+  const htmlBox = (await html.boundingBox())!;
+  if ((await page.viewportSize())!.width === 375)
+    expect(htmlBox.y).toBeGreaterThan(svgBox.y + svgBox.height);
+  else expect(htmlBox.x).toBeGreaterThan(svgBox.x + svgBox.width);
+
+  // Hand-projected points for the paired 5.3 × 3.8u padded frame.
+  async function clickWorld(view: typeof html, [x, y]: [number, number]) {
+    await view.scrollIntoViewIfNeeded();
+    const box = (await view.boundingBox())!;
+    const scale = Math.min(box.width / 5.3, box.height / 3.8);
+    await page.mouse.click(
+      box.x + box.width / 2 + (x - 2) * scale,
+      box.y + box.height / 2 + (y - 1.75) * scale,
+    );
+  }
+  // Rotate local x=0.25 across the inside corner at local y=1.
+  function enterWorld(y: number): [number, number] {
+    const sin = Math.sin(Math.PI / 12);
+    const cos = Math.cos(Math.PI / 12);
+    return [
+      0.5 + 0.5 * cos - (y - 0.5) * sin,
+      0.5 + 0.5 * sin + (y - 0.5) * cos,
+    ];
+  }
+  for (const [index, [view, backend]] of (
+    [
+      [svg, "SVG"],
+      [html, "HTML"],
+    ] as const
+  ).entries()) {
+    await clickWorld(view, enterWorld(0.94));
+    const message = `${backend} · k2 · pointer · ${index + 1} ${index ? "activations" : "activation"}`;
+    await expect(result).toHaveText(message);
+    await clickWorld(view, enterWorld(1.08));
+    await clickWorld(view, [3.6, 0.1]);
+    await expect(result).toHaveText(message);
+  }
+
+  await svgEnter.focus();
+  await expect(svgEnter.locator('[data-part="focus"]')).toHaveCSS(
+    "visibility",
+    "visible",
+  );
+  await page.keyboard.press("Space");
+  await expect(result).toHaveText("SVG · k2 · keyboard · 3 activations");
+  await expect(svgEnter).toBeFocused();
+  await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
+  await expect(htmlEnter).toHaveAttribute("aria-pressed", "true");
+  await layer.selectOption("nav");
+  for (const view of views) {
+    const end = view.getByRole("button", { name: "End", exact: true });
+    await expect(end).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(svg.locator("text").filter({ hasText: "End" })).toHaveCount(1);
+  await expect(
+    html.locator('[data-part="legend"]').filter({ hasText: "End" }),
+  ).toHaveCount(1);
+  await choice.selectOption("split");
+  for (const view of views) {
+    await expect(
+      view.getByRole("button", { name: "Delete", exact: true }),
+    ).toBeVisible();
+    await expect(view.getByRole("button")).toHaveCount(5);
+  }
+  await clickWorld(html, [4.33, 0.83]);
+  await expect(result).toHaveText("HTML · encoder-0 · pointer · 4 activations");
+  await clickWorld(html, [4.38, 0.88]);
+  await expect(result).toHaveText("HTML · encoder-0 · pointer · 4 activations");
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await expect(layer).toHaveValue("base");
+    await expect(choice).toHaveValue("one");
+    await expect(result).toHaveText("No activation yet.");
+    await expect(svgEnter).toHaveAttribute("aria-pressed", "false");
+    await expect(htmlEnter).toHaveAttribute("aria-pressed", "false");
+  }
+  await htmlEnter.focus();
+  await page.keyboard.press("Enter");
+  await expect(result).toHaveText("HTML · k2 · keyboard · 1 activation");
+  await expect(htmlEnter).toBeFocused();
+  await expect(
+    htmlEnter.locator("..").locator('[data-part="focus"]'),
+  ).toHaveCSS("visibility", "visible");
+  await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
   "scene-inspector": checkSceneInspector,
+  "renderer-keyboard": checkRendererKeyboard,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -432,14 +541,69 @@ test("Expo links all staged ready routes and serves just the staged site", async
   }
 });
 
+test("the renderer example works in the Expo shell and as a standalone page on desktop and mobile", async ({
+  page,
+  browser,
+}) => {
+  const route = "renderers/keyboard/";
+  const failures = await observeLocalOnly(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(expo.href);
+  await page
+    .getByRole("link", { name: "Compare SVG and HTML keyboards" })
+    .click();
+  await expect(page).toHaveURL(new URL(route, expo).href);
+  await checkRendererKeyboard(page);
+  await checkSources(
+    page,
+    ["index.html", "example.js", "layout.json", "keymap.json"],
+    route,
+  );
+  await page.setViewportSize({ width: 375, height: 812 });
+  await checkRendererKeyboard(page);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  expect(failures).toEqual([]);
+
+  const mobile = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const failures = await observeLocalOnly(mobile);
+    await mobile.goto(new URL(route, expo).href);
+    const vol = mobile
+      .locator("#svg-view")
+      .getByRole("button", { name: /Clockwise: Vol\+/ });
+    await vol.tap();
+    await expect(mobile.locator("#result")).toHaveText(
+      "SVG · encoder-0 · pointer · 1 activation",
+    );
+    const htmlEnter = mobile
+      .locator("#html-view")
+      .getByRole("button", { name: "Enter", exact: true });
+    await htmlEnter.tap();
+    await expect(mobile.locator("#result")).toHaveText(
+      "HTML · k2 · pointer · 2 activations",
+    );
+    expect(failures).toEqual([]);
+  } finally {
+    await mobile.close();
+  }
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
+  execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
 });
 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
   ["keymaps/split-space/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
+  ["renderers/keyboard/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,
@@ -479,6 +643,8 @@ test("the staged Expo is excluded from the private package", () => {
   const [pack]: { files: { path: string }[] }[] = JSON.parse(output);
   const paths = pack?.files.map(({ path }) => path);
   expect(paths).toContain("dist/index.js");
+  expect(paths).toContain("dist/renderers/svg.js");
+  expect(paths).toContain("dist/renderers/svg.d.ts");
   expect(paths?.filter((path) => /^(expo|site|tests)\//.test(path))).toEqual(
     [],
   );

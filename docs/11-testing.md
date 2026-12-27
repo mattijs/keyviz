@@ -275,6 +275,42 @@ padding and no other extents at 120 px/u → 1836 × 636 px on DPR 1 and 2.
 
 ## Browser and export tests
 
+M3a runs [DOM conformance](../tests/browser/dom-renderers.spec.ts) against
+both staged public renderer entries. It measures authored outline landmarks
+at up to 0.5 CSS px, checks native clips just inside and outside the ISO
+notch and circular edge, and uses the authored picks for the paired scene,
+F03, F06, F07, F15, F17 and F20–F27. The HTML ISO Enter regression checks
+normal and selected strokes and keyboard focus against the authored contour,
+including both notch edges after resizing, without a screenshot golden. F12
+covers literal text and bounded legend clipping. Also covered: inert items,
+responsive fit, once-only input, focus ownership, cancellation, zero size and
+remount. The Expo check runs
+`/renderers/keyboard/` and its standalone page at desktop and phone sizes,
+including source fidelity, shared selection, reset, and touch emulation.
+The [legend painting regression](../tests/browser/svg-legends.spec.ts) uses
+screenshots with legends shown, hidden and with the line clips disabled.
+It compares the painted edges of Ctrl and Backspace to the same lines
+without their box clips, checks their horizontal alignment against the
+resolved centers, and directly compares vertical ink centers between SVG
+and HTML for every Base Split line, including Vol and Space. It checks
+1280 and 375 CSS px under default page styles and inherited
+`geometricPrecision` (which exposed earlier SVG font layout errors).
+No screenshot baselines are recorded at this checkpoint. CI runs the full
+suite on Chromium; to check this focused regression on installed Chromium,
+Firefox and WebKit builds, run:
+
+```sh
+npm run stage:expo
+npx playwright test --browser=all tests/browser/svg-legends.spec.ts
+```
+
+The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
+actual local tarball offline, checks Node imports and consumer declarations,
+and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
+The plain HTML page uses an import map resolved from the package exports.
+The check also verifies that core loads no DOM modules, that HTML works
+without loading SVG, and that the stylesheet does not affect host buttons.
+
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document
   exact versions.

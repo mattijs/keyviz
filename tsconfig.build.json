@@ -9,5 +9,6 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src/**/*.ts", "src/model/generated/*.js"]
+  "include": ["src/**/*.ts", "src/model/generated/*.js"],
+  "exclude": ["src/renderers"]
 }

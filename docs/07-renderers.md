@@ -36,15 +36,31 @@ backend. Gestures and zoom toolbars belong to the host.
 
 ## SVG renderer
 
+**Implemented in P3.1:** `SvgRenderer` from `keyviz/renderers/svg` mounts a
+flat view of a compiled scene. Give its HTML host a width and height. Native
+`xMidYMid meet` fits the padded viewBox on resize; pointer events use the
+shared fit and picker, so transparent face gaps are physical hits but notches,
+encoder corners, decoration and letterbox margins are not hit regions. No
+renderer stylesheet is required. Interactive mounts suspend input at zero size.
+
+Each interactive group has a resolved name, a physical hit shape and a focus
+ring distinct from selection. Clipped legends use literal text, with separate
+local clips for the face and line box. State updates retain groups by ID within
+the named layout. This first pass does not implement viewport commands,
+keycap effects, highlight markers or serialization. Try the
+[Expo renderer example](../expo/README.md#local-preview).
+
 1. By default create a namespace-aware root svg with viewBox from padded scene
    bounds; set width/height via responsive container. Use a wrapper only for
    styling or accessibility.
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
    Create path/rect/circle local geometry; reserve named subgroups for body,
    cap details, legends and state. Use merged contour for L-shaped body.
-3. Text alignment via anchor, baseline, tspans for multiple lines; textContent
-   for literal strings. Clip to shared label region via internally generated IDs
-   scoped per rendered instance to avoid collisions across multiple SVGs.
+3. Use native `<text>` and `textContent` for literal strings. Lay out SVG text
+   at a normal font size with geometric precision so glyph advances don't
+   depend on viewport hinting. Scale around the resolved anchor and place the
+   alphabetic baseline using the measured line metrics. Keep both clips in
+   local key units and use internal IDs to avoid collisions across SVGs.
 4. SVG hit region: actual outline, not text; pointer-events none on decorative
    layers; if gap inset separates visual body from physical pick region, include
    transparent hit path. Focusable interactive groups with role/button,
@@ -67,6 +83,31 @@ and transformed viewBox access. Test native bounding boxes against scene
 geometry; use scene bounds as truth, never call getBBox to compute model.
 
 ## HTML/CSS renderer
+
+**Implemented in P3.2:** Mount `HtmlRenderer` from `keyviz/renderers/html`
+with `keyviz/renderers/html.css`. Load the stylesheet once and give the
+host a width and height, including for static mounts. A `ResizeObserver`
+fits the scene inside the host. Each interactive element is a native
+`button type="button"`; decals, blockers and static elements are not
+buttons. Its CSS box starts at the local outline bounds, inside a wrapper
+transformed around its local `(0, 0)`. CSS clips the full physical button
+with a circle or the resolved single polygon, separate from the inset
+visual face. The scene picker still decides every pointer activation.
+
+Legends are literal text clipped to the resolved face and line box. A separate
+max-content text span anchors the line to its left, center or right position
+before scaling so overflow cannot push it toward the start. Selection colors
+the face edge; the focus ring sits on a noninteractive companion so the
+shape clip cannot hide it. For polygons, positioned CSS segments follow every
+edge of the resolved contour, including concave notches. The normal and
+selected strokes are clipped inside the face; the focus segments are centered
+on the same edges and retain their screen thickness on resize. These layers
+are decorative and do not change the physical hit region. SVG has its own
+drawing code; only DOM reconciliation, event semantics and lifecycle are
+shared. No managed state, advanced viewport commands, keycap effects or
+serialization are included. See the [M3a walkthrough](m3a.md).
+
+### Layout and future appearance
 
 Use positioned HTML elements in a relatively positioned board. Set board size
 and offset from scene bounds; translate world origin through one shared viewport
@@ -96,6 +137,22 @@ button rules do not corrupt dimensions. Provide importable CSS and optional
 Shadow DOM wrapper; no global resets. Static HTML serialization is optional:
 escape all strings, inline or package CSS; no scripts unless explicitly
 requested by a trusted integration.
+
+## DOM legend fitting
+
+Both mounted renderers measure the same system font in a temporary, hidden
+HTML probe. For each distinct new line, they measure the advance (layout
+width) and where the alphabetic baseline sits relative to the line center.
+They add all probes before reading any metrics, reuse measurements for
+unchanged text, and don't remeasure on viewport resize. HTML centers its
+line box directly; SVG places its alphabetic baseline at the corresponding
+offset. The SVG text remains native and HTML does not load SVG or raster code.
+
+Scale overflowing glyphs uniformly to fit the existing line width, down to
+75% of the nominal size. Longer strings, tall glyphs and overhangs can still
+be clipped by the line or face. Don't move the anchor, change the key shape,
+wrap or truncate the source text, or change its accessible name. System font
+fallbacks and antialiasing can differ between platforms.
 
 ## Portable raster drawing
 

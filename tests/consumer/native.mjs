@@ -29,6 +29,8 @@ assert.equal(
   text("expo/pages/layouts/scene-inspector/layout.json"),
 );
 assert.equal(mapText, text("expo/pages/layouts/scene-inspector/keymap.json"));
+assert.equal(layoutText, text("expo/pages/renderers/keyboard/layout.json"));
+assert.equal(mapText, text("expo/pages/renderers/keyboard/keymap.json"));
 const native = parseNative(layoutText);
 assert(native.ok);
 const map = parseKeymap(mapText, native.value);

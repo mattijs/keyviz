@@ -58,7 +58,7 @@ fresh scene with transient state removed by default.
 | raster painter | draw primitives into portable context | scene types, geometry |
 | raster targets | surface creation, fonts, encoding | painter contracts, platform APIs |
 | adapters | format detection, external import and warnings | model, optional parser |
-| render-svg/html/canvas | drawing, events, mount/dispose, export | scene types, geometry, raster modules for Canvas only |
+| renderers | independent drawing, DOM mount lifecycle and input, export | scene types, geometry, raster modules for Canvas only |
 | controls | independent DOM controls and scoped CSS | controller public contract |
 | viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
@@ -128,7 +128,9 @@ depends on an example application. Keep all three outside package output.
 The [M1 guide](m1.md) covers native and compact input through
 `keyviz/adapters` and `keyviz/adapters/compact`. The [M2 walkthrough](m2.md)
 uses `keyviz/core` and `keyviz/geometry` for scenes, state and projections.
-The table also includes planned entry points for the internal 0.1 milestone.
+The [M3a walkthrough](m3a.md) uses `keyviz/renderers/svg`,
+`keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. The
+table also includes planned entry points for the internal 0.1 milestone.
 
 | Subpath | Scope |
 | --- | --- |

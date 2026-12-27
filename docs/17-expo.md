@@ -73,7 +73,7 @@ targets. A single working page can cover several related rows or actions.
 | Getting started | Load local native JSON, add a map, mount the smallest keyboard and select a key. Mount a second independent instance | E1 data, E3 visual |
 | Layouts | Compare hand-authored native JSON with the native layout expanded by an explicit `parseCompact` call. Inspect positions, rotations, pivots, gaps and ISO contours. Compare WT60-D ANSI/ISO, Planck, Lily58 and Sonsei. Try WKL blockers, displays and encoders | E1 data, E2 numbers, E3–E5 views |
 | Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
-| Renderers | Mount SVG and HTML, resize, swap a view while retaining controller state, then compare static Canvas | E3, E6 |
+| Renderers | Mount the same scene, resize and activate keys. Start with SVG, add independent HTML, then compare static Canvas | P3.1, P3.2, E6 |
 | Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
 | Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
 | Viewports | Show overview and detail. Zoom at a point, pan, fit, crop, isolate and reset without changing the other view | E2 math, E3 DOM, E6 Canvas |
@@ -118,6 +118,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 
 | Route | Requirements and stage | Action and result |
 | --- | --- | --- |
+| `/renderers/keyboard/` | R03/R17 · P3.1–2 | In both SVG and HTML, click the rotated Enter lip (`k2`); its notch and the corners outside the knob miss. The status names the backend and counts once per click or keyboard activation. Both views select the same key without moving focus. Navigation changes Enter to End and Split reveals Delete. Resize, reset and open the standalone source. |
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
 | `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
 | `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
