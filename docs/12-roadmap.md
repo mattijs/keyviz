@@ -210,7 +210,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       no global reset; literal labels with bounded overflow.
 - [ ] P3.5 Side-by-side development harness with one keyboard controller;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
-- [ ] P3.6 Ship opt-in layer, theme and color mode controls, standalone
+- [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [ ] P3.7 Integrate per-view controls and themed groups with both DOM
       backends. Verify F20–F32 where applicable, including keyboard access.
