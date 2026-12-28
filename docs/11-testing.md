@@ -289,6 +289,10 @@ remount. The Expo check runs
 including source fidelity, shared selection, reset, and touch emulation.
 The [legend painting regression](../tests/browser/svg-legends.spec.ts) uses
 screenshots with legends shown, hidden and with the line clips disabled.
+Glyph height spans the outer edges of occupied raster pixels: it adds a
+projected half-pixel at each end of the pixel-center span in the legend's
+local vertical axis, using the line rotation, fit scale and screenshot DPR.
+Bounds and center checks still use the pixel centers.
 It compares the painted edges of Ctrl and Backspace to the same lines
 without their box clips, checks their horizontal alignment against the
 resolved centers, and directly compares vertical ink centers between SVG

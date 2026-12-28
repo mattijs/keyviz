@@ -30,6 +30,21 @@ const bands = [
   { name: "Backspace", x: 1, y: 3, w: 0.9, h: 0.9, angle: 0 },
 ];
 
+function occupiedRasterHeight(
+  top: number,
+  bottom: number,
+  angle: number,
+  scale: number,
+  dpr: number,
+) {
+  if (bottom < top) return 0;
+  // Project the square raster pixel onto local y: add one projected half
+  // pixel at each end of the center-to-center span, in keyboard units.
+  const pixelHeight =
+    (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle))) / (scale * dpr);
+  return bottom - top + pixelHeight;
+}
+
 async function paintedBands(host: Locator) {
   const { width: cssWidth, height: cssHeight } = (await host.boundingBox())!;
   const visible = await host.screenshot();
@@ -138,6 +153,7 @@ async function paintedBands(host: Locator) {
               band.angle === 0 ? width / 2 + (band.x - cx) * scale * dpr : 0;
             return {
               ...line,
+              angle: band.angle,
               leftLoss: (left - referenceLeft) / dpr,
               rightLoss: (referenceRight - right) / dpr,
               centerOffset: ((left + right) / 2 - anchor) / dpr,
@@ -145,6 +161,7 @@ async function paintedBands(host: Locator) {
           },
         ),
         scale,
+        dpr,
       };
     },
     {
@@ -174,6 +191,7 @@ async function expectAlignedBands(page: Page) {
       name,
       top,
       bottom,
+      angle,
       center,
       leftLoss,
       rightLoss,
@@ -184,7 +202,10 @@ async function expectAlignedBands(page: Page) {
       expect.soft(top, `${label} ink above the center`).toBeLessThan(0);
       expect.soft(bottom, `${label} ink below the center`).toBeGreaterThan(0);
       expect
-        .soft(bottom - top, `${label} visible glyph height`)
+        .soft(
+          occupiedRasterHeight(top, bottom, angle, result.scale, result.dpr),
+          `${label} visible glyph height`,
+        )
         .toBeGreaterThan(em / 2);
       if (name === "Ctrl" || name === "Backspace") {
         expect
@@ -214,6 +235,21 @@ async function expectAlignedBands(page: Page) {
       .toBeLessThanOrEqual(1.5);
   }
 }
+
+test("occupiedRasterHeight includes the footprint of the outer pixels", () => {
+  // Twelve occupied rows at the phone fit, with eleven center intervals.
+  const scale = 210 / 3.8;
+  const outerCenter = 5.5 / (scale * 2);
+  expect(
+    occupiedRasterHeight(-outerCenter, outerCenter, 0, scale, 2),
+  ).toBeCloseTo((12 * 3.8) / 420, 12);
+  expect(occupiedRasterHeight(0, 0, 0, 50, 1)).toBeCloseTo(0.02, 12);
+  expect(occupiedRasterHeight(0, 0, -Math.PI / 4, 50, 2)).toBeCloseTo(
+    Math.SQRT2 / 100,
+    12,
+  );
+  expect(occupiedRasterHeight(Infinity, -Infinity, 0, 50, 2)).toBe(0);
+});
 
 for (const width of [1280, 375]) {
   test.describe(`${width}px`, () => {
