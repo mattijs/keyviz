@@ -53,6 +53,10 @@ focus to the search field. Try a word that has no matches, then clear again.
   in Light. The last valid theme and layer survive. Try Both dark to update
   a separate keyboard's mode without changing its theme or layer. See the
   [appearance walkthrough](../docs/17-expo.md#worked-appearance-example).
+- [Share a keyboard across controls](http://127.0.0.1:8001/controls/shared-keyboard/)
+  mixes viewer, standalone and host UI. Pick Navigation, repeat it for zero
+  extra revisions, and try the amber sidebar select, map replacement and
+  System mode. Follow the [M3c walkthrough](../docs/m3c.md#review-in-expo).
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 

@@ -68,6 +68,15 @@
       "requirements": ["R16", "R17"],
       "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
       "testId": "appearance-themes"
+    },
+    {
+      "id": "shared-keyboard-controls",
+      "title": "Share a keyboard across controls",
+      "topic": "controls",
+      "route": "controls/shared-keyboard/",
+      "requirements": ["R15", "R16", "R17"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "shared-keyboard-controls"
     }
   ]
 }

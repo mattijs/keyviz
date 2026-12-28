@@ -19,6 +19,8 @@ import type {
   Patch,
   ViewState,
 } from "../state/keyboard.js";
+import { onKeyboardDispose } from "./disposal.js";
+import type { KeyboardDisposal } from "./disposal.js";
 import { viewInteraction } from "./view-interaction.js";
 import type {
   ViewInteraction,
@@ -121,6 +123,7 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
     scene: compileScene(current),
   });
   const subscribers = new Set<Subscriber>();
+  const disposal = new Set<() => void>();
   const viewPresses = new Map<object, readonly Id[]>();
   let hostPressed: readonly Id[] = [];
   const owners: { focused?: object; hovered?: object } = {};
@@ -254,7 +257,7 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
     }
   }
 
-  const keyboard: Keyboard & ViewInteractionOwner = {
+  const keyboard: Keyboard & ViewInteractionOwner & KeyboardDisposal = {
     getSnapshot: () => snapshot,
     getLayer: () => snapshot.state.layer,
     getLayers: () => snapshot.layers,
@@ -324,6 +327,13 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
         clean = reduceState(clean, { type: "setHighlights", highlights: [] });
       return compileScene(clean);
     },
+    [onKeyboardDispose](cleanup) {
+      checkActive();
+      disposal.add(cleanup);
+      return () => {
+        disposal.delete(cleanup);
+      };
+    },
     dispose() {
       if (disposed) return;
       checkMutation();
@@ -332,6 +342,9 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
       viewPresses.clear();
       delete owners.focused;
       delete owners.hovered;
+      const cleanups = [...disposal];
+      disposal.clear();
+      for (const cleanup of cleanups) cleanup();
     },
   };
   return keyboard;

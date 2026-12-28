@@ -3,8 +3,8 @@
 **R16 · M2–M3 and M6.** A page can switch from light to dark while a
 keyboard keeps its theme. Both DOM renderers draw flat or with depth as of
 P3.4. Try the [appearance example](17-expo.md#worked-appearance-example)
-using host-owned controls. The system preference bridge and export behavior
-are planned separately. See [ADR-0016](adr/0016-appearance.md) and
+using host-owned controls or the [mixed controls example](m3c.md#review-in-expo)
+with the browser preference bridge. Export behavior is planned separately. See [ADR-0016](adr/0016-appearance.md) and
 [controls](15-controls.md).
 
 ## Inputs and defaults
@@ -162,10 +162,10 @@ controller's appearance updates its attached views, without setting page
 classes or remounting keys. Changing an independent keyboard requires a
 separate host command.
 
-### Planned browser preference and export behavior
+### Browser preference and planned export behavior
 
-- The browser viewer will call `connectSystemColorMode(keyboard)` before
-  mounting. Composed consumers will be able to call the same helper.
+- The browser viewer calls `connectSystemColorMode(keyboard)` before
+  mounting its renderer. Composed consumers can call the same helper.
   Use one preference source per controller. No implicit global listeners in
   core, renderers or controls.
 - The helper samples `matchMedia('(prefers-color-scheme: dark)')` and follows

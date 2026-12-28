@@ -59,7 +59,7 @@ fresh scene with transient state removed by default.
 | raster targets | surface creation, fonts, encoding | painter contracts, platform APIs |
 | adapters | format detection, external import and warnings | model, optional parser |
 | renderers | independent drawing, DOM mount lifecycle and input, export | scene types, geometry, raster modules for Canvas only |
-| controls | independent DOM controls and scoped CSS | controller public contract |
+| controls | independent DOM controls and scoped CSS | controller public contract, shared theme validation |
 | viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
 | expo | runnable documentation and showcases | locally built public exports, staged examples and reviewed assets |
@@ -131,8 +131,10 @@ uses `keyviz/core` and `keyviz/geometry` for scenes, state and projections.
 The [M3a walkthrough](m3a.md) uses `keyviz/renderers/svg`,
 `keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. P3.3
 provides `createKeyboard` in `keyviz/controller` and `attach` in
-`keyviz/viewer`; the viewer does not import renderer implementations. The
-table also includes planned entry points for the internal 0.1 milestone.
+`keyviz/viewer`. P3.6 adds the standalone controls, optional styles, viewer
+composition and preference bridge. The viewer does not import renderer
+implementations or load CSS. The table also includes planned entry points
+for the internal 0.1 milestone.
 
 | Subpath | Scope |
 | --- | --- |

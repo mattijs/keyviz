@@ -16,6 +16,8 @@ const entries = [
   "keyviz/adapters",
   "keyviz/core",
   "keyviz/controller",
+  "keyviz/controls",
+  "keyviz/controls.css",
   "keyviz/viewer",
   "keyviz/renderers/html",
   "keyviz/renderers/html.css",
@@ -28,7 +30,7 @@ const npm = (...args: string[]) =>
     { encoding: "utf8" },
   );
 
-test("the packed controller and attached HtmlRenderer work as unbundled browser ESM and CSS over HTTP", async ({
+test("packed controller, controls, viewer and HtmlRenderer work as unbundled browser ESM and CSS over HTTP", async ({
   page,
 }) => {
   const temporary = realpathSync(
@@ -77,7 +79,10 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
     );
     expect(manifest.private).toBe(true);
     expect(manifest.dependencies ?? {}).toEqual({});
-    expect(manifest.sideEffects).toContain("./dist/renderers/html.css");
+    expect(manifest.sideEffects).toEqual([
+      "./dist/renderers/html.css",
+      "./dist/controls/controls.css",
+    ]);
 
     const runNode = (source: string) =>
       execFileSync(process.execPath, ["--input-type=module", "-e", source], {
@@ -100,7 +105,6 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
       assert(files.some(url => url.endsWith("/core/index.js")));
       assert(!files.some(url => /\\/(renderers|adapters|controller|controls|viewer)\\//.test(url)), files.join("\\n"));
       files.length = 0;
-      files.length = 0;
       const { createKeyboard } = await import("keyviz/controller");
       assert(files.some(url => url.endsWith("/controller/index.js")));
       assert(!files.some(url => /\\/(renderers|adapters|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
@@ -114,10 +118,18 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
       keyboard.select(["key"]);
       assert.equal(keyboard.exportScene().elements[0].selected, false);
       await assert.rejects(import("keyviz/controller/view-interaction"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+      await assert.rejects(import("keyviz/controller/disposal"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+      await assert.rejects(import("keyviz/controls/options"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       files.length = 0;
-      const { attach } = await import("keyviz/viewer");
+      const { attach, createViewer, connectSystemColorMode } = await import("keyviz/viewer");
       assert.equal(typeof attach, "function");
-      assert(!files.some(url => /\\/(renderers|adapters|controls)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+      assert.equal(typeof createViewer, "function");
+      assert.equal(typeof connectSystemColorMode, "function");
+      assert(!files.some(url => /\\/(renderers|adapters)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+      const { LayerSelector, ColorModeToggle, ThemeSelector } = await import("keyviz/controls");
+      assert.equal(typeof LayerSelector, "function");
+      assert.equal(typeof ColorModeToggle, "function");
+      assert.equal(typeof ThemeSelector, "function");
       keyboard.dispose();
       files.length = 0;
       const { HtmlRenderer } = await import("keyviz/renderers/html");
@@ -137,6 +149,15 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
       ]))));
     `),
     );
+    runNode(`
+      import assert from "node:assert/strict";
+      import { registerHooks } from "node:module";
+      const files = [];
+      registerHooks({ load(url, context, next) { files.push(url); return next(url, context); } });
+      await import("keyviz/renderers/html");
+      await import("keyviz/renderers/svg");
+      assert(!files.some(url => /\\/(controller|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+    `);
     const checkTypes = (name: string, lib: string, source: string) => {
       writeFileSync(join(temporary, name), source);
       execFileSync(
@@ -173,11 +194,24 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
       "renderer.mts",
       "ES2022,DOM",
       `
-      import type { Scene } from "keyviz/core";
+      import type { Scene, Theme } from "keyviz/core";
       import { SvgRenderer } from "keyviz/renderers/svg";
       import { HtmlRenderer, type KeyEvent } from "keyviz/renderers/html";
       import type { Keyboard } from "keyviz/controller";
-      import { attach, type Renderer } from "keyviz/viewer";
+      import { attach, connectSystemColorMode, createViewer, type Renderer, type ViewerOptions } from "keyviz/viewer";
+      import { ColorModeToggle, LayerSelector, ThemeSelector, type Control, type ControlOptions, type LayerOptions, type ThemeOptions } from "keyviz/controls";
+      export function withControls(options: ViewerOptions, host: HTMLElement, themes: readonly Theme[]) {
+        const viewer = createViewer(options);
+        const disconnect = connectSystemColorMode(viewer.keyboard);
+        const controlOptions: ControlOptions = { label: "Mode" };
+        const layerOptions: LayerOptions = { presentation: "buttons" };
+        const themeOptions: ThemeOptions = { themes };
+        const controls: Control[] = [new ColorModeToggle(viewer.keyboard, controlOptions),
+          new LayerSelector(viewer.keyboard, layerOptions), new ThemeSelector(viewer.keyboard, themeOptions)];
+        viewer.mount(host);
+        for (const control of controls) control.mount(host);
+        return () => { for (const control of controls.reverse()) control.dispose(); disconnect(); viewer.dispose(); };
+      }
       export function attachHtml(keyboard: Keyboard, host: HTMLElement, view: Renderer = new HtmlRenderer()) {
         return attach(keyboard, view, host, { interactive: true });
       }
@@ -188,15 +222,30 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
     `,
     );
     const css = imports["keyviz/renderers/html.css"]!;
+    const controlsCss = imports["keyviz/controls.css"]!;
     const markup = readFileSync("tests/consumer/html.html", "utf8")
       .replace("__CSS__", css)
       .replace("__IMPORT_MAP__", JSON.stringify({ imports }));
+    const markupWithControls = readFileSync(
+      "tests/consumer/controls.html",
+      "utf8",
+    )
+      .replace("__CSS__", css)
+      .replace("__CONTROLS_CSS__", controlsCss)
+      .replace("__IMPORT_MAP__", JSON.stringify({ imports }));
+    const controlsModule = readFileSync("tests/consumer/controls.js");
     server.on("request", (request, response) => {
       const { pathname } = new URL(request.url!, "http://127.0.0.1");
-      if (pathname === "/") {
+      if (pathname === "/" || pathname === "/controls.html") {
         response
           .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-          .end(markup);
+          .end(pathname === "/" ? markup : markupWithControls);
+        return;
+      }
+      if (pathname === "/controls-consumer.js") {
+        response
+          .writeHead(200, { "Content-Type": "text/javascript" })
+          .end(controlsModule);
         return;
       }
       const file = resolve(packageDir, "." + pathname);
@@ -274,6 +323,40 @@ test("the packed controller and attached HtmlRenderer work as unbundled browser 
     expect(responses.get("/dist/renderers/dom-mount.js")).toBe(
       "text/javascript",
     );
+    expect([...responses.keys()].some((path) => path.includes("/svg"))).toBe(
+      false,
+    );
+    expect(errors).toEqual([]);
+    expect(responses.has(controlsCss)).toBe(false);
+
+    responses.clear();
+    expect((await page.goto(url + "/controls.html"))?.ok()).toBe(true);
+    const sidebar = page.getByRole("combobox", { name: "Sidebar layer" });
+    const layer = page.getByRole("combobox", { name: "Layer", exact: true });
+    await expect(layer).toHaveValue("base");
+    await expect(sidebar).toHaveCSS("background-color", "rgb(255, 220, 235)");
+    await expect(layer).not.toHaveCSS("background-color", "rgb(255, 220, 235)");
+    await expect(
+      page.getByRole("button", { name: "A", exact: true }),
+    ).toBeVisible();
+    await sidebar.selectOption("nav");
+    await expect(layer).toHaveValue("nav");
+    await expect(
+      page.getByRole("button", { name: "Home", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("output")).toHaveText("nav · 1");
+    await layer.selectOption("nav");
+    await expect(page.locator("output")).toHaveText("nav · 1");
+    await page.getByRole("button", { name: "Dispose example" }).click();
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Home", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Dispose example" }),
+    ).toBeVisible();
+    expect(responses.get(controlsCss)).toBe("text/css");
+    expect(responses.get(imports["keyviz/controls"]!)).toBe("text/javascript");
     expect([...responses.keys()].some((path) => path.includes("/svg"))).toBe(
       false,
     );

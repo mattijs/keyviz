@@ -315,16 +315,17 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 - Unsubscribe and dispose are idempotent. Controller disposal releases
   subscriptions. Detach caller-owned views and controls first. Further
   commands, subscriptions and `exportScene` reject with `INVALID_LIFECYCLE`.
-  Snapshot and layer queries remain readable. Browser preference cleanup
-  belongs to the later preference bridge.
+  Snapshot and layer queries remain readable. Disposal also releases any
+  connected browser preference listener.
 
 ## Multiple synchronized views
 
 `attach` is available for the SVG and HTML views. Both paint the resolved
 appearance, including the [P3.4 flat and keycap styles](07-renderers.md#dom-appearance),
 from each snapshot. Try [host-owned appearance controls](17-expo.md#worked-appearance-example)
-for a complete example. The viewport methods, Canvas backend, serializers
-and convenience viewer are planned separately.
+for a complete example or compose a toolbar with
+[`createViewer`](15-controls.md#1-viewer-with-controls). The viewport methods,
+Canvas backend and serializers are planned separately.
 
 ```ts
 import { createKeyboard } from 'keyviz/controller';

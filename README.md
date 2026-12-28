@@ -8,8 +8,9 @@ different physical options and logical layers. Compile a scene, inspect its
 geometry and exercise viewports and highlights. Mount that scene in the
 browser with `keyviz/renderers/svg` or `keyviz/renderers/html`. Use the
 [optional controller and `attach`](docs/08-api.md#multiple-synchronized-views)
-to share selection and layer changes across views. Canvas and image export
-follow in later milestones.
+to share selection and layer changes across views. Add standalone controls
+from `keyviz/controls` or opt into a toolbar with `createViewer` from
+`keyviz/viewer`. Canvas and image export follow in later milestones.
 
 **Package policy.** The repository is public. The Keyviz package stays
 private and is built locally. There is no registry publication step.
@@ -41,7 +42,8 @@ console.log(result.ok ? result.value.layouts[0] : result.diagnostics);
 See the [M1 API guide](docs/m1.md) for native JSON and validation, and the
 [M2 walkthrough](docs/m2.md) for scenes, viewports and host-owned state. The
 [M3a walkthrough](docs/m3a.md) shows how to mount, compare and verify
-both renderers.
+both renderers. The [M3c walkthrough](docs/m3c.md) shows two views sharing
+a viewer toolbar, standalone selectors and page-owned inputs.
 
 The [M0 reports](docs/research/trials/README.md) include separate instructions
 for reproducing the parser, renderer and schema experiments.

@@ -18,6 +18,7 @@ history.
 | [08 API and integration](08-api.md) | Public TS/JS contracts, pure state transitions, optional controller and lifecycle |
 | [M2 scene inspector](m2.md) | Review geometry, viewport projections, highlights and host-owned state |
 | [M3a DOM renderers](m3a.md) | Mount and compare independent SVG and HTML views |
+| [M3c composable controls](m3c.md) | Share one keyboard across viewer, standalone and host controls |
 | [09 Existing project research](research/09-projects.md) | Source-level comparison and reuse strategy |
 | [10 Dependency research](research/10-packages.md) | Packages, licensing, selection gates and experiments |
 | [M0 trial guide](research/trials/README.md) | Repeat the [KLE](research/s01-kle.md), [geometry](research/s02-geometry.md) and [validation](research/s03-validation.md) comparisons outside the package |

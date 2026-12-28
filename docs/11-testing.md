@@ -324,16 +324,27 @@ and atomic rejection of an invalid inactive palette. The
 controls, UI theme edits, reset, failure recovery and independent boards at
 both widths in the Expo shell and standalone. The legend painting regression
 also runs the Base Split ink checks in keycap style in light and dark without
-changing the flat assertions or tolerances. Mixed/library controls and system
-mode observation remain P3.6 checks.
+changing the flat assertions or tolerances. The host-only appearance walkthrough
+covers C03 without the controls stylesheet or a viewer toolbar.
+
+P3.6 covers mixed controls and viewer lifecycle in
+[`controls.spec.ts`](../tests/browser/controls.spec.ts): native radio arrows
+inside a form, focus fallback, literal names, scoped and forced colors,
+map replacement and rollback, system mode observation, live theme edits and
+viewer cleanup after a failed mount. A [DOM-free preference test](../tests/unit/system-color-mode.test.ts)
+asserts fallback light, reference counting and the last signal while an
+explicit mode is active. The [M3c walkthrough](m3c.md#review-in-expo) covers
+both renderers and all three control integrations in Expo and standalone.
 
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,
 and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
 The plain HTML page uses an import map resolved from the package exports and
-mounts the HTML renderer using `attach`. Deferred package paths are not exposed:
-core and controller load no DOM modules, importing the viewer loads no backend,
-HTML works without loading SVG, and its stylesheet does not affect host buttons.
+first mounts HTML using `attach` without a toolbar or controls CSS. A second
+plain HTML page mounts a viewer and standalone selector with the optional
+stylesheet and verifies synchronized updates, scoped styles and disposal.
+Core and controller load no DOM modules, importing the viewer loads no
+backend or CSS, and each renderer is independent of the controls.
 
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document

@@ -6,7 +6,8 @@ includes the topic index, `/layouts/compact/` (R01, R10, R17) and
 structured output. The [layer switching example](#worked-example-and-acceptance-test)
 adds synchronized interactive views and host controls in P3.3. The
 [appearance example](#worked-appearance-example) adds flat/keycap drawing
-and scoped theme changes in P3.4.
+and scoped theme changes in P3.4. The [shared controls example](m3c.md#review-in-expo)
+adds an opt-in viewer, standalone controls and system color mode in P3.6.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -105,7 +106,7 @@ example without duplicating its implementation.
 | Showcase | Observable result | Stage |
 | --- | --- | --- |
 | Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
-| Composable controls | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
+| [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
 | Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
 | Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
@@ -126,6 +127,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 | `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
 | `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
 | `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
+| `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
 | `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
@@ -151,7 +153,7 @@ It starts on Base using the [paired layout](examples/layout.json),
 | Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset returns to Base with no activation; the next activation counts once |
 
 Check the staged route and standalone source at desktop and phone widths.
-The [composable controls](15-controls.md) follow in the next assignment.
+For the mixed integration, see the [M3c walkthrough](m3c.md#review-in-expo).
 The split example remains available in [the renderer walkthrough](m3a.md#review-in-expo).
 
 ## Worked appearance example

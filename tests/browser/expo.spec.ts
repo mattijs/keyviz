@@ -591,6 +591,138 @@ async function checkAppearanceThemes(page: Page) {
   await expect(svgKey).toHaveAttribute("aria-pressed", "true");
 }
 
+async function checkSharedControls(page: Page) {
+  await page.emulateMedia({ colorScheme: "light" });
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const toolbar = svg.getByRole("group", { name: "Keyboard controls" });
+  const builtIn = svg.getByRole("combobox", { name: "Layer", exact: true });
+  const sidebar = page.getByRole("combobox", {
+    name: "Sidebar layer",
+    exact: true,
+  });
+  const host = page.getByLabel("Page layer", { exact: true });
+  const group = page.getByRole("group", { name: "Layer buttons" });
+  const status = page.locator("#configuration");
+  const counter = page.locator("#layer-count");
+  const log = page.locator("#layer-log");
+  const mode = svg.getByRole("combobox", { name: "Color mode" });
+  const theme = svg.getByRole("combobox", { name: "Theme" });
+  const style = page.getByLabel("Key style");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const reset = button("Reset");
+  async function layer(id: string, name: string, count: number) {
+    for (const select of [builtIn, sidebar, host])
+      await expect(select).toHaveValue(id);
+    await expect(counter).toHaveText(`Effective layer changes: ${count}`);
+    for (const view of [svg, html])
+      await expect(view.locator('[data-key-id="k1"]')).toHaveAccessibleName(
+        name,
+      );
+  }
+  await expect(toolbar).toBeVisible();
+  await expect(svg.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
+  await layer("base", "Q, Ctrl", 0);
+  await expect(status).toContainText("Base · Default · flat · system (light)");
+  await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
+  await expect(builtIn).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await builtIn.focus();
+  await page.keyboard.press("n");
+  await expect(builtIn).toBeFocused();
+  await layer("nav", "Home", 1);
+  await expect(log.locator("li").first()).toHaveText("1. Navigation (nav)");
+  await sidebar.selectOption("base");
+  await layer("base", "Q, Ctrl", 2);
+  await page.getByRole("radio", { name: "Base", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(group.getByRole("radio", { name: "Navigation" })).toBeFocused();
+  await layer("nav", "Home", 3);
+  await host.selectOption("base");
+  await layer("base", "Q, Ctrl", 4);
+  await button("Previous layer").click();
+  await layer("nav", "Home", 5);
+  const previous = await status.textContent();
+  await button("Repeat current layer").click();
+  await expect(status).toHaveText(previous!);
+  await expect(log.locator("li")).toHaveCount(5);
+
+  await button("Rename Navigation").click();
+  await expect(sidebar.locator("option:checked")).toHaveText(
+    "Navigation (renamed)",
+  );
+  await button("Reverse layer order").click();
+  await expect(builtIn.locator("option").first()).toHaveAttribute(
+    "value",
+    "nav",
+  );
+  await layer("nav", "Home", 5);
+  await button("Remove active layer").click();
+  await expect(builtIn).toBeHidden();
+  await expect(sidebar).toBeHidden();
+  await expect(host).toBeDisabled();
+  await expect(status).toContainText("Base · Default");
+  await expect(counter).toHaveText("Effective layer changes: 6");
+  await button("Remove map").click();
+  await expect(status).toContainText("No map · Default");
+  await expect(
+    svg.getByRole("button", { name: "Q", exact: true }),
+  ).toBeVisible();
+  await expect(counter).toHaveText("Effective layer changes: 7");
+  await button("Install single layer").click();
+  await expect(builtIn).toBeHidden();
+  await expect(status).toContainText("Base · Default");
+  await expect(counter).toHaveText("Effective layer changes: 8");
+  await button("Restore map").click();
+  await layer("base", "Q, Ctrl", 8);
+  const valid = await status.textContent();
+  await button("Try duplicate binding").click();
+  await expect(page.locator("#error")).toContainText("DUPLICATE_BINDING");
+  await expect(status).toHaveText(valid!);
+  await button("Restore map").click();
+  await expect(page.locator("#error")).toBeEmpty();
+
+  await theme.selectOption("lagoon");
+  await expect(status).toContainText("Base · Lagoon · flat");
+  await style.selectOption("keycap");
+  await expect(
+    svg.locator('[data-key-id="k1"] [data-part="base"]'),
+  ).toBeVisible();
+  await expect(
+    svg.locator('[data-key-id="k2"] [data-part="base"]'),
+  ).toHaveCount(0);
+  await button("Edit Lagoon under the same ID").click();
+  await expect(theme.locator("option:checked")).toHaveText("Lagoon (edited)");
+  await expect(svg.locator('[data-key-id="k1"] [data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(100, 45, 122)",
+  );
+  await button("Use unlisted Orchid theme").click();
+  await expect(theme).toHaveValue("orchid");
+  await mode.selectOption("dark");
+  await expect(status).toContainText("Base · Orchid · keycap · dark");
+  await expect(builtIn).toHaveCSS("background-color", "rgb(50, 58, 69)");
+  await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
+  await mode.selectOption("system");
+  await expect(mode.locator("option:checked")).toHaveText("System (light)");
+  await svg.getByRole("button", { name: "Q, Ctrl" }).press("Space");
+  await expect(status).toContainText("selection: k1");
+  await expect(html.getByRole("button", { name: "Q, Ctrl" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await layer("base", "Q, Ctrl", 0);
+    await expect(log.locator("li")).toHaveCount(0);
+    await expect(status).toContainText(
+      "Base · Default · flat · system (light) · selection: none",
+    );
+  }
+  await button("Next layer").click();
+  await layer("nav", "Home", 1);
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
@@ -598,6 +730,7 @@ const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
   "appearance-themes": checkAppearanceThemes,
+  "shared-keyboard-controls": checkSharedControls,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -840,6 +973,25 @@ test("appearance also works in the phone Expo shell and desktop standalone", asy
   expect(failures).toEqual([]);
 });
 
+test("composable controls work in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "controls/shared-keyboard/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkSharedControls(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -852,6 +1004,7 @@ for (const [route, fixture] of [
   ["layouts/scene-inspector/", "layout.json"],
   ["renderers/keyboard/", "layout.json"],
   ["appearance/themes/", "layout.json"],
+  ["controls/shared-keyboard/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,
@@ -893,6 +1046,9 @@ test("the staged Expo is excluded from the private package", () => {
   expect(paths).toContain("dist/index.js");
   expect(paths).toContain("dist/renderers/svg.js");
   expect(paths).toContain("dist/renderers/svg.d.ts");
+  expect(paths).toContain("dist/controls/index.js");
+  expect(paths).toContain("dist/controls/index.d.ts");
+  expect(paths).toContain("dist/controls/controls.css");
   expect(paths?.filter((path) => /^(expo|site|tests)\//.test(path))).toEqual(
     [],
   );

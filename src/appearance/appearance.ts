@@ -156,7 +156,8 @@ function metrics(value: unknown, path: Path): Partial<Metrics> {
   );
 }
 
-function theme(value: unknown, path: Path): Theme {
+/** Normalize a theme already copied through the JSON input boundary. */
+export function normalizeTheme(value: unknown, path: Path): Theme {
   const entry = object(value, path, ["id", "name", "light", "dark", "metrics"]);
   const light = palette(entry.light, [...path, "light"]);
   const dark = palette(entry.dark, [...path, "dark"]);
@@ -279,7 +280,7 @@ function completeAppearance(
     theme:
       values.theme === undefined
         ? (current?.theme ?? themes.default)
-        : theme(values.theme, [...path, "theme"]),
+        : normalizeTheme(values.theme, [...path, "theme"]),
     overrides:
       values.overrides === undefined
         ? (current?.overrides ?? [])
