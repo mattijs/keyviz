@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3c — managed controller, appearance and composable controls
 
-**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · Draft again after maintainer feedback. P3.4 correction verified. P3.3 view-local correction assigned to Sol. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · Both review corrections verified. Awaiting maintainer retest and approval of M3c and proposed ADRs 0029–0030. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3v only after M3c approval and merge.
 
@@ -25,7 +25,7 @@ milestone checklists. E means Expo and C means catalog.
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Approved |
-| M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Corrections in progress |
+| M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Awaiting review |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
@@ -263,8 +263,8 @@ Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) im
 - [x] P3.6 · R15/R16 · Viewer, controls and preference bridge, C01–C05. Sol fixed toolbar wrapping and native form reset after resuming the interrupted assignment. Independent walkthrough at `/controls/shared-keyboard/` and standalone (375/1280) confirmed one layer change per action, zero on repeat, reorder, removal, invalid rollback, same-ID and unlisted themes, latest system mode, retained selection and double reset. Rechecked both other routes and standalone versions at both widths.
 - [x] Independent checks at `2e1dd6b` · Clean Node 24.24.0 and 26.15.0, npm 11.21.3: privacy, offline ci, lint, types, 304 unit, build, fixtures, 5 site checks and 52 Chromium tests each including packed ESM, CSS and consumer declarations. 57 focused checks across Chromium, Firefox and WebKit. [Implementation CI](https://github.com/mattijs/keyviz/actions/runs/52366649766) passed after correcting the painted height check to count complete raster pixels, not center intervals. No threshold or fixture change. Phone emulation only; no physical devices or assistive technology. See the [walkthrough](docs/m3c.md#review-in-expo).
 - [x] Review correction P3.4 · Sol high: flat only, no public style selector (proposed ADR-0029). Removed only obsolete bevel from exact paint expectation. Independent lint, types, 306 unit, build, fixtures, 52 Chromium tests passed. Both appearance and mixed controls pages and standalone at 375/1280: role, theme, rollback, mode, shared layer and reset passed.
-- [ ] Review correction P3.3 · Local focus, hover, press and highlights; shared selection and configuration.
-- [ ] Independent retest and CI on corrected implementation.
+- [x] Review correction P3.3 · Sol high: local focus, hover, press and highlights; shared selection and configuration (proposed ADR-0030). Attachment and mounted viewer own setPressed and setHighlights.
+- [x] Independent retest at `eea00d0` · [Linux CI passed](https://github.com/mattijs/keyviz/actions/runs/52551947950). Clean Node 24 and 26: privacy, offline install, lint, types, build, fixtures, 5 site checks, 308 unit and 55 Chromium including packed consumer each. 66 focused Chromium/Firefox/WebKit passes. All three Expo routes above and standalone at 375/1280 passed; pixel comparisons on layer switching in both directions confirmed local focus, hold and highlight changes with identical sibling paint and unchanged revision, then shared selection on release. No hardware or assistive technology checks.
 - **Maintainer review** · Pending. Defer M3v, M3s, M3d and catalog.
 
 ## Handoff template

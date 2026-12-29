@@ -204,7 +204,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       XML/text, responsive viewBox and key activation.
 - [x] P3.2 Minimal HTML renderer (actual buttons, absolute placement, clip-path
       shapes, CSS transforms). Same scene and viewport tests; no SVG dependency.
-- [ ] P3.3 Controller actions/subscriptions, attach and dispose, local focus,
+- [x] P3.3 Controller actions/subscriptions, attach and dispose, local focus,
       hover, presses and highlights, shared selection, event payloads. Single-key selection and layered mapping demo.
 - [x] P3.4 Scoped appearance API, flat keys without a style option,
       no global reset; literal labels with bounded overflow.
