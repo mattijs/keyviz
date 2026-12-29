@@ -13,5 +13,15 @@ assert.deepEqual(renderer.capabilities, {
 const invalid = { name: KeyvizError.name, code: "INVALID_LIFECYCLE" };
 assert.throws(() => renderer.update({}), invalid);
 assert.throws(() => renderer.mount(null, {}), invalid);
+for (const call of [
+  () => renderer.getViewport(),
+  () => renderer.setZoom(2),
+  () => renderer.panBy(1, 1),
+  () => renderer.fitKeys(["key"]),
+  () => renderer.cropTo(null),
+  () => renderer.setVisibleKeys(null),
+  () => renderer.resetViewport(),
+])
+  assert.throws(call, invalid);
 renderer.dispose();
 renderer.dispose();

@@ -60,6 +60,14 @@ focus to the search field. Try a word that has no matches, then clear again.
   mixes viewer, standalone and host UI. Pick Navigation, repeat it for zero
   extra revisions, and try the amber sidebar select, map replacement and
   System mode. Compare the SVG spacebar highlight and HTML Enter highlight. Follow the [M3c walkthrough](../docs/m3c.md#review-in-expo).
+- [Frame an overview and detail](http://127.0.0.1:8001/views/overview-detail/)
+  shares layer and selection without sharing zoom, pan, crop or isolation.
+  Choose Split, fit both spaces and crop through them. The sibling remains
+  unchanged. Try Tab and pointer input after clipping.
+- [Highlight keys and bindings](http://127.0.0.1:8001/interaction/highlights/)
+  compares a physical chord and an exact Enter query. Toggle the groups in
+  each view, choose Navigation and change the palette. An unrelated selection
+  stays selected. Use the [M3v walkthrough](../docs/m3v.md#review-in-expo) for both routes.
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Highlight keys and bindings independently · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
+  <style>
+    .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+    .keyboard { width: 100%; height: clamp(180px, 35vw, 360px); border-radius: .5rem; overflow: hidden; }
+    #configuration { margin-block: 1rem; }
+    fieldset { min-width: 0; margin-block: 1rem; border: 1px solid var(--line); }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/controller": "../../lib/controller.js",
+      "keyviz/viewer": "../../lib/viewer.js",
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Highlights</p>
+    <h1>Highlight keys and bindings independently</h1>
+    <p>The SVG board starts with a physical chord and a layer-dependent Enter marker. The HTML board starts unmarked. Select Space independently of the marks; both views share the selection.</p>
+    <div class="views">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG with example groups</h2>
+        <div id="svg-view" class="keyboard"></div>
+      </section>
+      <section class="panel" aria-labelledby="html-title">
+        <h2 id="html-title">HTML comparison</h2>
+        <div id="html-view" class="keyboard"></div>
+      </section>
+    </div>
+    <fieldset id="controls" disabled>
+      <legend>Highlights and shared keyboard</legend>
+      <div class="actions">
+        <div><label for="layer">Layer</label><select id="layer"><option value="base">Base</option><option value="nav">Navigation</option></select></div>
+        <div><label for="mode">Color mode</label><select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div><label for="palette">Highlight palette</label><select id="palette"><option value="default">Default</option><option value="example">Example</option></select></div>
+        <button type="button" id="svg-marks" aria-pressed="true">SVG groups</button>
+        <button type="button" id="html-marks" aria-pressed="false">HTML groups</button>
+        <button type="button" id="invalid">Try invalid style</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </fieldset>
+    <p id="configuration" role="status">Loading both keyboards…</p>
+    <p id="error" role="alert"></p>
+    <section class="panel" aria-labelledby="group-legend">
+      <h2 id="group-legend">What the marks mean</h2>
+      <dl>
+        <dt>Example chord</dt><dd>Two physical keys: <code>k1</code> and <code>k2</code>. They keep the mark when their bindings change.</dd>
+        <dt>Enter binding</dt><dd>Any key with an exact <code>{ tap: "Enter" }</code> action. On Base, <code>k2</code> has both descriptions and uses this group's color. On Navigation, the query no longer matches and only the chord remains.</dd>
+      </dl>
+    </section>
+    <p>Click a key to select it. Tab to one of the marked keys: its focus ring is separate from the dashed mark and from selection. Switch layers or modes, then toggle either view's groups. Group changes do not change the shared revision.</p>
+    <p>The page calls <code>Attachment.setHighlights</code> for each view that needs marks, then uses <code>findKeysByBinding</code> to report current Enter matches across the keyboard. The renderer announces every matching group as a description next to the key name.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../views/overview-detail/">Frame an overview and detail</a>
+      <a href="../../keymaps/layer-switching/">Switch layers in synchronized views</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/06-scene.md#highlights-and-binding-queries">Highlight contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

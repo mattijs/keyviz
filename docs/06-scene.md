@@ -233,9 +233,11 @@ Escape clears viewer selection (only while focused). Preserve native Tab and
 Enter/Space; avoid stealing application shortcuts.
 
 When variants change, intersect selection/pressed sets with visible IDs,
-clear stale hover/focus, move focus only in the owning
-view if the old key disappears. Prefer the next surviving element in prior
-source order, then the previous one, then the labeled container. Sibling
+clear stale hover/focus, and move focus only in the owning
+view if the old key disappears. Use the same rule when the camera clips or
+filters out a key: prefer the next visible element in prior source order,
+then the previous one, then the labeled container in a nonzero host.
+Partially visible keys keep focus and their input owners. Sibling
 views do not draw a focus ring for that key. Layer and appearance changes
 preserve keyed nodes and focus. Track presses by view and pointer
 or keyboard token. Removing one press owner leaves the others active.

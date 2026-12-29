@@ -3,6 +3,7 @@ import type { Outline } from "../geometry/outlines.js";
 import type { Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
 import { faceAppearance, focusBacking } from "./face-appearance.js";
+import { insetHighlightContour } from "./highlight-contour.js";
 import { createLegendMetrics, styleLegendText } from "./legend-metrics.js";
 
 const namespace = "http://www.w3.org/2000/svg";
@@ -162,6 +163,30 @@ function drawSvgElement(
     group.append(face);
   }
 
+  const marker = element.highlightMarker;
+  if (marker) {
+    const dashed =
+      outline.type === "circle"
+        ? shape(document, outline, marker.inset)
+        : shape(document, {
+            type: "polygon",
+            points: insetHighlightContour(outline, marker.inset),
+          });
+    dashed.setAttribute("data-part", "highlight");
+    dashed.setAttribute("aria-hidden", "true");
+    dashed.setAttribute("pointer-events", "none");
+    dashed.setAttribute("fill", "none");
+    dashed.setAttribute("stroke", marker.stroke);
+    dashed.setAttribute("stroke-width", String(marker.strokeWidth));
+    dashed.setAttribute("stroke-dasharray", marker.dash.join(" "));
+    dashed.setAttribute("stroke-linejoin", "round");
+    dashed.setAttribute(
+      "clip-path",
+      clip(defs, `${clipPrefix}-highlight`, shape(document, outline)),
+    );
+    group.append(dashed);
+  }
+
   const focus = svgNode(document, "g", {
     "aria-hidden": "true",
     "pointer-events": "none",
@@ -212,6 +237,7 @@ export function createSvgView(document: Document): DomView<SvgKey> {
     .keyviz-svg [data-part="edge"][data-selected] { stroke: Highlight }
     .keyviz-svg [data-part="focus-backing"] { stroke: Canvas }
     .keyviz-svg [data-part="focus"] { stroke: Highlight }
+    .keyviz-svg [data-part="highlight"] { stroke: ButtonText }
   }`;
   const board = svgNode(document, "g");
   root.append(style, board);
@@ -223,6 +249,10 @@ export function createSvgView(document: Document): DomView<SvgKey> {
       (word) => word.toString(16).padStart(8, "0"),
     ).join("");
   const legends = createLegendMetrics(document);
+  const defs = svgNode(document, "defs");
+  const cropRect = svgNode(document, "rect");
+  const boardClip = clip(defs, `${prefix}-viewport`, cropRect);
+  root.insertBefore(defs, board);
   let serial = 0;
   return {
     root,
@@ -242,13 +272,31 @@ export function createSvgView(document: Document): DomView<SvgKey> {
       drawSvgElement(node, legends);
     },
     setFocus: setSvgFocus,
-    drawScene(scene) {
-      legends.measure(scene);
-      const { minX, minY, maxX, maxY } = scene.bounds;
-      root.setAttribute(
-        "viewBox",
-        `${minX} ${minY} ${maxX - minX} ${maxY - minY}`,
-      );
+    drawScene: legends.measure,
+    drawViewport(projection, viewport, bounds, size) {
+      const { zoom, pan, frame } = viewport;
+      if (projection && (frame || zoom !== 1 || pan.x !== 0 || pan.y !== 0)) {
+        root.setAttribute("viewBox", `0 0 ${size.width} ${size.height}`);
+        board.setAttribute(
+          "transform",
+          `matrix(${projection.matrix.join(" ")})`,
+        );
+      } else {
+        const { minX, minY, maxX, maxY } = bounds;
+        root.setAttribute(
+          "viewBox",
+          `${minX} ${minY} ${maxX - minX} ${maxY - minY}`,
+        );
+        board.removeAttribute("transform");
+      }
+      const crop = viewport.crop && projection?.clip;
+      if (crop) {
+        cropRect.setAttribute("x", String(crop.minX));
+        cropRect.setAttribute("y", String(crop.minY));
+        cropRect.setAttribute("width", String(crop.maxX - crop.minX));
+        cropRect.setAttribute("height", String(crop.maxY - crop.minY));
+        board.setAttribute("clip-path", boardClip);
+      } else board.removeAttribute("clip-path");
     },
   };
 }

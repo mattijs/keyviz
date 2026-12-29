@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frame an overview and detail independently · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
+  <style>
+    .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+    .keyboard { width: 100%; height: clamp(180px, 35vw, 360px); border-radius: .5rem; overflow: hidden; }
+    #configuration { margin-block: 1rem; }
+    fieldset { min-width: 0; margin-block: 1rem; border: 1px solid var(--line); }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/controller": "../../lib/controller.js",
+      "keyviz/viewer": "../../lib/viewer.js",
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Viewports</p>
+    <h1>Frame an overview and detail independently</h1>
+    <p>Both views start fitted to the whole board. Choose Split, select a key in the overview, then frame the two space keys in the detail. The selection is shared; the camera is not.</p>
+    <div class="views">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG overview</h2>
+        <div id="svg-view" class="keyboard"></div>
+      </section>
+      <section class="panel" aria-labelledby="html-title">
+        <h2 id="html-title">HTML detail</h2>
+        <div id="html-view" class="keyboard"></div>
+      </section>
+    </div>
+    <fieldset id="settings" disabled>
+      <legend>Shared keyboard</legend>
+      <div class="actions">
+        <div><label for="layer">Layer</label><select id="layer"><option value="base">Base</option><option value="nav">Navigation</option></select></div>
+        <div><label for="spacebar">Spacebar</label><select id="spacebar"><option value="one">One space</option><option value="split">Split</option></select></div>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </fieldset>
+    <fieldset id="camera" disabled>
+      <legend>Local camera</legend>
+      <label for="target">Adjust view</label>
+      <select id="target"><option value="html">HTML detail</option><option value="svg">SVG overview</option></select>
+      <div class="actions">
+        <button type="button" data-camera="zoom">Zoom 2× at lower left</button>
+        <button type="button" data-camera="pan">Pan right and up</button>
+        <button type="button" data-camera="fit">Fit both spaces</button>
+        <button type="button" data-camera="crop">Crop through spaces</button>
+        <button type="button" data-camera="isolate">Isolate both spaces</button>
+        <button type="button" data-camera="show">Show all keys</button>
+        <button type="button" data-camera="reset">Reset camera</button>
+      </div>
+    </fieldset>
+    <p id="configuration" role="status">Loading both keyboards…</p>
+    <p id="error" role="alert"></p>
+    <details><summary>Current viewport configuration</summary><pre><code id="viewports"></code></pre></details>
+    <p>Fit changes the frame; a hard crop also cuts bodies and legends, and the clipped part cannot be clicked. Isolation hides other keys without moving the camera. Tab can still reach a partially visible key, but not a fully hidden one. Choose One space, then try Fit both spaces to see an invalid target rejected without moving either view.</p>
+    <p>The page keeps the renderer references passed to <code>attach</code>. It calls <code>setZoom</code>, <code>panBy</code>, <code>fitKeys</code>, <code>cropTo</code>, <code>setVisibleKeys</code> and <code>resetViewport</code> on just the selected renderer. These are page-owned controls; mounting a renderer adds no zoom gestures or toolbar.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../layouts/scene-inspector/">Inspect the projection math</a>
+      <a href="../../interaction/highlights/">Highlight keys and bindings</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/04-geometry.md#viewport-operations">Viewport contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

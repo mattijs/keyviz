@@ -757,6 +757,153 @@ async function checkSharedControls(page: Page) {
   await layer("nav", "Home", 1);
 }
 
+async function checkOverviewDetail(page: Page) {
+  const overview = page.locator("#svg-view");
+  const detail = page.locator("#html-view");
+  const choice = page.getByLabel("Spacebar", { exact: true });
+  const layer = page.getByLabel("Layer", { exact: true });
+  const status = page.locator("#configuration");
+  const error = page.getByRole("alert");
+  const viewport = page.locator("#viewports");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const cameras = async () => JSON.parse((await viewport.textContent())!);
+  const defaults = { zoom: 1, pan: { x: 0, y: 0 } };
+  await expect(status).toHaveText("Base · selection: none · revision 0");
+  await expect(choice).toHaveValue("one");
+  await button("Fit both spaces").click();
+  await expect(error).toContainText("INVALID_VIEWPORT");
+  expect(await cameras()).toEqual({ svg: defaults, html: defaults });
+  await choice.selectOption("split");
+  await overview.getByRole("button", { name: "Q, Ctrl" }).press("Enter");
+  const before = await status.textContent();
+  const overviewKey = overview.locator('[data-key-id="k1"]');
+  await expect(overviewKey).toHaveAttribute("aria-pressed", "true");
+  await button("Zoom 2× at lower left").click();
+  expect((await cameras()).html.zoom).toBe(2);
+  const zoomPan = (await cameras()).html.pan;
+  await button("Pan right and up").click();
+  expect((await cameras()).html.pan).toEqual({
+    x: zoomPan.x + 20,
+    y: zoomPan.y - 10,
+  });
+  await button("Isolate both spaces").click();
+  await button("Fit both spaces").click();
+  expect((await cameras()).html).toMatchObject({
+    ...defaults,
+    visibleKeys: ["space-left", "space-right"],
+    frame: { minY: 2.5 },
+  });
+  await expect(detail.getByRole("button")).toHaveCount(2);
+  await expect(detail.locator('[data-key-id="k1"]')).toBeHidden();
+  await expect(detail.getByRole("button", { name: "Backspace" })).toBeVisible();
+  await button("Crop through spaces").click();
+  expect((await cameras()).html.crop).toMatchObject({ minY: 2.75 });
+  await button("Show all keys").click();
+  await expect(detail.getByRole("button")).toHaveCount(2); // crop still applies
+  expect((await cameras()).svg).toEqual(defaults);
+  await expect(status).toHaveText(before!);
+  await expect(overviewKey).toHaveAttribute("aria-pressed", "true");
+  await layer.selectOption("nav");
+  await expect(
+    detail.getByRole("button", { name: "Delete", exact: true }),
+  ).toBeVisible();
+  await button("Reset camera").click();
+  await expect(
+    detail.getByRole("button", { name: "Home", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(await cameras()).toEqual({ svg: defaults, html: defaults });
+  await page.getByLabel("Adjust view").selectOption("svg");
+  await button("Isolate both spaces").click();
+  await expect(overview.getByRole("button")).toHaveCount(2);
+  await expect(detail.getByRole("button")).toHaveCount(5);
+  for (let i = 0; i < 2; i++) {
+    await button("Reset").click();
+    await expect(error).toBeEmpty();
+    await expect(choice).toHaveValue("one");
+    await expect(layer).toHaveValue("base");
+    await expect(status).toContainText("selection: none");
+    expect(await cameras()).toEqual({ svg: defaults, html: defaults });
+  }
+}
+
+async function checkHighlights(page: Page) {
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const svgEnter = svg.locator('[data-key-id="k2"]');
+  const htmlEnter = html.locator('[data-key-id="k2"]');
+  const svgSpace = svg.locator('[data-key-id="space"]');
+  const htmlSpace = html.locator('[data-key-id="space"]');
+  const layer = page.getByLabel("Layer", { exact: true });
+  const mode = page.getByLabel("Color mode", { exact: true });
+  const palette = page.getByLabel("Highlight palette", { exact: true });
+  const status = page.locator("#configuration");
+  const error = page.getByRole("alert");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(status).toHaveText(
+    "Base · light · Enter matches: k2 · selection: none · revision 0",
+  );
+  await expect(svgEnter).toHaveAccessibleDescription(
+    "Example chord, Enter binding",
+  );
+  await expect(htmlEnter).not.toHaveAttribute("aria-description");
+  await button("HTML groups").click();
+  await expect(htmlEnter).toHaveAccessibleDescription(
+    "Example chord, Enter binding",
+  );
+  await expect(status).toContainText("revision 0");
+  await svgSpace.press("Space");
+  await expect(svgSpace).toBeFocused();
+  await expect(svgSpace.locator('[data-part="focus"]')).toBeVisible();
+  await expect(htmlSpace).toHaveAttribute("aria-pressed", "true");
+  await layer.selectOption("nav");
+  await expect(status).toContainText("Enter matches: none · selection: space");
+  for (const key of [svgEnter, htmlEnter]) {
+    await expect(key).toHaveAccessibleName("End");
+    await expect(key).toHaveAccessibleDescription("Example chord");
+  }
+  await mode.selectOption("dark");
+  await expect(svgEnter.locator('[data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(147, 197, 253)",
+  );
+  await palette.selectOption("example");
+  await expect(svgEnter.locator('[data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(153, 246, 228)",
+  );
+  await expect(htmlEnter.locator(".keyviz-html-face")).toHaveCSS(
+    "background-color",
+    "rgb(153, 246, 228)",
+  );
+  await htmlEnter.focus();
+  await expect(
+    htmlEnter.locator("..").locator('[data-part="focus"]'),
+  ).toBeVisible();
+  await expect(svgEnter.locator('[data-part="focus"]')).toBeHidden();
+  const before = await status.textContent();
+  await button("Try invalid style").click();
+  await expect(error).toContainText("INVALID_HIGHLIGHT");
+  await expect(status).toHaveText(before!);
+  await button("SVG groups").click();
+  await expect(svgEnter).not.toHaveAttribute("aria-description");
+  await expect(htmlEnter).toHaveAccessibleDescription("Example chord");
+  await expect(svgSpace).toHaveAttribute("aria-pressed", "true");
+  for (let i = 0; i < 2; i++) {
+    await button("Reset").click();
+    await expect(error).toBeEmpty();
+    await expect(mode).toHaveValue("light");
+    await expect(palette).toHaveValue("default");
+    await expect(layer).toHaveValue("base");
+    await expect(svgEnter).toHaveAccessibleDescription(
+      "Example chord, Enter binding",
+    );
+    await expect(htmlEnter).not.toHaveAttribute("aria-description");
+    await expect(status).toContainText("selection: none");
+  }
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
@@ -765,6 +912,8 @@ const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   "renderer-keyboard": checkRendererKeyboard,
   "appearance-themes": checkAppearanceThemes,
   "shared-keyboard-controls": checkSharedControls,
+  "overview-detail": checkOverviewDetail,
+  highlights: checkHighlights,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -1026,6 +1175,29 @@ test("composable controls work in the phone Expo shell and desktop standalone", 
   expect(failures).toEqual([]);
 });
 
+for (const [route, check] of [
+  ["views/overview-detail/", checkOverviewDetail],
+  ["interaction/highlights/", checkHighlights],
+] as const) {
+  test(`${route} works in the phone Expo shell and desktop standalone`, async ({
+    page,
+  }) => {
+    const failures = await observeLocalOnly(page);
+    for (const [width, target] of [
+      [375, route],
+      [1280, route + "example.html"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(new URL(target, expo).href);
+      await check(page);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    expect(failures).toEqual([]);
+  });
+}
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -1039,6 +1211,8 @@ for (const [route, fixture] of [
   ["renderers/keyboard/", "layout.json"],
   ["appearance/themes/", "layout.json"],
   ["controls/shared-keyboard/", "layout.json"],
+  ["views/overview-detail/", "layout.json"],
+  ["interaction/highlights/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,

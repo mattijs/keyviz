@@ -21,6 +21,7 @@ const entries = [
   "keyviz/viewer",
   "keyviz/renderers/html",
   "keyviz/renderers/html.css",
+  "keyviz/renderers/svg",
 ];
 const npmPath = process.env.npm_execpath;
 const npm = (...args: string[]) =>
@@ -30,7 +31,7 @@ const npm = (...args: string[]) =>
     { encoding: "utf8" },
   );
 
-test("packed controller, controls, viewer and HtmlRenderer work as unbundled browser ESM and CSS over HTTP", async ({
+test("packed viewer, controls and both viewport-capable renderers work unbundled over HTTP", async ({
   page,
 }) => {
   const temporary = realpathSync(
@@ -182,7 +183,8 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       "ES2022",
       `
       import { compileScene, reduceState, type KeyboardState, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
-      import { fitViewport } from "keyviz/geometry";
+      import { fitViewport, type Viewport, type ViewportControls } from "keyviz/geometry";
+      export const inspectViewport = (controls: ViewportControls): Viewport => controls.getViewport();
       import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
       export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();
       export { createKeyboard };
@@ -219,6 +221,7 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       "ES2022,DOM",
       `
       import type { Highlight, Scene, Theme } from "keyviz/core";
+      import type { ViewportControls } from "keyviz/geometry";
       import { SvgRenderer } from "keyviz/renderers/svg";
       import { HtmlRenderer, type KeyEvent } from "keyviz/renderers/html";
       import type { Keyboard } from "keyviz/controller";
@@ -248,8 +251,18 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
         return cleanup;
       }
       export function mount(host: HTMLElement, scene: Scene, onEvent: (event: KeyEvent) => void) {
-        for (const view of [new SvgRenderer(), new HtmlRenderer()])
+        for (const view of [new SvgRenderer(), new HtmlRenderer()]) {
           view.mount(host, scene, { interactive: true, onEvent });
+          const camera: ViewportControls = view;
+          camera.setZoom(2, { x: 30, y: 40 });
+          camera.panBy(10, -5);
+          camera.fitKeys(["key"], { padding: 0 });
+          camera.cropTo({ minX: 0, minY: 0, maxX: 1, maxY: 1 });
+          camera.setVisibleKeys(["key"]);
+          // @ts-expect-error Viewports are immutable snapshots.
+          camera.getViewport().pan.x = 0;
+          camera.resetViewport();
+        }
       }
     `,
     );
@@ -258,6 +271,7 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
     const markup = readFileSync("tests/consumer/html.html", "utf8")
       .replace("__CSS__", css)
       .replace("__IMPORT_MAP__", JSON.stringify({ imports }));
+    const svgMarkup = `<!doctype html><link rel="icon" href="data:,"><script type="importmap">${JSON.stringify({ imports })}</script><div id="svg" style="width:260px;height:160px"></div>`;
     const markupWithControls = readFileSync(
       "tests/consumer/controls.html",
       "utf8",
@@ -268,10 +282,20 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
     const controlsModule = readFileSync("tests/consumer/controls.js");
     server.on("request", (request, response) => {
       const { pathname } = new URL(request.url!, "http://127.0.0.1");
-      if (pathname === "/" || pathname === "/controls.html") {
+      if (
+        pathname === "/" ||
+        pathname === "/controls.html" ||
+        pathname === "/svg.html"
+      ) {
         response
           .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-          .end(pathname === "/" ? markup : markupWithControls);
+          .end(
+            pathname === "/"
+              ? markup
+              : pathname === "/svg.html"
+                ? svgMarkup
+                : markupWithControls,
+          );
         return;
       }
       if (pathname === "/controls-consumer.js") {
@@ -340,6 +364,16 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
     await key.press("Escape");
     await expect(key).toHaveAttribute("aria-pressed", "false");
     await expect(key).toBeFocused();
+    const keyBox = (await key.boundingBox())!;
+    await page.getByRole("button", { name: "Hide all keys" }).click();
+    await expect(key).toHaveCount(0);
+    await page.mouse.click(
+      keyBox.x + keyBox.width / 2,
+      keyBox.y + keyBox.height / 2,
+    );
+    await expect(page.locator("output")).toHaveText("key · keyboard · 2");
+    await page.getByRole("button", { name: "Reset camera" }).click();
+    await expect(key).toHaveAttribute("aria-pressed", "false");
     await page.locator("#outside").click();
     await expect(key).toHaveCount(0);
     await expect(page.locator("#outside")).toBeVisible();
@@ -405,6 +439,74 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
     expect([...responses.keys()].some((path) => path.includes("/svg"))).toBe(
       false,
     );
+    expect(errors).toEqual([]);
+    responses.clear();
+    expect((await page.goto(url + "/svg.html"))?.ok()).toBe(true);
+    const packedSvg = await page.evaluate(async () => {
+      const svgEntry = "keyviz/renderers/svg";
+      const coreEntry = "keyviz/core";
+      const { SvgRenderer } = (await import(
+        svgEntry
+      )) as typeof import("../../src/renderers/svg.js");
+      const { createState, compileScene } = (await import(
+        coreEntry
+      )) as typeof import("../../src/core/index.js");
+      const renderer = new SvgRenderer();
+      renderer.mount(
+        document.querySelector<HTMLElement>("#svg")!,
+        compileScene(
+          createState({
+            layout: {
+              schemaVersion: 1,
+              id: "pair",
+              name: "Pair",
+              units: "u",
+              defaultLayout: "main",
+              layouts: [
+                {
+                  id: "main",
+                  elements: [
+                    {
+                      id: "left",
+                      kind: "key",
+                      pose: { x: 0, y: 0 },
+                      shape: { type: "rect", w: 1, h: 1 },
+                    },
+                    {
+                      id: "right",
+                      kind: "key",
+                      pose: { x: 1, y: 0 },
+                      shape: { type: "rect", w: 1, h: 1 },
+                    },
+                  ],
+                },
+              ],
+            },
+          }),
+        ),
+        { interactive: true },
+      );
+      renderer.cropTo({ minX: 0.5, minY: 0, maxX: 1, maxY: 1 });
+      const viewport = renderer.getViewport();
+      return {
+        viewport,
+        frozen: Object.isFrozen(viewport) && Object.isFrozen(viewport.crop),
+      };
+    });
+    expect(packedSvg.frozen).toBe(true);
+    expect(packedSvg.viewport.crop).toEqual({
+      minX: 0.5,
+      minY: 0,
+      maxX: 1,
+      maxY: 1,
+    });
+    await expect(page.locator("#svg").getByRole("button")).toHaveCount(1);
+    await expect(page.locator('#svg [data-key-id="right"]')).toBeHidden();
+    expect(responses.get(imports["keyviz/renderers/svg"]!)).toBe(
+      "text/javascript",
+    );
+    expect(responses.has(css)).toBe(false);
+    expect(responses.has(controlsCss)).toBe(false);
     expect(errors).toEqual([]);
     for (const path of [
       "/package.json",

@@ -22,6 +22,19 @@ export interface Viewport {
   readonly pan: Readonly<Point>;
 }
 
+export interface ViewportControls {
+  getViewport(): Viewport;
+  setZoom(factor: number, anchor?: Readonly<Point>): void;
+  panBy(dx: number, dy: number): void;
+  fitKeys(
+    ids: readonly string[],
+    options?: { readonly padding?: number },
+  ): void;
+  cropTo(bounds: Bounds | null): void;
+  setVisibleKeys(ids: readonly string[] | null): void;
+  resetViewport(): void;
+}
+
 export interface ResolvedViewport {
   readonly matrix: Matrix;
   readonly inverse: Matrix;

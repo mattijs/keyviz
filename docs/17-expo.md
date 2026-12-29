@@ -8,6 +8,8 @@ adds synchronized interactive views and host controls in P3.3. The
 [appearance example](#worked-appearance-example) demonstrates flat drawing
 and scoped theme changes in P3.4. The [shared controls example](m3c.md#review-in-expo)
 adds an opt-in viewer, standalone controls and system color mode in P3.6.
+The [M3v examples](m3v.md#review-in-expo) add mounted viewport controls and
+view-local highlight groups.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -124,8 +126,8 @@ inventory. Stage real code for every step and preserve reset behavior.
 | --- | --- | --- |
 | `/renderers/keyboard/` | R03/R17 · P3.1–2 | In both SVG and HTML, click the rotated Enter lip (`k2`); its notch and the corners outside the knob miss. The status names the backend and counts once per click or keyboard activation. Both views select the same key without moving focus. Navigation changes Enter to End and Split reveals Delete. Resize, reset and open the standalone source. |
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
-| `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
-| `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
+| [`/views/overview-detail/`](m3v.md#review-in-expo) | R18 · P3.7 | Choose Split, zoom one view to 2×, pan, fit and isolate the two space keys. Crop and reset. The sibling keeps its framing and both share selection. |
+| [`/interaction/highlights/`](m3v.md#review-in-expo) | R19 · P3.7 | Compare marked and unmarked views. Change Base to Navigation: only the query drops out. Switch palettes and confirm selection and focus remain distinct. Output comparisons are deferred to E6. |
 | `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
 | `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
 | `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |

@@ -116,7 +116,8 @@ normalized viewport position.
 ## Viewport operations
 
 **R18 · M2 math, M3 DOM, M6 Canvas and exports.** Each mounted renderer
-has its own viewport. Keep physical poses, binding addresses and scene bounds
+has its own viewport. SVG and HTML expose these methods directly on the
+mounted renderer. Keep physical poses, binding addresses and scene bounds
 unchanged. See [ADR-0021](adr/0021-viewports.md).
 
 ```ts
@@ -138,7 +139,8 @@ interface ViewportControls {
 }
 ```
 
-Use `keyviz/geometry` for pure functions. `fitViewport(bounds, size)` returns
+Import `Viewport` and `ViewportControls` as types from `keyviz/geometry`.
+The same entry provides pure functions. `fitViewport(bounds, size)` returns
 the fit matrix above. `resolveViewport(viewport, sceneBounds, size)` returns
 `{ matrix, inverse, clip }` where clip is the visible board-space rectangle
 intersected with the crop (null for no intersection). Both functions return
@@ -187,7 +189,9 @@ snapshot.
   `INVALID_VIEWPORT` and keeps the previous view. Creating a frame from
   existing bounds is valid while suspended. Reject anchored zoom until
   a positive size exists. A zoom without an explicit anchor continues to
-  scale pan about the host center, including during suspension.
+  scale pan about the host center, including during suspension. If a retained
+  camera has no representable projection after resize, drawing and input stay
+  suspended until another resize or a valid camera operation restores it.
 
 ### Clipping and input
 
@@ -204,8 +208,11 @@ hidden item cannot be focused, picked or activated. Reject pointer events
 outside the host or hard clip before inverse mapping. Skip excluded IDs
 before resolving overlapping hits. Partially visible keys accept hits only
 on the visible part. For focus loss follow the [focus rule](06-scene.md#interaction-and-state)
-within the affected mount and release only its own presses. Never clear
-shared selection or change another view's camera. Viewport updates alone
+within the affected mount. Cancel renderer-owned pointer and keyboard presses
+and hover only for keys that lose visibility. A zero-sized host suspends input
+and blurs a focused key. Do not cancel explicitly host-owned pressed state:
+it remains latent until revealed, unless the host clears it or the model
+removes the target. Never clear shared selection or change another view's camera. Viewport updates alone
 do not dispatch keyboard commands. Real blur and release events still apply.
 
 ## Hit testing
