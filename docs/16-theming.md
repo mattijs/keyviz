@@ -6,7 +6,7 @@ keyboard keeps its theme. Both DOM renderers draw flat keys. Try the
 controls or the [mixed controls example](m3c.md#review-in-expo)
 with the browser preference bridge. Export behavior is planned separately.
 See [ADR-0016](adr/0016-appearance.md) for palette and mode resolution,
-[proposed ADR-0029](adr/0029-flat-appearance.md) for the flat-only correction,
+[ADR-0029](adr/0029-flat-appearance.md) for the flat-only correction,
 and [controls](15-controls.md) for browser integration.
 
 ## Inputs and defaults

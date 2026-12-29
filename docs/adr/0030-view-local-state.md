@@ -1,6 +1,6 @@
 ---
 id: ADR-0030
-status: proposed
+status: accepted
 date: 2026-12-29
 tags: [state, api, controller]
 ---

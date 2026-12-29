@@ -1,6 +1,6 @@
 ---
 id: ADR-0029
-status: proposed
+status: accepted
 date: 2026-12-29
 tags: [appearance, api]
 ---
@@ -14,7 +14,7 @@ Irregular keys needed a separate fallback and two renderers maintained depth geo
 
 ## Decision
 
-Proposed replacement for the style requirement of [ADR-0016](0016-appearance.md).
+Supersede the style requirement of [ADR-0016](0016-appearance.md).
 Draw flat keys only. Remove the public style choice and depth-only data, not
 themes, requested and resolved modes, role overrides or interaction cues.
 Retain ADR-0016's palette and mode resolution rules.
