@@ -59,7 +59,7 @@ fresh scene with transient state removed by default.
 | adapters | format detection, external import and warnings | model, optional parser |
 | renderers | independent drawing, DOM mount lifecycle and input, export | scene types, geometry, raster modules for Canvas only |
 | controls | independent DOM controls and scoped CSS | controller public contract, shared theme validation |
-| viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
+| viewer | attach, local scene composition, OS preference bridge, optional controls | controller, state, scene, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
 | expo | runnable documentation and showcases | locally built public exports, staged examples and reviewed assets |
 
@@ -168,8 +168,10 @@ Export only implemented paths. Reserve
 6. Match a keymap to layout identity, variant and addresses, then compile scene
    using selected layer, theme and state. A geometry-only scene is valid.
 7. Each renderer projects the scene into its own viewport and emits semantic
-   events. The host or optional controller reduces actions and compiles the
-   next scene. Local viewport changes can reuse the scene.
+   events. A host can reduce actions and compile its own scene. In managed use
+   the controller shares configuration and selection; each attachment composes
+   local interaction and highlights without publishing a shared snapshot.
+   Local viewport changes can reuse the scene.
 8. Export uses the same scene compiler, explicitly controlling appearance,
    bounding box and output pixel dimensions.
 

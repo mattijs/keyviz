@@ -1,19 +1,26 @@
+import type { Highlight } from "../appearance/highlights.js";
 import type { Theme } from "../appearance/theme.js";
 import { createKeyboard } from "../controller/index.js";
-import type { Keyboard, Snapshot } from "../controller/index.js";
-import { viewInteraction } from "../controller/view-interaction.js";
-import type { ViewInteractionOwner } from "../controller/view-interaction.js";
+import type { Keyboard, KeyboardOptions } from "../controller/index.js";
+import { attachedViews } from "../controller/attached-views.js";
+import type {
+  AttachedViews,
+  PrepareView,
+} from "../controller/attached-views.js";
 import {
   ColorModeToggle,
   LayerSelector,
   ThemeSelector,
 } from "../controls/index.js";
 import type { Control } from "../controls/index.js";
-import { invalidOption, optionFields } from "../controls/options.js";
+import { invalidOption, optionFields } from "../model/option-fields.js";
 import { diagnostic, KeyvizError } from "../model/diagnostics.js";
 import type { Id } from "../model/types.js";
 import type { KeyEvent, MountOptions, Renderer } from "../renderers/types.js";
-import type { KeyboardOptions } from "../state/keyboard.js";
+import { compileScene } from "../scene/compile.js";
+import type { Scene } from "../scene/compile.js";
+import { reduceState } from "../state/keyboard.js";
+import type { KeyboardState } from "../state/keyboard.js";
 import { connectSystemColorMode } from "./system-color-mode.js";
 
 export { connectSystemColorMode };
@@ -21,6 +28,19 @@ export type { Renderer } from "../renderers/types.js";
 
 export interface AttachOptions extends MountOptions {
   readonly selectOnActivate?: boolean;
+}
+
+interface ViewCommands {
+  setHighlights(highlights: readonly Highlight[]): void;
+  setPressed(ids: readonly Id[]): void;
+}
+
+export interface Attachment extends ViewCommands {
+  (): void;
+}
+
+export interface Viewer extends Control, ViewCommands {
+  readonly keyboard: Keyboard;
 }
 
 export interface ViewerOptions extends KeyboardOptions {
@@ -48,9 +68,9 @@ export function attach(
   renderer: Renderer,
   host: HTMLElement,
   options: AttachOptions = {},
-): () => void {
+): Attachment {
   if (viewerOwned.has(renderer)) lifecycle("The viewer owns this renderer.");
-  return attachView(keyboard, renderer, host, options);
+  return attachView(keyboard, renderer, host, readMountOptions(options));
 }
 
 function htmlHost(host: HTMLElement) {
@@ -65,15 +85,12 @@ function attachView(
   host: HTMLElement,
   options: AttachOptions,
   disposeOwnedRenderer?: () => void,
-): () => void {
+): Attachment {
   if (attached.has(renderer))
     lifecycle("Detach the renderer before attaching it again.");
-  if (!(viewInteraction in keyboard))
+  if (!(attachedViews in keyboard))
     lifecycle("Attach a keyboard created by createKeyboard.");
-  const interaction = (keyboard as Keyboard & ViewInteractionOwner)[
-    viewInteraction
-  ];
-  const view = {};
+  const views = (keyboard as Keyboard & AttachedViews)[attachedViews];
   htmlHost(host);
 
   // A dedicated mount point scopes Escape even when the supplied host also
@@ -82,6 +99,8 @@ function attachView(
   mountPoint.style.width = mountPoint.style.height = "100%";
   const { interactive, onEvent, selectOnActivate } = options;
   const presses = new Map<Token, Target>();
+  let hostPressed: readonly Id[] = [];
+  let local = views.getState();
   let scene = keyboard.getSnapshot().scene;
   let liveIds = interactiveIds(scene);
   let active = true;
@@ -92,11 +111,22 @@ function attachView(
     return target.layout === scene.layout && liveIds.has(target.elementId);
   }
 
-  function sendPresses() {
-    interaction.apply(view, {
-      type: "pressed",
-      ids: [...presses.values()].map(({ elementId }) => elementId),
-    });
+  function pressIds(host: readonly Id[], owners: ReadonlyMap<Token, Target>) {
+    return [
+      ...host,
+      ...Array.from(owners.values(), ({ elementId }) => elementId),
+    ];
+  }
+
+  function paint(next: KeyboardState, drawing: Scene) {
+    local = next;
+    if (drawing === scene) return;
+    scene = drawing;
+    if (mounted) renderer.update(drawing);
+  }
+
+  function paintLocal(next: KeyboardState) {
+    if (next !== local) paint(next, compileScene(next));
   }
 
   function bridge(event: KeyEvent) {
@@ -108,19 +138,13 @@ function attachView(
         break;
       case "enter":
       case "leave":
-        interaction.apply(view, {
-          type: "hovered",
-          id,
-          active: type === "enter",
-        });
-        break;
-      case "focus":
-      case "blur":
-        interaction.apply(view, {
-          type: "focused",
-          id,
-          active: type === "focus",
-        });
+        if (type === "enter" || local.state.hovered === id)
+          paintLocal(
+            reduceState(local, {
+              type: "setHover",
+              ...(type === "enter" ? { id } : {}),
+            }),
+          );
         break;
       case "press":
       case "release": {
@@ -136,7 +160,12 @@ function attachView(
         )
           presses.delete(token);
         else return;
-        sendPresses();
+        paintLocal(
+          reduceState(local, {
+            type: "setPressed",
+            ids: pressIds(hostPressed, presses),
+          }),
+        );
         break;
       }
     }
@@ -153,7 +182,7 @@ function attachView(
 
   function receive(event: KeyEvent) {
     if (!active || interactive !== true) return;
-    if (mounted && !interaction.isNotifying() && !deferred.length) {
+    if (mounted && !views.isNotifying() && !deferred.length) {
       deliver(event);
       return;
     }
@@ -177,14 +206,38 @@ function attachView(
     deferred.push(event);
   }
 
-  function update(next: Snapshot) {
-    if (!active || !mounted || scene === next.scene) return;
-    scene = next.scene;
-    liveIds = interactiveIds(scene);
-    for (const [token, target] of presses)
-      if (!live(target)) presses.delete(token);
-    renderer.update(scene);
-  }
+  const prepare: PrepareView = (shared, sharedScene) => {
+    const ids = interactiveIds(sharedScene);
+    const sameLayout = scene.layout === sharedScene.layout;
+    const keep = (id: Id) => sameLayout && ids.has(id);
+    const keptHost = hostPressed.filter(keep);
+    const keptPresses = new Map(
+      [...presses].filter(([, target]) => keep(target.elementId)),
+    );
+    const { hovered, highlights } = local.state;
+    const groups = sameLayout
+      ? highlights
+      : highlights.filter(({ query }) => query !== undefined);
+    let next = shared;
+    if (groups.length)
+      next = reduceState(next, { type: "setHighlights", highlights: groups });
+    if (hovered !== undefined && keep(hovered))
+      next = reduceState(next, { type: "setHover", id: hovered });
+    if (keptHost.length || keptPresses.size)
+      next = reduceState(next, {
+        type: "setPressed",
+        ids: pressIds(keptHost, keptPresses),
+      });
+    const drawing = next === shared ? sharedScene : compileScene(next);
+    return () => {
+      if (!active) return;
+      liveIds = ids;
+      hostPressed = keptHost;
+      for (const token of presses.keys())
+        if (!keptPresses.has(token)) presses.delete(token);
+      paint(next, drawing);
+    };
+  };
 
   function escape(event: KeyboardEvent) {
     if (
@@ -203,7 +256,7 @@ function attachView(
     keyboard.select([]);
   }
 
-  const unsubscribe = keyboard.subscribe(update);
+  const unsubscribe = views.subscribe(prepare);
   attached.add(renderer);
   function detach() {
     if (!active) return;
@@ -218,19 +271,19 @@ function attachView(
     } finally {
       attached.delete(renderer);
       mountPoint.remove();
-      interaction.apply(view, { type: "detach" });
     }
   }
 
   try {
     host.append(mountPoint);
-    renderer.mount(mountPoint, scene, {
+    const initial = scene;
+    renderer.mount(mountPoint, initial, {
       ...(interactive === undefined ? {} : { interactive }),
       onEvent: receive,
     });
     mounted = true;
     if (interactive) mountPoint.addEventListener("keydown", escape);
-    update(keyboard.getSnapshot());
+    if (scene !== initial) renderer.update(scene);
   } catch (error) {
     try {
       detach();
@@ -242,18 +295,36 @@ function attachView(
     }
     throw error;
   }
-  return detach;
+  function checkLocal() {
+    if (!active) lifecycle("The view has been detached.");
+    views.checkMutation();
+  }
+  return Object.assign(detach, {
+    setHighlights(highlights: readonly Highlight[]) {
+      checkLocal();
+      paintLocal(reduceState(local, { type: "setHighlights", highlights }));
+    },
+    setPressed(ids: readonly Id[]) {
+      checkLocal();
+      const host = reduceState(local, { type: "setPressed", ids }).state
+        .pressed;
+      const next = reduceState(local, {
+        type: "setPressed",
+        ids: pressIds(host, presses),
+      });
+      hostPressed = host;
+      paintLocal(next);
+    },
+  });
 }
 
-function interactiveIds(scene: Snapshot["scene"]): ReadonlySet<Id> {
+function interactiveIds(scene: Scene): ReadonlySet<Id> {
   return new Set(
     scene.elements.filter(({ interactive }) => interactive).map(({ id }) => id),
   );
 }
 
-export function createViewer(
-  options: ViewerOptions,
-): Control & { readonly keyboard: Keyboard } {
+export function createViewer(options: ViewerOptions): Viewer {
   optionFields(
     options,
     [],
@@ -263,13 +334,17 @@ export function createViewer(
       "layer",
       "appearance",
       "systemMode",
-      "highlights",
       "renderer",
       "mountOptions",
       "controls",
     ],
   );
-  const { renderer } = options;
+  const {
+    renderer,
+    mountOptions: rawMountOptions,
+    controls: controlOptions,
+    ...keyboardOptions
+  } = options;
   if (
     !renderer ||
     typeof renderer.mount !== "function" ||
@@ -279,9 +354,9 @@ export function createViewer(
     invalidOption(["renderer"], "Supply a renderer instance.");
   if (attached.has(renderer) || viewerOwned.has(renderer))
     lifecycle("The renderer already belongs to a view.");
-  const mountOptions = readMountOptions(options.mountOptions);
+  const mountOptions = readMountOptions(rawMountOptions);
   const fields = optionFields(
-    options.controls === undefined ? {} : options.controls,
+    controlOptions === undefined ? {} : controlOptions,
     ["controls"],
     ["layers", "colorMode", "themes"],
   );
@@ -289,7 +364,7 @@ export function createViewer(
     if (fields[name] !== undefined && typeof fields[name] !== "boolean")
       invalidOption(["controls", name], "Use a boolean control option.");
   }
-  const keyboard = createKeyboard(options);
+  const keyboard = createKeyboard(keyboardOptions);
   const controls: Control[] = [];
   try {
     if (fields.layers) controls.push(new LayerSelector(keyboard));
@@ -318,21 +393,26 @@ export function createViewer(
   }
 
   const cleanup = [() => keyboard.dispose(), releaseRenderer];
-  const interaction = (keyboard as Keyboard & ViewInteractionOwner)[
-    viewInteraction
-  ];
+  const views = (keyboard as Keyboard & AttachedViews)[attachedViews];
+  let attachment: Attachment | undefined;
   let state: "new" | "mounting" | "mounted" | "disposed" = "new";
+  function mountedView() {
+    if (state !== "mounted" || !attachment)
+      lifecycle("Mount the viewer before changing view-local state.");
+    return attachment;
+  }
   function dispose() {
     if (state === "disposed") return;
     if (state === "mounting")
       lifecycle("Cannot dispose the viewer while it is mounting.");
-    if (interaction.isNotifying())
+    if (views.isNotifying())
       lifecycle("Cannot dispose the viewer during subscriber notification.");
     teardown();
   }
 
   function teardown() {
     state = "disposed";
+    attachment = undefined;
     const errors: unknown[] = [];
     while (cleanup.length) {
       try {
@@ -348,9 +428,15 @@ export function createViewer(
   return Object.freeze({
     keyboard,
     dispose,
+    setHighlights(highlights: readonly Highlight[]) {
+      mountedView().setHighlights(highlights);
+    },
+    setPressed(ids: readonly Id[]) {
+      mountedView().setPressed(ids);
+    },
     mount(host: HTMLElement) {
       if (state !== "new") lifecycle("A viewer can only be mounted once.");
-      if (interaction.isNotifying())
+      if (views.isNotifying())
         lifecycle("Cannot mount the viewer during subscriber notification.");
       state = "mounting";
       try {
@@ -375,9 +461,14 @@ export function createViewer(
           cleanup.push(() => root.remove());
           host.append(root);
         }
-        cleanup.push(
-          attachView(keyboard, renderer, board, mountOptions, releaseRenderer),
+        attachment = attachView(
+          keyboard,
+          renderer,
+          board,
+          mountOptions,
+          releaseRenderer,
         );
+        cleanup.push(attachment);
         if (toolbar) {
           for (const control of controls) {
             control.mount(toolbar);

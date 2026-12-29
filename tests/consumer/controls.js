@@ -1,5 +1,5 @@
 import { LayerSelector } from "keyviz/controls";
-import { createViewer } from "keyviz/viewer";
+import { attach, createViewer } from "keyviz/viewer";
 import { HtmlRenderer } from "keyviz/renderers/html";
 
 const layout = {
@@ -44,6 +44,23 @@ const viewer = createViewer({
 });
 const sidebar = new LayerSelector(viewer.keyboard, { label: "Sidebar layer" });
 viewer.mount(document.querySelector("#host"));
+viewer.setHighlights([
+  { id: "physical", label: "Physical mark", style: "shortcut", keys: ["key"] },
+]);
+const peer = attach(
+  viewer.keyboard,
+  new HtmlRenderer(),
+  document.querySelector("#peer"),
+  { interactive: true },
+);
+peer.setHighlights([
+  {
+    id: "query",
+    label: "Navigation mark",
+    style: "secondary",
+    query: { tap: "Home" },
+  },
+]);
 sidebar.mount(document.querySelector("#sidebar"));
 let previous = viewer.keyboard.getLayer();
 let count = 0;
@@ -59,6 +76,7 @@ document.querySelector("#outside").addEventListener(
   () => {
     unsubscribe();
     sidebar.dispose();
+    peer();
     viewer.dispose();
   },
   { once: true },

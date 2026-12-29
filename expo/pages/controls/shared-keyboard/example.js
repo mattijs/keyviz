@@ -68,7 +68,10 @@ async function start() {
     cleanup.push(() => viewer.dispose());
     viewer.mount(byId("svg-view"));
     keyboard = viewer.keyboard;
-    cleanup.push(attach(keyboard, new HtmlRenderer(), byId("html-view"), { interactive: true, selectOnActivate: true }));
+    const html = attach(keyboard, new HtmlRenderer(), byId("html-view"), { interactive: true, selectOnActivate: true });
+    cleanup.push(html);
+    viewer.setHighlights([{ id: "space", label: "Physical spacebar (SVG)", style: "shortcut", keys: ["space"] }]);
+    html.setHighlights([{ id: "enter", label: "Enter binding (HTML)", style: "secondary", query: { tap: "Enter" } }]);
     for (const [host, options] of [
       ["sidebar-selector", { label: "Sidebar layer" }],
       ["radio-selector", { label: "Layer buttons", presentation: "buttons" }],

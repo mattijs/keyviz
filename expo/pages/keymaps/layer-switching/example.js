@@ -42,9 +42,15 @@ async function start() {
   const keyboard = createKeyboard({ layout, keymap });
   cleanup.push(() => keyboard.dispose());
   let activations = 0;
+  const highlights = {
+    SVG: [{ id: "enter", label: "Enter binding (SVG)", style: "shortcut", query: { tap: "Enter" } }],
+    HTML: [{ id: "space", label: "Physical spacebar (HTML)", style: "secondary", keys: ["space"] }],
+  };
+  const restoreHighlights = [];
+
 
   for (const [name, renderer] of [["SVG", new SvgRenderer()], ["HTML", new HtmlRenderer()]]) {
-    cleanup.push(attach(keyboard, renderer, document.querySelector(`#${name.toLowerCase()}-view`), {
+    const view = attach(keyboard, renderer, document.querySelector(`#${name.toLowerCase()}-view`), {
       interactive: true,
       selectOnActivate: true,
       onEvent(event) {
@@ -52,7 +58,16 @@ async function start() {
         activations += 1;
         activation.textContent = `${name} · ${event.elementId} · ${event.input} · ${activations} ${activations === 1 ? "activation" : "activations"}`;
       },
-    }));
+    });
+    cleanup.push(view);
+    const toggle = form.querySelector(`#${name.toLowerCase()}-highlights`);
+    const mark = (enabled) => {
+      view.setHighlights(enabled ? highlights[name] : []);
+      toggle.setAttribute("aria-pressed", String(enabled));
+    };
+    toggle.addEventListener("click", () => mark(toggle.getAttribute("aria-pressed") !== "true"), { signal });
+    restoreHighlights.push(() => mark(true));
+    mark(true);
   }
 
   const initial = keyboard.getSnapshot();
@@ -92,6 +107,7 @@ async function start() {
     keyboard.replaceKeymap(keymap);
     keyboard.setLayer(firstLayer);
     keyboard.select([]);
+    restoreHighlights.forEach((restore) => restore());
     activations = 0;
     activation.textContent = "No activation yet.";
   });

@@ -205,6 +205,20 @@ async function open(page: Page, dark = false) {
               createViewer({
                 ...initial,
                 renderer: new SvgRenderer(),
+                highlights: [],
+              } as never),
+            () => {
+              const unmounted = makeViewer();
+              try {
+                unmounted.setPressed([]);
+              } finally {
+                unmounted.dispose();
+              }
+            },
+            () =>
+              createViewer({
+                ...initial,
+                renderer: new SvgRenderer(),
                 controls: { layouts: true },
               } as never),
             () =>
@@ -614,6 +628,8 @@ test("controls and viewer validate options, clean up partial mounts and preserve
     "INVALID_INPUT",
     "INVALID_APPEARANCE",
     "INVALID_INPUT",
+    "INVALID_INPUT",
+    "INVALID_LIFECYCLE",
     "INVALID_INPUT",
     "INVALID_INPUT",
     "0",

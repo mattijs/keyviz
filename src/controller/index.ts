@@ -1,32 +1,35 @@
 import type { AppearanceSnapshot } from "../appearance/appearance.js";
-import type { Highlight } from "../appearance/highlights.js";
 import type { ColorMode, Mode, Theme } from "../appearance/theme.js";
 import { diagnostic, KeyvizError } from "../model/diagnostics.js";
 import { deepFreeze } from "../model/immutable.js";
 import type { DeepReadonly } from "../model/immutable.js";
 import { readInput } from "../model/input.js";
+import { optionFields } from "../model/option-fields.js";
 import type { Id, PhysicalLayout } from "../model/types.js";
 import { compileScene } from "../scene/compile.js";
 import type { Scene } from "../scene/compile.js";
 import { createState, reduceState } from "../state/keyboard.js";
 import type {
   Action,
-  KeyboardOptions,
+  KeyboardOptions as CoreOptions,
   KeyboardState,
-  Patch,
+  Patch as CorePatch,
   ViewState,
 } from "../state/keyboard.js";
+import { attachedViews } from "./attached-views.js";
+import type { AttachedViews, PrepareView } from "./attached-views.js";
 import { onKeyboardDispose } from "./disposal.js";
 import type { KeyboardDisposal } from "./disposal.js";
-import { viewInteraction } from "./view-interaction.js";
-import type {
-  ViewInteraction,
-  ViewInteractionOwner,
-} from "./view-interaction.js";
+export type KeyboardOptions = Omit<CoreOptions, "highlights">;
+export type KeyboardPatch = Omit<CorePatch, "highlights">;
+export type SharedState = Pick<
+  ViewState,
+  "layout" | "choices" | "layer" | "selected"
+>;
 
 export interface Snapshot {
   readonly revision: number;
-  readonly state: ViewState;
+  readonly state: SharedState;
   readonly layers: readonly Readonly<{ id: Id; name: string }>[];
   readonly layouts: readonly DeepReadonly<{
     id: Id;
@@ -39,7 +42,6 @@ export interface Snapshot {
 
 interface ExportSceneOptions {
   readonly includeInteractionState?: boolean;
-  readonly includeHighlights?: boolean;
 }
 
 type Subscriber = (next: Snapshot) => void;
@@ -58,12 +60,8 @@ export interface Keyboard {
   setColorMode(mode: ColorMode): void;
   setSystemMode(mode: Mode): void;
   setTheme(theme: Theme): void;
-  configure(patch: Patch): void;
-  setHighlights(highlights: readonly Highlight[]): void;
+  configure(patch: KeyboardPatch): void;
   select(ids: readonly Id[]): void;
-  setPressed(ids: readonly Id[]): void;
-  setHover(id?: Id): void;
-  setFocus(id?: Id): void;
   exportScene(options?: ExportSceneOptions): Scene;
   dispose(): void;
 }
@@ -87,10 +85,7 @@ function exportOptions(input: ExportSceneOptions): ExportSceneOptions {
   if (!parsed.ok) throw new KeyvizError(parsed.diagnostics);
   const data = parsed.value as Record<string, unknown>;
   for (const key of Object.keys(data).sort()) {
-    if (
-      (key !== "includeInteractionState" && key !== "includeHighlights") ||
-      typeof data[key] !== "boolean"
-    )
+    if (key !== "includeInteractionState" || typeof data[key] !== "boolean")
       throw new KeyvizError([
         diagnostic(
           "INVALID_INPUT",
@@ -102,11 +97,30 @@ function exportOptions(input: ExportSceneOptions): ExportSceneOptions {
   return parsed.value as ExportSceneOptions;
 }
 
+function sharedState({
+  layout,
+  choices,
+  layer,
+  selected,
+}: ViewState): SharedState {
+  return Object.freeze({
+    layout,
+    choices,
+    ...(layer === undefined ? {} : { layer }),
+    selected,
+  });
+}
+
 export function createKeyboard(options: KeyboardOptions): Keyboard {
+  optionFields(
+    options,
+    [],
+    ["layout", "keymap", "layer", "appearance", "systemMode"],
+  );
   let current = createState(options);
   let snapshot: Snapshot = Object.freeze({
     revision: 0,
-    state: current.state,
+    state: sharedState(current.state),
     layers: layerMetadata(current),
     layouts: deepFreeze(
       current.layout.layouts.map(({ id, name, options }) => ({
@@ -118,11 +132,9 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
     appearance: current.appearance,
     scene: compileScene(current),
   });
-  const subscribers = new Set<Subscriber>();
+  type PrepareDelivery = (state: KeyboardState, next: Snapshot) => () => void;
+  const subscribers = new Set<PrepareDelivery>();
   const disposal = new Set<() => void>();
-  const viewPresses = new Map<object, readonly Id[]>();
-  let hostPressed: readonly Id[] = [];
-  const owners: { focused?: object; hovered?: object } = {};
   let notifying = false;
   let disposed = false;
 
@@ -136,36 +148,48 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
       lifecycle("Cannot change the keyboard during subscriber notification.");
   }
 
-  function commit(next: KeyboardState, updateOwners?: () => void) {
-    const visible =
-      next.state !== current.state ||
-      next.appearance !== current.appearance ||
-      next.keymap !== current.keymap;
-    const previous = snapshot;
-    if (visible) {
-      snapshot = Object.freeze({
-        revision: previous.revision + 1,
-        state: next.state,
-        layers:
-          next.keymap === current.keymap
-            ? previous.layers
-            : layerMetadata(next),
-        layouts: previous.layouts,
-        appearance: next.appearance,
-        scene: compileScene(next),
-      });
+  function subscribe(prepare: PrepareDelivery) {
+    checkActive();
+    subscribers.add(prepare);
+    return () => {
+      subscribers.delete(prepare);
+    };
+  }
+
+  function dispatch(action: Action) {
+    checkMutation();
+    const next = reduceState(current, action);
+    if (
+      next.state === current.state &&
+      next.appearance === current.appearance &&
+      next.keymap === current.keymap
+    ) {
+      current = next;
+      return;
     }
+    const candidate: Snapshot = Object.freeze({
+      revision: snapshot.revision + 1,
+      state:
+        next.state === current.state ? snapshot.state : sharedState(next.state),
+      layers:
+        next.keymap === current.keymap ? snapshot.layers : layerMetadata(next),
+      layouts: snapshot.layouts,
+      appearance: next.appearance,
+      scene: compileScene(next),
+    });
+    // Validate derived view scenes without mutating any view, then deliver in
+    // registration order against the committed snapshot.
+    const delivery = Array.from(subscribers, (prepare) =>
+      prepare(next, candidate),
+    );
+    snapshot = candidate;
     current = next;
-    updateOwners?.();
-    if (!visible) return;
     notifying = true;
     const errors: unknown[] = [];
-    // Capture the listeners present at commit; new subscriptions do not replay.
-    const delivery = Array.from(subscribers);
     try {
-      for (const subscriber of delivery) {
+      for (const notify of delivery) {
         try {
-          subscriber(snapshot);
+          notify();
         } catch (error) {
           errors.push(error);
         }
@@ -180,80 +204,7 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
       );
   }
 
-  function dispatch(action: Action) {
-    checkMutation();
-    const next = reduceState(current, action);
-    const previous = current.state;
-    commit(next, () => {
-      if (next.state.pressed !== previous.pressed) {
-        const remaining = new Set(next.state.pressed);
-        hostPressed = hostPressed.filter((id) => remaining.has(id));
-        for (const [view, ids] of viewPresses) {
-          const kept = ids.filter((id) => remaining.has(id));
-          if (kept.length) viewPresses.set(view, kept);
-          else viewPresses.delete(view);
-        }
-      }
-      if (action.type === "setFocus" || next.state.focused === undefined)
-        delete owners.focused;
-      if (action.type === "setHover" || next.state.hovered === undefined)
-        delete owners.hovered;
-    });
-  }
-
-  function pressedIds(
-    host: readonly Id[],
-    changedView?: object,
-    ids: readonly Id[] = [],
-  ) {
-    const union = new Set(host);
-    for (const [view, pressed] of viewPresses) {
-      if (view !== changedView) for (const id of pressed) union.add(id);
-    }
-    for (const id of ids) union.add(id);
-    return [...union];
-  }
-
-  function applyViewInteraction(view: object, change: ViewInteraction) {
-    if (disposed) return;
-    if (change.type === "detach" && notifying) {
-      // A subscriber may detach a view; reconcile after that delivery ends.
-      void Promise.resolve().then(() => applyViewInteraction(view, change));
-      return;
-    }
-    checkMutation();
-    if (change.type === "pressed" || change.type === "detach") {
-      const ids = change.type === "pressed" ? change.ids : [];
-      let next = reduceState(current, {
-        type: "setPressed",
-        ids: pressedIds(hostPressed, view, ids),
-      });
-      const focus = change.type === "detach" && owners.focused === view;
-      const hover = change.type === "detach" && owners.hovered === view;
-      if (focus) next = reduceState(next, { type: "setFocus" });
-      if (hover) next = reduceState(next, { type: "setHover" });
-      commit(next, () => {
-        if (ids.length) viewPresses.set(view, ids);
-        else viewPresses.delete(view);
-        if (focus) delete owners.focused;
-        if (hover) delete owners.hovered;
-      });
-    } else {
-      const { type, id, active } = change;
-      if (!active && (owners[type] !== view || current.state[type] !== id))
-        return;
-      const next = reduceState(current, {
-        type: type === "focused" ? "setFocus" : "setHover",
-        ...(active ? { id } : {}),
-      });
-      commit(next, () => {
-        if (active) owners[type] = view;
-        else delete owners[type];
-      });
-    }
-  }
-
-  const keyboard: Keyboard & ViewInteractionOwner & KeyboardDisposal = {
+  const keyboard: Keyboard & AttachedViews & KeyboardDisposal = {
     getSnapshot: () => snapshot,
     getLayer: () => snapshot.state.layer,
     getLayers: () => snapshot.layers,
@@ -263,11 +214,7 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
         throw new KeyvizError([
           diagnostic("INVALID_INPUT", [], "Supply a subscriber function."),
         ]);
-      const subscriber: Subscriber = (next) => fn(next);
-      subscribers.add(subscriber);
-      return () => {
-        subscribers.delete(subscriber);
-      };
+      return subscribe((_state, next) => () => fn(next));
     },
     setLayer: (layer) => dispatch({ type: "setLayer", layer }),
     nextLayer: () => dispatch({ type: "nextLayer" }),
@@ -281,45 +228,25 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
     setSystemMode: (mode) => dispatch({ type: "setSystemMode", mode }),
     setTheme: (theme) =>
       dispatch({ type: "configure", patch: { appearance: { theme } } }),
-    configure: (patch) => dispatch({ type: "configure", patch }),
-    setHighlights: (highlights) =>
-      dispatch({ type: "setHighlights", highlights }),
-    select: (ids) => dispatch({ type: "select", ids }),
-    setPressed(ids) {
+    configure(patch) {
       checkMutation();
-      const host = reduceState(current, { type: "setPressed", ids });
-      const next = viewPresses.size
-        ? reduceState(current, {
-            type: "setPressed",
-            ids: pressedIds(host.state.pressed),
-          })
-        : host;
-      commit(next, () => {
-        hostPressed = host.state.pressed;
-      });
+      optionFields(patch, [], ["layer", "appearance"]);
+      dispatch({ type: "configure", patch });
     },
-    setHover: (id) =>
-      dispatch({ type: "setHover", ...(id === undefined ? {} : { id }) }),
-    setFocus: (id) =>
-      dispatch({ type: "setFocus", ...(id === undefined ? {} : { id }) }),
-    [viewInteraction]: {
-      apply: applyViewInteraction,
+    select: (ids) => dispatch({ type: "select", ids }),
+    [attachedViews]: {
+      getState: () => current,
+      subscribe: (prepare: PrepareView) =>
+        subscribe((state, next) => prepare(state, next.scene)),
       isNotifying: () => notifying,
+      checkMutation,
     },
     exportScene(input = {}) {
       checkActive();
-      const { includeInteractionState, includeHighlights } =
-        exportOptions(input);
-      let clean = current;
-      if (!includeInteractionState) {
-        clean = reduceState(clean, { type: "select", ids: [] });
-        clean = reduceState(clean, { type: "setPressed", ids: [] });
-        clean = reduceState(clean, { type: "setHover" });
-        clean = reduceState(clean, { type: "setFocus" });
-      }
-      if (!includeHighlights)
-        clean = reduceState(clean, { type: "setHighlights", highlights: [] });
-      return compileScene(clean);
+      const { includeInteractionState } = exportOptions(input);
+      return includeInteractionState || !current.state.selected.length
+        ? snapshot.scene
+        : compileScene(reduceState(current, { type: "select", ids: [] }));
     },
     [onKeyboardDispose](cleanup) {
       checkActive();
@@ -333,9 +260,6 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
       checkMutation();
       disposed = true;
       subscribers.clear();
-      viewPresses.clear();
-      delete owners.focused;
-      delete owners.hovered;
       const cleanups = [...disposal];
       disposal.clear();
       for (const cleanup of cleanups) cleanup();

@@ -403,7 +403,10 @@ test("forced colors retain visible body outlines, literal labels, selection and 
     const enter = key(view, "k2");
     const slot = backend === "svg" ? enter : enter.locator("..");
     const focus = slot.locator('[data-part="focus"]');
-    await expect(focus).toHaveCSS("visibility", "visible");
+    await expect(focus).toHaveCSS(
+      "visibility",
+      backend === "html" ? "visible" : "hidden",
+    );
     await expect(enter).toHaveAttribute("aria-pressed", "true");
     await expect(enter).toHaveAccessibleName("Enter");
     if (backend === "svg") {
@@ -454,6 +457,15 @@ test("forced colors retain visible body outlines, literal labels, selection and 
     );
   }
   await expect(key(page.locator("#html"), "k2")).toBeFocused();
+  await key(page.locator("#svg"), "k2").focus();
+  await expect(
+    key(page.locator("#svg"), "k2").locator('[data-part="focus"]'),
+  ).toBeVisible();
+  await expect(
+    key(page.locator("#html"), "k2")
+      .locator("..")
+      .locator('[data-part="focus"]'),
+  ).toBeHidden();
   await page.emulateMedia({ forcedColors: "none" });
   expect(await pixels(page.locator("#svg"), [[465, 108]])).toEqual([
     [203, 213, 225],

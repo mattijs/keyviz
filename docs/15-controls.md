@@ -34,14 +34,20 @@ interface ViewerOptions extends KeyboardOptions {
     themes?: readonly Theme[] | false;
   };
 }
-declare function createViewer(options: ViewerOptions): Control & { readonly keyboard: Keyboard };
+interface Viewer extends Control {
+  readonly keyboard: Keyboard;
+  setHighlights(highlights: readonly Highlight[]): void;
+  setPressed(ids: readonly Id[]): void;
+}
+declare function createViewer(options: ViewerOptions): Viewer;
 declare function connectSystemColorMode(keyboard: Keyboard): () => void;
 declare function attach(keyboard: Keyboard, renderer: Renderer, host: HTMLElement,
-  options?: ViewerOptions['mountOptions']): () => void;
+  options?: ViewerOptions['mountOptions']): Attachment;
 ```
 
 Import `Control`, `ControlOptions`, `LayerOptions` and `ThemeOptions` from
-`keyviz/controls` and `ViewerOptions` from `keyviz/viewer`. The layout and
+`keyviz/controls` and `Attachment`, `Viewer` and `ViewerOptions` from
+`keyviz/viewer`. Import the shared `KeyboardOptions` from `keyviz/controller`. The layout and
 variant options listed below are planned for M5, not accepted in M3.
 
 Each standalone constructor takes a Keyboard followed by optional ControlOptions.
@@ -69,6 +75,9 @@ const viewer = createViewer({
   controls: { layers: true, colorMode: true }
 });
 viewer.mount(document.querySelector<HTMLElement>('#board')!);
+viewer.setHighlights([
+  { id: 'space', label: 'Spacebar', keys: ['space'], style: 'shortcut' }
+]);
 viewer.keyboard.setLayer('nav'); // also updates the visible selector
 // On page teardown
 viewer.dispose();
@@ -76,7 +85,10 @@ viewer.dispose();
 
 The viewer owns its controller, renderer, controls and browser preference
 connection. It exposes the same controller as `viewer.keyboard`. Pass a renderer
-instance so importing the viewer need not include every backend. Size the
+instance so importing the viewer need not include every backend. Call
+`viewer.setHighlights` or `viewer.setPressed` after mount to affect that
+viewer only. A sibling attachment needs its own local command; neither
+command changes the shared controller revision. Size the
 mount host for the drawing and toolbar, if enabled. Omitted controls default
 to false. With none enabled, there is no toolbar container.
 

@@ -3,7 +3,7 @@ import layout from "../../docs/examples/layout.json" with { type: "json" };
 import keymap from "../../docs/examples/keymap.json" with { type: "json" };
 import { parseKeymap, parseNative } from "../../src/adapters/index.js";
 import { createKeyboard } from "../../src/controller/index.js";
-import { themes, type Highlight } from "../../src/core/index.js";
+import { themes } from "../../src/core/index.js";
 
 function pair() {
   const physical = parseNative(layout);
@@ -69,11 +69,10 @@ test("createKeyboard exposes immutable ordered metadata, labels and historical s
   expect(initial.scene.elements[0]?.accessibleName).toBe("Q, Ctrl");
 });
 
-test("replaceKeymap refreshes live legends and preserves selection, focus and rollback", () => {
+test("replaceKeymap refreshes live legends and preserves selection and rollback", () => {
   const input = pair();
   const keyboard = createKeyboard({ ...input, layer: "nav" });
   keyboard.select(["k1"]);
-  keyboard.setFocus("k1");
   const initial = keyboard.getSnapshot();
   const notices: number[] = [];
   keyboard.subscribe((next) => notices.push(next.revision));
@@ -92,7 +91,7 @@ test("replaceKeymap refreshes live legends and preserves selection, focus and ro
   expect(edited.scene.elements[0]).toMatchObject({
     accessibleName: "Top",
     selected: true,
-    focused: true,
+    focused: false,
   });
   replacement.layers[1]!.bindings[0]!.legends![0]!.text = "Uncommitted edit";
   expect(edited.scene.elements[0]?.accessibleName).toBe("Top");
@@ -132,6 +131,36 @@ test.each(["flat", "keycap"])(
     expect(notices).toEqual([]);
   },
 );
+
+test("createKeyboard rejects obsolete transient options and exposes only shared state", () => {
+  const input = pair();
+  for (const field of [
+    "highlights",
+    "focused",
+    "hovered",
+    "pressed",
+    "state",
+  ]) {
+    expect(() => createKeyboard({ ...input, [field]: [] })).toThrow(
+      failure("INVALID_INPUT", `/${field}`),
+    );
+  }
+  const keyboard = createKeyboard(input);
+  expect(keyboard.getSnapshot().state).toEqual({
+    layout: "demo",
+    choices: { spacebar: "one" },
+    layer: "base",
+    selected: [],
+  });
+  for (const method of ["setHighlights", "setFocus", "setHover", "setPressed"])
+    expect(method in keyboard).toBe(false);
+  const initial = keyboard.getSnapshot();
+  const obsolete = { layer: "nav", highlights: [] };
+  expect(() => keyboard.configure(obsolete)).toThrow(
+    failure("INVALID_INPUT", "/highlights"),
+  );
+  expect(keyboard.getSnapshot()).toBe(initial);
+});
 
 test("configure commits once, normalizes equivalent themes and remembers silent system mode changes", () => {
   const keyboard = createKeyboard(pair());
@@ -204,32 +233,24 @@ test("subscriber errors are reported after ordered delivery; reentrant writes ca
   expect(keyboard.getSnapshot().revision).toBe(2);
 });
 
-test("exportScene independently drops interaction and highlights before resolving paint", () => {
+test("exportScene is clean by default and can include only shared selection", () => {
   const keyboard = createKeyboard(pair());
-  const highlights: Highlight[] = [
-    { id: "chord", label: "Chord", style: "shortcut", keys: ["k1"] },
-  ];
-  keyboard.setHighlights(highlights);
   keyboard.select(["k1"]);
-  keyboard.setPressed(["k1"]);
-  keyboard.setHover("k1");
-  keyboard.setFocus("k1");
   const initial = keyboard.getSnapshot();
   for (const includeInteractionState of [false, true]) {
-    for (const includeHighlights of [false, true]) {
-      const scene = keyboard.exportScene({
-        includeInteractionState,
-        includeHighlights,
-      });
-      expect(scene.elements[0]).toMatchObject({
-        selected: includeInteractionState,
-        pressed: includeInteractionState,
-        hovered: includeInteractionState,
-        focused: includeInteractionState,
-        highlightLabels: includeHighlights ? ["Chord"] : [],
-      });
-    }
+    const scene = keyboard.exportScene({ includeInteractionState });
+    expect(scene.elements[0]).toMatchObject({
+      selected: includeInteractionState,
+      pressed: false,
+      hovered: false,
+      focused: false,
+      highlightLabels: [],
+    });
   }
+  const obsolete = { includeInteractionState: true, includeHighlights: true };
+  expect(() => keyboard.exportScene(obsolete)).toThrow(
+    failure("INVALID_INPUT", "/includeHighlights"),
+  );
   const clean = keyboard.exportScene();
   expect(clean).toEqual(createKeyboard(pair()).getSnapshot().scene);
   expect(keyboard.getSnapshot()).toBe(initial);

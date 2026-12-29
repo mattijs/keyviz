@@ -117,7 +117,7 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       assert.equal(keyboard.getSnapshot().revision, 0);
       keyboard.select(["key"]);
       assert.equal(keyboard.exportScene().elements[0].selected, false);
-      await assert.rejects(import("keyviz/controller/view-interaction"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+      await assert.rejects(import("keyviz/controller/attached-views"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       await assert.rejects(import("keyviz/controller/disposal"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       await assert.rejects(import("keyviz/controls/options"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       files.length = 0;
@@ -181,13 +181,24 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       "core.mts",
       "ES2022",
       `
-      import { compileScene, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
+      import { compileScene, reduceState, type KeyboardState, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
       import { fitViewport } from "keyviz/geometry";
       import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
       export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();
       export { createKeyboard };
       export const fit = (scene: Scene) => fitViewport(scene.bounds, { width: 260, height: 160 });
       export { compileScene };
+      export function checkStateOwnership(keyboard: Keyboard, state: KeyboardState) {
+        // @ts-expect-error The shared snapshot has no transient view state.
+        void keyboard.getSnapshot().state.highlights;
+        // @ts-expect-error A controller cannot set synthetic focus.
+        keyboard.setFocus("key");
+        // @ts-expect-error A managed patch cannot set highlights.
+        keyboard.configure({ highlights: [] });
+        // @ts-expect-error Controller construction only accepts shared options.
+        createKeyboard({ layout: state.layout, highlights: [] });
+        return reduceState(state, { type: "setFocus", id: "key" });
+      }
       export function checkFlatAppearance(keyboard: Keyboard, snapshot: Snapshot, metrics: Metrics, paint: Paint) {
         // @ts-expect-error Flat-only drawing has no appearance style option.
         const input: AppearanceInput = { style: "flat" };
@@ -207,14 +218,16 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       "renderer.mts",
       "ES2022,DOM",
       `
-      import type { Scene, Theme } from "keyviz/core";
+      import type { Highlight, Scene, Theme } from "keyviz/core";
       import { SvgRenderer } from "keyviz/renderers/svg";
       import { HtmlRenderer, type KeyEvent } from "keyviz/renderers/html";
       import type { Keyboard } from "keyviz/controller";
-      import { attach, connectSystemColorMode, createViewer, type Renderer, type ViewerOptions } from "keyviz/viewer";
+      import { attach, connectSystemColorMode, createViewer, type Attachment, type Renderer, type Viewer, type ViewerOptions } from "keyviz/viewer";
       import { ColorModeToggle, LayerSelector, ThemeSelector, type Control, type ControlOptions, type LayerOptions, type ThemeOptions } from "keyviz/controls";
-      export function withControls(options: ViewerOptions, host: HTMLElement, themes: readonly Theme[]) {
-        const viewer = createViewer(options);
+      export function withControls(options: ViewerOptions, host: HTMLElement, themes: readonly Theme[], groups: readonly Highlight[]) {
+        const viewer: Viewer = createViewer(options);
+        // @ts-expect-error View highlights are set on the mounted viewer, not in ViewerOptions.
+        createViewer({ ...options, highlights: groups });
         const disconnect = connectSystemColorMode(viewer.keyboard);
         const controlOptions: ControlOptions = { label: "Mode" };
         const layerOptions: LayerOptions = { presentation: "buttons" };
@@ -222,11 +235,17 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
         const controls: Control[] = [new ColorModeToggle(viewer.keyboard, controlOptions),
           new LayerSelector(viewer.keyboard, layerOptions), new ThemeSelector(viewer.keyboard, themeOptions)];
         viewer.mount(host);
+        viewer.setHighlights(groups);
+        viewer.setPressed([]);
         for (const control of controls) control.mount(host);
         return () => { for (const control of controls.reverse()) control.dispose(); disconnect(); viewer.dispose(); };
       }
       export function attachHtml(keyboard: Keyboard, host: HTMLElement, view: Renderer = new HtmlRenderer()) {
-        return attach(keyboard, view, host, { interactive: true });
+        const attachment: Attachment = attach(keyboard, view, host, { interactive: true });
+        attachment.setHighlights([]);
+        attachment.setPressed([]);
+        const cleanup: () => void = attachment;
+        return cleanup;
       }
       export function mount(host: HTMLElement, scene: Scene, onEvent: (event: KeyEvent) => void) {
         for (const view of [new SvgRenderer(), new HtmlRenderer()])
@@ -349,14 +368,27 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
     await expect(layer).toHaveValue("base");
     await expect(sidebar).toHaveCSS("background-color", "rgb(255, 220, 235)");
     await expect(layer).not.toHaveCSS("background-color", "rgb(255, 220, 235)");
-    await expect(
-      page.getByRole("button", { name: "A", exact: true }),
-    ).toBeVisible();
+    const primary = page.locator("#host button[data-key-id]");
+    const peer = page.locator("#peer button[data-key-id]");
+    await expect(primary).toHaveAccessibleName("A");
+    await expect(peer).toHaveAccessibleName("A");
+    await expect(primary).toHaveAccessibleDescription("Physical mark");
+    await expect(peer).not.toHaveAttribute("aria-description");
+    await primary.focus();
+    const ring = (key: typeof primary) =>
+      key.locator("..").locator('[data-part="focus"]');
+    await expect(ring(primary)).toBeVisible();
+    await expect(ring(peer)).toBeHidden();
+    await peer.focus();
+    await expect(ring(primary)).toBeHidden();
+    await expect(ring(peer)).toBeVisible();
+    await expect(page.locator("output")).toHaveText("No layer change");
     await sidebar.selectOption("nav");
     await expect(layer).toHaveValue("nav");
-    await expect(
-      page.getByRole("button", { name: "Home", exact: true }),
-    ).toBeVisible();
+    await expect(primary).toHaveAccessibleName("Home");
+    await expect(peer).toHaveAccessibleName("Home");
+    await expect(primary).toHaveAccessibleDescription("Physical mark");
+    await expect(peer).toHaveAccessibleDescription("Navigation mark");
     await expect(page.locator("output")).toHaveText("nav · 1");
     await layer.selectOption("nav");
     await expect(page.locator("output")).toHaveText("nav · 1");

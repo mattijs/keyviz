@@ -141,8 +141,11 @@ Hover strengthens the inner edge; press strengthens it further. Neither
 moves the face or its legends or changes the physical hit region.
 Selection thickens and recolors the inner edge independently of the backed
 focus ring at the physical outline. The focus ring sits behind the face so
-it does not hide selection at narrow sizes. The renderer uses scene interaction flags
-for shared cues and also shows local DOM focus. Forced colors uses system
+it does not hide selection at narrow sizes. Managed scenes share selection,
+not focus, hover or press. Each view paints its own highlight swatches and
+interactive keys expose the matching descriptions. Focus comes from the
+actual DOM control. A pure host can still supply interaction flags in its own
+single-view scene. Forced colors uses system
 surface, text and indicator colors. HTML uses the opt-in stylesheet; SVG
 embeds only a scoped forced-colors rule (if
 inline stylesheets are blocked, its presentation attributes remain in effect).

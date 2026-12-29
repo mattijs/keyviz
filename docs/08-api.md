@@ -238,9 +238,10 @@ requirements. Export functions use precompiled scene and do not mutate mount.
 
 ## Controller contract
 
-Import `KeyboardOptions`, `KeyboardState`, `Action`, `Patch` and `Highlight`
-as types from `keyviz/core`. Import `Keyboard` and `Snapshot` as types from
-`keyviz/controller`. `Viewport` and `ViewportControls` live in `keyviz/geometry`.
+Import `KeyboardOptions`, `KeyboardPatch`, `Keyboard`, `SharedState` and
+`Snapshot` as types from `keyviz/controller`. The similarly named pure options,
+`KeyboardState`, `Action`, `Patch` and `Highlight` live in `keyviz/core`.
+`Viewport` and `ViewportControls` live in `keyviz/geometry`.
 
 These signatures use [model](03-model.md), [scene](06-scene.md) and
 [appearance](16-theming.md) types. The public snapshot is recursively readonly.
@@ -252,11 +253,20 @@ interface KeyboardOptions {
   layer?: Id;
   appearance?: AppearanceInput;
   systemMode?: Mode;
-  highlights?: readonly Highlight[];
+}
+interface KeyboardPatch {
+  layer?: Id;
+  appearance?: AppearanceInput;
+}
+interface SharedState {
+  layout: Id;
+  choices: Readonly<Record<Id, Id>>;
+  layer?: Id;
+  selected: readonly Id[];
 }
 interface Snapshot {
   revision: number;
-  state: ViewState;
+  state: SharedState;
   layers: readonly { id: Id; name: string }[];
   layouts: readonly { id: Id; name: string; options: NonNullable<PhysicalLayout['options']> }[];
   appearance: AppearanceSnapshot;
@@ -276,13 +286,9 @@ interface Keyboard {
   setColorMode(mode: ColorMode): void;
   setSystemMode(mode: Mode): void;
   setTheme(theme: Theme): void;
-  configure(patch: Patch): void;
-  setHighlights(highlights: readonly Highlight[]): void;
+  configure(patch: KeyboardPatch): void;
   select(ids: readonly Id[]): void;
-  setPressed(ids: readonly Id[]): void;
-  setHover(id?: Id): void;
-  setFocus(id?: Id): void;
-  exportScene(options?: { includeInteractionState?: boolean; includeHighlights?: boolean }): Scene;
+  exportScene(options?: { includeInteractionState?: boolean }): Scene;
   dispose(): void;
 }
 declare function createKeyboard(options: KeyboardOptions): Keyboard;
@@ -290,8 +296,10 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 
 - Import `createKeyboard` from `keyviz/controller`. It wraps `createState`
   and `reduceState` and compiles the resulting scene. Add subscription
-  management and revision counting here. Use the same reducer for host
-  and managed use, including errors and [highlights](06-scene.md#highlights-and-binding-queries).
+  management and revision counting here. It owns configuration and selection,
+  not focus, hover, presses or [highlights](06-scene.md#highlights-and-binding-queries).
+  `Snapshot.scene` contains no view-local state. Former controller options such
+  as `highlights` are rejected, even if empty.
 - Copy and validate inputs. Layout labels fall back to IDs, absent options
   to an empty list. Layer queries return ordered metadata and the current ID.
   See [layer transitions](03-model.md#layer-transitions).
@@ -301,8 +309,10 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
   nothing. Compare normalized values including theme data under an unchanged
   ID. Each view renders a revision at most once.
 - configure validates the whole patch before a single commit. Setters use the
-  same path. Rejection preserves state, focus and revision. Reject reentrant
-  mutations during notification with `INVALID_LIFECYCLE`. If a subscriber
+  same path. Each attached view validates its local state against the candidate
+  configuration before commit (for example, a theme must provide every retained
+  highlight style). Rejection preserves the shared snapshot, drawings, focus
+  and revision. Reject reentrant mutations during notification with `INVALID_LIFECYCLE`. If a subscriber
   throws, the command reports an `AggregateError` containing subscriber
   exceptions in delivery order, after all listeners receive the committed
   snapshot. Use `getSnapshot()` to read that commit.
@@ -339,6 +349,9 @@ const detach = [
   attach(keyboard, new HtmlRenderer(), document.querySelector<HTMLElement>('#html')!,
          { interactive: true, selectOnActivate: true })
 ];
+detach[0]!.setHighlights([
+  { id: 'enter', label: 'Enter binding', query: { tap: 'Enter' }, style: 'shortcut' }
+]);
 keyboard.select(['k1']);
 keyboard.setChoice('spacebar', 'split');
 keyboard.configure({ layer: 'nav', appearance: { colorMode: 'dark' } });
@@ -354,27 +367,43 @@ Browser-only `attach` takes a keyboard from `createKeyboard` and
 `AttachOptions` (MountOptions plus `selectOnActivate`, default `false`). Set
 `interactive: true` for input; omitting it keeps the built-in renderers static.
 Give the host a width and height. Attachment mounts the scene in a dedicated
-child of the host, subscribes, bridges events to state and optional callbacks,
-and returns an idempotent detach function. Detachment removes only the
-view's own resources. The same renderer instance cannot be attached twice.
+child of the host and receives shared updates. It returns a callable
+`Attachment` from `keyviz/viewer`: call it to detach idempotently, retaining
+the host's own DOM. The same renderer instance cannot be attached twice.
 
-The pressed state is a union of host `setPressed` IDs and all active view
-presses. A view press is scoped by view and `pointerId` or keyboard key.
-Cancellation releases only the corresponding press without activating.
-`enter`/`leave` and DOM `focus`/`blur` update hover and focus. Mirrored state
-updates do not emit input or move focus to a sibling. If a key disappears,
-real focus reconciliation in its owning view is handled after the current
-snapshot delivery. Unmodified Escape clears selection only while an
-interactive view has focus. Encoder activation identifies its optional push
-and turn addresses; it invents neither action.
+```ts
+interface Attachment {
+  (): void;
+  setHighlights(highlights: readonly Highlight[]): void;
+  setPressed(ids: readonly Id[]): void;
+}
+```
+
+The local commands replace that view's list (`[]` clears it), work for both
+interactive and static attachments, and reject after detachment or during
+shared notification. The mounted built-in viewer exposes the same methods.
+Focus, hover, hold and highlight changes do not advance the shared revision,
+notify controller subscribers or repaint peers. Opted-in activation can
+still change shared selection. To apply a group to multiple views, call each
+view explicitly.
+
+`setPressed` sets one programmatic owner in that view; the painted pressed IDs
+are the union of this owner and that view's active pointer IDs and keyboard
+keys. Cancellation releases only the relevant owner without activating. Hover
+comes from the view's own pointer. Only the actual DOM-focused key receives
+the focus ring; there is no managed `setFocus`. If a key disappears, focus
+falls back only in its owning view. Unmodified Escape clears shared selection
+only while an interactive view has focus. Encoder activation identifies its
+optional push and turn addresses; it invents neither action.
 
 ## Export convenience
 
-`exportScene()` recompiles with focus, hover, press and selection cleared
-before resolving paint. Opt in with `includeInteractionState`. Highlights
-are independent and omitted unless `includeHighlights: true`. A host using
-pure state can compile a copy with the same fields cleared. Low-level
-renderSvg and renderImage serialize the supplied snapshot as-is. Capture
+`keyboard.exportScene()` returns a clean shared scene, without selection or
+any view-local state. `includeInteractionState: true` includes shared
+selection only; the old `includeHighlights` option is rejected. Use pure
+state and `compileScene` to explicitly include highlights or other state in a
+scene intended for export. Low-level `renderSvg` and `renderImage` serialize
+the supplied snapshot as-is. Capture
 before async work so later edits, disposal or OS changes cannot alter it.
 
 Browser image export returns a Blob without triggering a download. The

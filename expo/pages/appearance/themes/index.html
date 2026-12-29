@@ -69,7 +69,7 @@
       <p id="comparison-status" role="status">Loading…</p>
       <div id="comparison-view" class="keyboard"></div>
     </section>
-    <p>Activate a key with Enter or Space. Both main views show selection and focus, without moving DOM focus to the other view. A keyboard mode change only affects the main pair; Both light and Both dark change both keyboards while keeping their palettes and layers separate.</p>
+    <p>Activate a key with Enter or Space. Both main views show selection. The focus ring and held edge appear only on the board you are using. A keyboard mode change only affects the main pair; Both light and Both dark change both keyboards while keeping their palettes and layers separate.</p>
     <p>Choose Lagoon or edit a color without changing the theme ID. The key’s role override still applies to the new palette. Try the incomplete dark palette while in Light: expect <code>INVALID_APPEARANCE</code> and no layer or theme change. Apply valid JSON again or use Reset to recover.</p>
     <p>This is ordinary host UI using <code>createKeyboard</code>, <code>attach</code>, <code>configure</code>, and the appearance setters. Reset restores palettes, modes, layers and selections. This example sets explicit modes: it does not observe the system preference.</p>
     <nav class="actions" aria-label="Related resources">

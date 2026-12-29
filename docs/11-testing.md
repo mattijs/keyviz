@@ -162,7 +162,8 @@ the public browser build. Include Canvas display and explicit output at M6.
   current snapshots remain unchanged. No-op actions retain reference
   identity. Rejections throw the same code and path in both paths and
   produce zero controller notifications. A successful visible change emits
-  exactly once. Repeat with a highlight and a color mode change.
+  exactly once. Repeat with a view-local highlight and a shared color mode
+  change; changing highlights alone must not advance the revision.
 
 ## Compact input checks
 
@@ -254,7 +255,7 @@ in isolation from separate pointer and focus transitions.
 | C03 · M3 | Host-only UI and a second independent board | No built-in toolbar or CSS required. Changing one never changes the other. An explicit page-wide mode switch preserves distinct palettes and selected layers |
 | C04 · M3 | System dark at mount, switch to explicit light, signal light then dark, return to system | Requested mode and resolved mode both observable. Ignore signals during explicit mode for rendering. Resolve latest dark immediately on return. Node fallback light. Last disconnect removes listener |
 | C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. A patch with an obsolete style field or invalid palette commits neither |
-| C06 · M3 | Keyboard activation, simultaneous press owners, cancel, detach one view and dispose twice | Enter/Space activates once. Remaining press persists until its own release. No mirrored focus theft, stale callbacks or host DOM removal |
+| C06 · M3 | Keyboard activation; local focus, hover and highlight paint; simultaneous holds, cancellation, rejected shared update and repeated teardown | Enter/Space activates once and shares selection when enabled. Only the actual focused key has a ring. Each press lasts until its last local owner lets go. No peer repaint or revision on local changes. A theme conflict preserves all drawings, focus and the snapshot. Teardown leaves no stale callbacks and preserves host DOM |
 | C07 · M5 | Named layout and option selectors beside host controls | Rebuild only affected options. Preserve valid choices on layer change. Incompatible map rejects layout change and restores control value. No stale focus or selection |
 | C08 · M6/M7 | Change theme, layer and OS mode during async PNG export, then dispose | Captured appearance in PNG and SVG, no controls or transient state. Static Canvas matches. Verify all three integrations from staged ESM without external traffic |
 
@@ -310,9 +311,11 @@ npx playwright test --browser=all tests/browser/svg-legends.spec.ts
 
 P3.3 covers the DOM-free [controller contract](../tests/unit/controller.test.ts)
 and [C06 attachment](../tests/browser/viewer-attach.spec.ts) against the staged
-exports. The browser tests check inclusive press ownership across view, pointer,
-keyboard and host sources, cancellation and variant removal, focus and hover
-ownership, scoped Escape, revision delivery, and repeated detach/dispose.
+exports. The browser tests measure edge and fill paint and ring visibility
+in both directions, press ownership within and across views, cancellation
+and variant/layout removal. They also check layer-query membership, scoped
+Escape, clean export, atomic rollback for a conflicting local highlight,
+revision and repaint counts, and repeated detach/dispose.
 The [layer-switching walkthrough](17-expo.md#worked-example-and-acceptance-test)
 checks synchronized selection, visible and accessible live-edit labels, rollback
 and reset at 375px and 1280px, using the Expo shell and standalone source.
@@ -346,7 +349,8 @@ and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
 The plain HTML page uses an import map resolved from the package exports and
 first mounts HTML using `attach` without a toolbar or controls CSS. A second
 plain HTML page mounts a viewer and standalone selector with the optional
-stylesheet and verifies synchronized updates, scoped styles and disposal.
+stylesheet and verifies synchronized updates, scoped styles, distinct local
+highlights, native focus locality and disposal.
 Core and controller load no DOM modules, importing the viewer loads no
 backend or CSS, and each renderer is independent of the controls.
 

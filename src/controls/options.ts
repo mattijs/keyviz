@@ -1,38 +1,15 @@
 import { normalizeTheme } from "../appearance/appearance.js";
 import type { Theme } from "../appearance/theme.js";
-import { diagnostic, KeyvizError, toPointer } from "../model/diagnostics.js";
+import { KeyvizError, toPointer } from "../model/diagnostics.js";
 import type { Path } from "../model/diagnostics.js";
 import { readInput } from "../model/input.js";
+import { invalidOption } from "../model/option-fields.js";
+
+export { invalidOption, optionFields } from "../model/option-fields.js";
 
 export interface ControlOptions {
   label?: string;
   onError?: (error: KeyvizError) => void;
-}
-
-export function invalidOption(path: Path, message: string): never {
-  throw new KeyvizError([diagnostic("INVALID_INPUT", path, message)]);
-}
-
-export function optionFields(
-  input: unknown,
-  path: Path,
-  allowed: readonly string[],
-) {
-  if (input === null || typeof input !== "object" || Array.isArray(input))
-    invalidOption(path, "Supply an options object.");
-  const prototype = Object.getPrototypeOf(input);
-  if (prototype !== Object.prototype && prototype !== null)
-    invalidOption(path, "Supply a plain options object.");
-  const fields: Record<string, unknown> = Object.create(null);
-  for (const key of Reflect.ownKeys(input)) {
-    if (typeof key !== "string" || !allowed.includes(key))
-      invalidOption([...path, String(key)], "Unknown option.");
-    const descriptor = Object.getOwnPropertyDescriptor(input, key);
-    if (!descriptor?.enumerable || !("value" in descriptor))
-      invalidOption([...path, key], "Supply an enumerable data property.");
-    fields[key] = descriptor.value;
-  }
-  return fields;
 }
 
 export function controlOptions(

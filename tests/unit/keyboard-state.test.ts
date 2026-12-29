@@ -451,3 +451,33 @@ test("serialized snapshots restore derived appearance and caller-owned data stay
   Object.assign(saved.layout.layouts[0]!, { name: "caller edit" });
   expect(restored.layout.layouts[0]?.name).not.toBe("caller edit");
 });
+
+test("compileScene preserves explicit focus, hover, press and highlights for a pure host", () => {
+  const shared = reduceState(createState(nativePair()), {
+    type: "select",
+    ids: ["k1"],
+  });
+  let local = reduceState(shared, { type: "setFocus", id: "k1" });
+  local = reduceState(local, { type: "setHover", id: "k1" });
+  local = reduceState(local, { type: "setPressed", ids: ["k1"] });
+  local = reduceState(local, {
+    type: "setHighlights",
+    highlights: [
+      { id: "example", label: "Host mark", style: "shortcut", keys: ["k1"] },
+    ],
+  });
+  expect(compileScene(local).elements[0]).toMatchObject({
+    selected: true,
+    focused: true,
+    hovered: true,
+    pressed: true,
+    highlightLabels: ["Host mark"],
+  });
+  expect(compileScene(shared).elements[0]).toMatchObject({
+    selected: true,
+    focused: false,
+    hovered: false,
+    pressed: false,
+    highlightLabels: [],
+  });
+});

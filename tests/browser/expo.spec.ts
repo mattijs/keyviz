@@ -407,8 +407,33 @@ async function checkLayerSwitching(page: Page) {
   }
   await expect(result).toHaveText("Base · selection: none · revision 0");
   await names("Q, Ctrl", "Q");
+  const svgEnter = page.locator('#svg-view [data-key-id="k2"]');
+  const htmlSpace = page.locator('#html-view [data-key-id="space"]');
+  const svgRing = svg.locator('[data-part="focus"]');
+  const htmlRing = html.locator("..").locator('[data-part="focus"]');
+  const toggleSvg = page.getByRole("button", { name: "SVG highlight" });
+  const toggleHtml = page.getByRole("button", { name: "HTML highlight" });
+  await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
+  await toggleSvg.click();
+  await expect(svgEnter).not.toHaveAttribute("aria-description");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
+  await toggleSvg.click();
+  await toggleHtml.click();
+  await expect(htmlSpace).not.toHaveAttribute("aria-description");
+  await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+  await toggleHtml.click();
+  await expect(result).toHaveText("Base · selection: none · revision 0");
   await svg.focus();
-  await page.keyboard.press("Space");
+  await expect(svgRing).toBeVisible();
+  await expect(htmlRing).toBeHidden();
+  await page.keyboard.down("Space");
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await page.keyboard.up("Space");
   await expect(svg).toBeFocused();
   await expect(activation).toHaveText("SVG · k1 · keyboard · 1 activation");
   for (const key of keys)
@@ -424,6 +449,10 @@ async function checkLayerSwitching(page: Page) {
   await expect(layer).toBeFocused();
   await expect(layer).toHaveValue("nav");
   await names("Home");
+  await expect(svgEnter).not.toHaveAttribute("aria-description");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
   await edit.focus();
   await page.keyboard.press("Enter");
   await expect(edit).toBeFocused();
@@ -436,11 +465,14 @@ async function checkLayerSwitching(page: Page) {
   );
   await expect(result).toHaveText(beforeReject!);
   await names("Top");
-  await restore.click();
+  await restore.focus();
+  await page.keyboard.press("Enter");
   await expect(restore).toBeFocused();
   await expect(error).toBeEmpty();
   await names("Home");
   await html.focus();
+  await expect(htmlRing).toBeVisible();
+  await expect(svgRing).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(html).toBeFocused();
   for (const key of keys)
@@ -449,6 +481,10 @@ async function checkLayerSwitching(page: Page) {
     await reset.click();
     await expect(layer).toHaveValue("base");
     await names("Q, Ctrl", "Q");
+    await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+    await expect(htmlSpace).toHaveAccessibleDescription(
+      "Physical spacebar (HTML)",
+    );
     await expect(activation).toHaveText("No activation yet.");
   }
   await nav();
@@ -510,7 +546,7 @@ async function checkAppearanceThemes(page: Page) {
   await page.keyboard.press("Space");
   await expect(svgKey).toBeFocused();
   await expect(svgRing).toHaveCSS("visibility", "visible");
-  await expect(htmlRing).toHaveCSS("visibility", "visible");
+  await expect(htmlRing).toBeHidden();
   for (const key of [svgKey, htmlKey])
     await expect(key).toHaveAttribute("aria-pressed", "true");
   await expect(otherKey).toHaveAttribute("aria-pressed", "false");
@@ -574,6 +610,8 @@ async function checkAppearanceThemes(page: Page) {
   await htmlKey.focus();
   await page.keyboard.press("Enter");
   await expect(htmlKey).toBeFocused();
+  await expect(svgRing).toBeHidden();
+  await expect(htmlRing).toBeVisible();
   await expect(main).toHaveText("Default · light · Base · selection: k1");
   await expect(svgKey).toHaveAttribute("aria-pressed", "true");
 }
@@ -610,6 +648,16 @@ async function checkSharedControls(page: Page) {
   await expect(toolbar).toBeVisible();
   await expect(svg.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
   await layer("base", "Q, Ctrl", 0);
+  const svgSpace = svg.locator('[data-key-id="space"]');
+  const htmlEnter = html.locator('[data-key-id="k2"]');
+  await expect(svgSpace).toHaveAccessibleDescription("Physical spacebar (SVG)");
+  await expect(htmlEnter).toHaveAccessibleDescription("Enter binding (HTML)");
+  await expect(svg.locator('[data-key-id="k2"]')).not.toHaveAttribute(
+    "aria-description",
+  );
+  await expect(html.locator('[data-key-id="space"]')).not.toHaveAttribute(
+    "aria-description",
+  );
   await expect(status).toContainText("Base · Default · system (light)");
   await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
   await expect(builtIn).toHaveCSS("background-color", "rgb(255, 255, 255)");
@@ -617,6 +665,8 @@ async function checkSharedControls(page: Page) {
   await page.keyboard.press("n");
   await expect(builtIn).toBeFocused();
   await layer("nav", "Home", 1);
+  await expect(svgSpace).toHaveAccessibleDescription("Physical spacebar (SVG)");
+  await expect(htmlEnter).not.toHaveAttribute("aria-description");
   await expect(log.locator("li").first()).toHaveText("1. Navigation (nav)");
   await sidebar.selectOption("base");
   await layer("base", "Q, Ctrl", 2);

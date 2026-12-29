@@ -43,8 +43,11 @@ focus to the search field. Try a word that has no matches, then clear again.
   [renderer walkthrough](../docs/m3a.md#review-in-expo) for expected results
   and copying the standalone example with its stylesheet.
 - [Switch layers in synchronized views](http://127.0.0.1:8001/keymaps/layer-switching/)
-  uses `createKeyboard` and `attach`. Select Q in one view, switch to
-  Navigation, change Home to Top and try the invalid target. Both views keep
+  uses `createKeyboard` and `attach`. Toggle either view's highlight without
+  changing the shared revision. Hover, hold Space and check the focus ring
+  in each view; only selection is shared on release. Switch to Navigation
+  to drop the Enter highlight but keep the physical one. Change Home to Top
+  and try the invalid target. Both views keep
   Top on rejection, then show Home on restore. Try Escape from a focused key
   and reset twice. See the [expected actions](../docs/17-expo.md#worked-example-and-acceptance-test).
 - [Theme a keyboard](http://127.0.0.1:8001/appearance/themes/)
@@ -56,7 +59,7 @@ focus to the search field. Try a word that has no matches, then clear again.
 - [Share a keyboard across controls](http://127.0.0.1:8001/controls/shared-keyboard/)
   mixes viewer, standalone and host UI. Pick Navigation, repeat it for zero
   extra revisions, and try the amber sidebar select, map replacement and
-  System mode. Follow the [M3c walkthrough](../docs/m3c.md#review-in-expo).
+  System mode. Compare the SVG spacebar highlight and HTML Enter highlight. Follow the [M3c walkthrough](../docs/m3c.md#review-in-expo).
 - Each page has a source panel and a standalone example. Reset restores
   the original inputs. Use **View source** to inspect and copy each file.
 

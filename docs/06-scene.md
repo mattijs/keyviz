@@ -166,7 +166,8 @@ declare function findKeysByBinding(scene: Scene, query: BindingQuery): readonly 
 ```ts
 import { findKeysByBinding } from 'keyviz/core';
 
-keyboard.setHighlights([
+// `view` is an Attachment from attach(), or a mounted Viewer.
+view.setHighlights([
   { id: 'pair', label: 'Example chord', keys: ['k1', 'k2'], style: 'shortcut' },
   { id: 'return', label: 'Enter binding', query: { tap: 'Enter' }, style: 'secondary' }
 ]);
@@ -203,19 +204,23 @@ const ids = findKeysByBinding(keyboard.getSnapshot().scene, { hold: 'Ctrl' });
    fields together via `configure`.
 4. Unknown IDs, empty groups, duplicate group IDs, malformed queries and
    missing styles reject atomically. Use `INVALID_HIGHLIGHT` with a path
-   to the group or query. Use `configure` to replace a theme and groups
-   together if a custom style disappears. Never mutate the base swatches.
-5. Export [with highlights](08-api.md#export-convenience) independently of
-   selection. Group paint and the marker stay inside each outline. No
+   to the group or query. Before a shared theme update removes a custom style,
+   clear or replace groups using it on each affected view. Pure hosts can
+   replace theme and groups together in one `configure` action. Never mutate
+   the base swatches.
+5. Compile a pure scene [with highlights](08-api.md#export-convenience)
+   independently of selection. Managed export does not inherit any view's groups. Group paint and the marker stay inside each outline. No
    geometry, picking or bounds changes. Lines between keys and behavioral
    combo recognition remain optional extensions.
 
 ## Interaction and state
 
-A host can own [immutable state](08-api.md#host-owned-state). Alternatively
-the optional controller stores it and emits snapshots after pure transitions. Renderers can also draw a standalone Scene with no controller
-and delegate events to the consumer. Use small observer/subscription API; an
-action commits once or throws a typed error without partial mutation.
+A host can own [immutable single-view state](08-api.md#host-owned-state) and
+compile a standalone scene. A managed controller instead shares only
+configuration and selection. Each attached view composes its own hover,
+pressed IDs and ordered highlights, and draws a focus ring only for the
+actual focused DOM key. Local changes do not publish a shared snapshot. A
+shared change validates all affected view scenes before any commit.
 Coalesce successive mouse hover updates via requestAnimationFrame in view layer
 if necessary (not core). A subscriber error must not corrupt state.
 
@@ -230,9 +235,9 @@ Enter/Space; avoid stealing application shortcuts.
 When variants change, intersect selection/pressed sets with visible IDs,
 clear stale hover/focus, move focus only in the owning
 view if the old key disappears. Prefer the next surviving element in prior
-source order, then the previous one, then the labeled container. A mirrored
-focus indicator never calls focus() on another view. Layer and appearance
-changes preserve keyed nodes and focus. Track presses by view and pointer
+source order, then the previous one, then the labeled container. Sibling
+views do not draw a focus ring for that key. Layer and appearance changes
+preserve keyed nodes and focus. Track presses by view and pointer
 or keyboard token. Removing one press owner leaves the others active.
 When layout changes, clear scoped IDs; no accidental rebind by index.
 Clear pressed state on pointercancel, blur/dispose (using per-view tracking to

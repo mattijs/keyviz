@@ -137,7 +137,7 @@ catalog link. Keep editor workflows out of the 0.1 inventory.
 
 ## Worked example and acceptance test
 
-**Route** `/keymaps/layer-switching/` · **Requirements** R04, R08, R17 · **Stage** P3.3.
+**Route** `/keymaps/layer-switching/` · **Requirements** R04, R08, R17, R19 · **Stage** P3.3.
 The [standalone source](../expo/pages/keymaps/layer-switching/index.html) uses
 one controller, an ordinary host layer select and attached SVG and HTML views.
 It starts on Base using the [paired layout](examples/layout.json),
@@ -145,12 +145,13 @@ It starts on Base using the [paired layout](examples/layout.json),
 
 | Action | What the reader and browser test should observe |
 | --- | --- |
-| Open the route directly | The select shows Base, four bodies are active in each view and k1 shows Q with Ctrl |
-| Tab to k1 and press Space | Both views select k1. The initiating key keeps focus and only one activation is reported |
-| Choose Navigation | Both legends and accessible names change to Home; the select keeps focus |
+| Open the route directly | Base shows Q/Ctrl. SVG marks Enter in blue; only HTML marks the spacebar in amber |
+| Toggle **SVG highlight** and **HTML highlight** separately | Only the targeted view changes. The shared revision stays at zero |
+| Hover k1 and Tab to k1 in each view. Hold and release Space | The edge thickens on hover and thickens further on hold only in that view. Only the focused key has a ring. Nothing is shared until release, which selects k1 in both and reports one activation |
+| Choose Navigation | Both legends and accessible names change to Home; the select keeps focus. The SVG Enter mark disappears; the HTML physical mark stays |
 | Choose Change Home to Top | Both views show and announce Top. Selection persists and the edit button keeps focus |
 | Try invalid target, then Restore original map | `UNKNOWN_TARGET` does not alter the Top snapshot or revision; restoring changes both views back to Home |
-| Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset returns to Base with no activation; the next activation counts once |
+| Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset restores Base and both marks with no activation; the next activation counts once |
 
 Check the staged route and standalone source at desktop and phone widths.
 For the mixed integration, see the [M3c walkthrough](m3c.md#review-in-expo).
@@ -168,7 +169,7 @@ as the layer example, with both space keys initially active.
 | Action | Expected result |
 | --- | --- |
 | Open at 1280 and 375 CSS px, then switch **Keyboard mode** to Dark and back to Light | Rectangles and the round knob stay flat, and the tilted ISO Enter keeps its continuous edge. Ctrl and Backspace stay fitted and centered in their existing slots in both modes and views. |
-| Focus the first key and press Space | Both views show selection and a distinct focus ring; actual focus stays on the initiating key. The independent keyboard stays unselected. |
+| Focus the first key and press Space | Both views show selection; only the initiating key shows the focus ring. The independent keyboard stays unselected. |
 | Set **First key role** to Accent, choose **Use Lagoon**, then edit `light.roles.accent.fill` without changing `id` and apply | Both first keys use the edited swatch without losing selection. The second keyboard's palette stays as it was. |
 | In Light try **Try incomplete dark palette** | `INVALID_APPEARANCE` at `/appearance/theme/dark/roles/encoder`; neither the theme nor the attempted layer change applies. **Apply theme** with valid JSON clears the error. |
 | Change **Keyboard mode**, then **Both light** or **Both dark** | Only the explicit two-keyboard command changes the comparison mode. Distinct themes, layers and selections survive it. |
