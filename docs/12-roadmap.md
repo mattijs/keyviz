@@ -212,7 +212,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       keyboard navigation, pointer interaction, resize, multi-instance tests.
 - [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
-- [ ] P3.7 Integrate per-view controls and themed groups with both DOM
+- [x] P3.7 Integrate per-view controls and themed groups with both DOM
       backends. Verify F20–F32 where applicable, including keyboard access.
 - [ ] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
       Compare controlled and managed results in F34. Test module isolation.
