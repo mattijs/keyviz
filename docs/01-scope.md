@@ -97,7 +97,7 @@ These are possible consumers or later extensions, not dependencies of the core.
 8. Switch layers using a built-in selector and an external control on the same
    controller. Confirm both reflect programmatic changes, no duplicate events
    fire and hosts may omit all controls.
-9. Configure an initial layer, theme, style and color mode. Change them at
+9. Configure an initial layer, theme and color mode. Change them at
    runtime without remounting. A page-wide mode change preserves independent
    board themes. Detached exports retain the captured appearance.
 10. Browse Expo locally, open any example by URL and reproduce its result

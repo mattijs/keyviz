@@ -39,9 +39,8 @@ flowchart TD
 ```
 
 Scene output describes visible elements, primitive shapes, transforms, resolved
-style and legend placements, plus interaction regions. A backend maps it to its
-own drawing technology. It may implement richer effects (e.g. CSS bevels), but
-the same physical outline and binding semantics must survive. An export uses a
+paint and legend placements, plus interaction regions. A backend maps it to its
+own drawing technology while preserving the physical outline and binding semantics. An export uses a
 fresh scene with transient state removed by default.
 
 ## Dependency directions
@@ -59,8 +58,8 @@ fresh scene with transient state removed by default.
 | raster targets | surface creation, fonts, encoding | painter contracts, platform APIs |
 | adapters | format detection, external import and warnings | model, optional parser |
 | renderers | independent drawing, DOM mount lifecycle and input, export | scene types, geometry, raster modules for Canvas only |
-| controls | independent DOM controls and scoped CSS | controller public contract |
-| viewer | attach, OS preference bridge, optional controls and viewer | controller, controls, injected renderer interface |
+| controls | independent DOM controls and scoped CSS | controller public contract, shared theme validation |
+| viewer | attach, local scene composition, OS preference bridge, optional controls | controller, state, scene, controls, injected renderer interface |
 | playground | import UI and side-by-side test harness | all public exports |
 | expo | runnable documentation and showcases | locally built public exports, staged examples and reviewed assets |
 
@@ -129,8 +128,12 @@ The [M1 guide](m1.md) covers native and compact input through
 `keyviz/adapters` and `keyviz/adapters/compact`. The [M2 walkthrough](m2.md)
 uses `keyviz/core` and `keyviz/geometry` for scenes, state and projections.
 The [M3a walkthrough](m3a.md) uses `keyviz/renderers/svg`,
-`keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. The
-table also includes planned entry points for the internal 0.1 milestone.
+`keyviz/renderers/html` and `keyviz/renderers/html.css` for DOM views. P3.3
+provides `createKeyboard` in `keyviz/controller` and `attach` in
+`keyviz/viewer`. P3.6 adds the standalone controls, optional styles, viewer
+composition and preference bridge. The viewer does not import renderer
+implementations or load CSS. The table also includes planned entry points
+for the internal 0.1 milestone.
 
 | Subpath | Scope |
 | --- | --- |
@@ -165,8 +168,10 @@ Export only implemented paths. Reserve
 6. Match a keymap to layout identity, variant and addresses, then compile scene
    using selected layer, theme and state. A geometry-only scene is valid.
 7. Each renderer projects the scene into its own viewport and emits semantic
-   events. The host or optional controller reduces actions and compiles the
-   next scene. Local viewport changes can reuse the scene.
+   events. A host can reduce actions and compile its own scene. In managed use
+   the controller shares configuration and selection; each attachment composes
+   local interaction and highlights without publishing a shared snapshot.
+   Local viewport changes can reuse the scene.
 8. Export uses the same scene compiler, explicitly controlling appearance,
    bounding box and output pixel dimensions.
 

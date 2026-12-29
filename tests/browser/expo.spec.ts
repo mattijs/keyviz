@@ -385,11 +385,386 @@ async function checkRendererKeyboard(page: Page) {
   await expect(svgEnter).toHaveAttribute("aria-pressed", "true");
 }
 
+async function checkLayerSwitching(page: Page) {
+  const layer = page.getByLabel("Layer", { exact: true });
+  const result = page.locator("#configuration");
+  const activation = page.locator("#activation");
+  const svg = page.locator('#svg-view [data-key-id="k1"]');
+  const html = page.locator('#html-view [data-key-id="k1"]');
+  const keys = [svg, html];
+  const nav = () => layer.selectOption("nav");
+  const edit = page.getByRole("button", { name: "Change Home to Top" });
+  const restore = page.getByRole("button", { name: "Restore original map" });
+  const invalid = page.getByRole("button", { name: "Try invalid target" });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  const error = page.getByRole("alert");
+  async function names(name: string, legend = name) {
+    for (const key of keys) await expect(key).toHaveAccessibleName(name);
+    await expect(svg.locator("text").first()).toHaveText(legend);
+    await expect(html.locator('[data-part="legend"]').first()).toHaveText(
+      legend,
+    );
+  }
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await names("Q, Ctrl", "Q");
+  const svgEnter = page.locator('#svg-view [data-key-id="k2"]');
+  const htmlSpace = page.locator('#html-view [data-key-id="space"]');
+  const svgRing = svg.locator('[data-part="focus"]');
+  const htmlRing = html.locator("..").locator('[data-part="focus"]');
+  const toggleSvg = page.getByRole("button", { name: "SVG highlight" });
+  const toggleHtml = page.getByRole("button", { name: "HTML highlight" });
+  await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
+  await toggleSvg.click();
+  await expect(svgEnter).not.toHaveAttribute("aria-description");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
+  await toggleSvg.click();
+  await toggleHtml.click();
+  await expect(htmlSpace).not.toHaveAttribute("aria-description");
+  await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+  await toggleHtml.click();
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await svg.focus();
+  await expect(svgRing).toBeVisible();
+  await expect(htmlRing).toBeHidden();
+  await page.keyboard.down("Space");
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await page.keyboard.up("Space");
+  await expect(svg).toBeFocused();
+  await expect(activation).toHaveText("SVG · k1 · keyboard · 1 activation");
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+  await layer.focus();
+  const beforeLayer = Number(
+    (await result.textContent())?.split("revision ")[1],
+  );
+  await page.keyboard.press("n");
+  await expect(result).toHaveText(
+    `Navigation · selection: k1 · revision ${beforeLayer + 1}`,
+  );
+  await expect(layer).toBeFocused();
+  await expect(layer).toHaveValue("nav");
+  await names("Home");
+  await expect(svgEnter).not.toHaveAttribute("aria-description");
+  await expect(htmlSpace).toHaveAccessibleDescription(
+    "Physical spacebar (HTML)",
+  );
+  await edit.focus();
+  await page.keyboard.press("Enter");
+  await expect(edit).toBeFocused();
+  await names("Top");
+  await expect(result).toContainText("Navigation · selection: k1");
+  const beforeReject = await result.textContent();
+  await invalid.click();
+  await expect(error).toContainText(
+    "UNKNOWN_TARGET at /layers/1/bindings/0/target",
+  );
+  await expect(result).toHaveText(beforeReject!);
+  await names("Top");
+  await restore.focus();
+  await page.keyboard.press("Enter");
+  await expect(restore).toBeFocused();
+  await expect(error).toBeEmpty();
+  await names("Home");
+  await html.focus();
+  await expect(htmlRing).toBeVisible();
+  await expect(svgRing).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(html).toBeFocused();
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "false");
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await expect(layer).toHaveValue("base");
+    await names("Q, Ctrl", "Q");
+    await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
+    await expect(htmlSpace).toHaveAccessibleDescription(
+      "Physical spacebar (HTML)",
+    );
+    await expect(activation).toHaveText("No activation yet.");
+  }
+  await nav();
+  await html.click();
+  await expect(activation).toHaveText("HTML · k1 · pointer · 1 activation");
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+}
+
+async function checkAppearanceThemes(page: Page) {
+  const mode = page.getByLabel("Keyboard mode", { exact: true });
+  const role = page.getByLabel("First key role", { exact: true });
+  const layer = page.getByLabel("Layer", { exact: true });
+  const main = page.locator("#configuration");
+  const comparison = page.locator("#comparison-status");
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const compareView = page.locator("#comparison-view");
+  const svgKey = svg.locator('[data-key-id="k1"]');
+  const htmlKey = html.locator('[data-key-id="k1"]');
+  const otherKey = compareView.locator('[data-key-id="k1"]');
+  const error = page.getByRole("alert");
+  const editor = page.getByLabel("Theme JSON", { exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const initialMain = "Default · light · Base · selection: none";
+  const initialOther = "Lagoon · dark · Navigation · selection: none";
+  const svgRing = svgKey.locator('[data-part="focus"]');
+  const htmlRing = htmlKey.locator("..").locator('[data-part="focus"]');
+  async function firstFill(color: string) {
+    await expect(svgKey.locator('[data-part="body"]')).toHaveCSS("fill", color);
+    await expect(htmlKey.locator(".keyviz-html-face")).toHaveCSS(
+      "background-color",
+      color,
+    );
+  }
+  async function initial() {
+    await expect(mode).toHaveValue("light");
+    await expect(layer).toHaveValue("base");
+    await expect(role).toHaveValue("alpha");
+    await expect(main).toHaveText(initialMain);
+    await expect(comparison).toHaveText(initialOther);
+    await expect(error).toBeEmpty();
+  }
+  await initial();
+  await firstFill("rgb(255, 255, 255)");
+  for (const view of [svg, html]) {
+    await expect(view.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
+    await expect(
+      view.getByRole("button", { name: "Backspace", exact: true }),
+    ).toBeVisible();
+  }
+  await expect(page.getByLabel("Style", { exact: true })).toHaveCount(0);
+  await mode.selectOption("dark");
+  await firstFill("rgb(50, 58, 69)");
+  await mode.selectOption("light");
+  await firstFill("rgb(255, 255, 255)");
+  await svgKey.focus();
+  await page.keyboard.press("Space");
+  await expect(svgKey).toBeFocused();
+  await expect(svgRing).toHaveCSS("visibility", "visible");
+  await expect(htmlRing).toBeHidden();
+  for (const key of [svgKey, htmlKey])
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+  await expect(otherKey).toHaveAttribute("aria-pressed", "false");
+
+  await role.selectOption("accent");
+  await firstFill("rgb(36, 85, 166)");
+  await button("Use Lagoon").click();
+  await firstFill("rgb(18, 99, 87)");
+  await expect(comparison).toHaveText(initialOther);
+  await page.getByText("Edit the complete theme JSON", { exact: true }).click();
+  const theme = JSON.parse(await editor.inputValue());
+  expect(theme.id).toBe("lagoon");
+  theme.light.roles.accent.fill = "#642D7A";
+  await editor.fill(JSON.stringify(theme));
+  await button("Apply theme").click();
+  await firstFill("rgb(100, 45, 122)");
+  await button("Try incomplete dark palette").click();
+  await expect(error).toContainText(
+    "INVALID_APPEARANCE at /appearance/theme/dark/roles/encoder",
+  );
+  await expect(main).toHaveText("Lagoon · light · Base · selection: k1");
+  await expect(layer).toHaveValue("base");
+  await firstFill("rgb(100, 45, 122)");
+  await button("Apply theme").click();
+  await expect(error).toBeEmpty();
+
+  await button("Use Default").click();
+  await mode.selectOption("dark");
+  await firstFill("rgb(150, 194, 255)");
+  await expect(comparison).toHaveText(initialOther);
+  await button("Both light").click();
+  await expect(main).toHaveText("Default · light · Base · selection: k1");
+  await expect(comparison).toHaveText(
+    "Lagoon · light · Navigation · selection: none",
+  );
+  await expect(compareView.locator("svg")).toHaveCSS(
+    "background-color",
+    "rgb(228, 243, 238)",
+  );
+  await expect(svg.locator("svg")).toHaveCSS(
+    "background-color",
+    "rgb(245, 246, 248)",
+  );
+  await button("Both dark").click();
+  await expect(comparison).toHaveText(initialOther);
+  await layer.selectOption("nav");
+  await expect(main).toHaveText("Default · dark · Navigation · selection: k1");
+  await expect(htmlKey).toHaveAccessibleName("Home");
+  await expect(
+    html.getByRole("button", { name: "Delete", exact: true }),
+  ).toBeVisible();
+  await otherKey.focus();
+  await page.keyboard.press("Enter");
+  await expect(otherKey).toHaveAttribute("aria-pressed", "true");
+  for (let i = 0; i < 2; i++) {
+    await button("Reset").click();
+    await initial();
+    await expect(svgKey).toHaveAttribute("aria-pressed", "false");
+    await expect(otherKey).toHaveAttribute("aria-pressed", "false");
+  }
+  await htmlKey.focus();
+  await page.keyboard.press("Enter");
+  await expect(htmlKey).toBeFocused();
+  await expect(svgRing).toBeHidden();
+  await expect(htmlRing).toBeVisible();
+  await expect(main).toHaveText("Default · light · Base · selection: k1");
+  await expect(svgKey).toHaveAttribute("aria-pressed", "true");
+}
+
+async function checkSharedControls(page: Page) {
+  await page.emulateMedia({ colorScheme: "light" });
+  const svg = page.locator("#svg-view");
+  const html = page.locator("#html-view");
+  const toolbar = svg.getByRole("group", { name: "Keyboard controls" });
+  const builtIn = svg.getByRole("combobox", { name: "Layer", exact: true });
+  const sidebar = page.getByRole("combobox", {
+    name: "Sidebar layer",
+    exact: true,
+  });
+  const host = page.getByLabel("Page layer", { exact: true });
+  const group = page.getByRole("group", { name: "Layer buttons" });
+  const status = page.locator("#configuration");
+  const counter = page.locator("#layer-count");
+  const log = page.locator("#layer-log");
+  const mode = svg.getByRole("combobox", { name: "Color mode" });
+  const theme = svg.getByRole("combobox", { name: "Theme" });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const reset = button("Reset");
+  async function layer(id: string, name: string, count: number) {
+    for (const select of [builtIn, sidebar, host])
+      await expect(select).toHaveValue(id);
+    await expect(counter).toHaveText(`Effective layer changes: ${count}`);
+    for (const view of [svg, html])
+      await expect(view.locator('[data-key-id="k1"]')).toHaveAccessibleName(
+        name,
+      );
+  }
+  await expect(toolbar).toBeVisible();
+  await expect(svg.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
+  await layer("base", "Q, Ctrl", 0);
+  const svgSpace = svg.locator('[data-key-id="space"]');
+  const htmlEnter = html.locator('[data-key-id="k2"]');
+  await expect(svgSpace).toHaveAccessibleDescription("Physical spacebar (SVG)");
+  await expect(htmlEnter).toHaveAccessibleDescription("Enter binding (HTML)");
+  await expect(svg.locator('[data-key-id="k2"]')).not.toHaveAttribute(
+    "aria-description",
+  );
+  await expect(html.locator('[data-key-id="space"]')).not.toHaveAttribute(
+    "aria-description",
+  );
+  await expect(status).toContainText("Base · Default · system (light)");
+  await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
+  await expect(builtIn).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await builtIn.focus();
+  await page.keyboard.press("n");
+  await expect(builtIn).toBeFocused();
+  await layer("nav", "Home", 1);
+  await expect(svgSpace).toHaveAccessibleDescription("Physical spacebar (SVG)");
+  await expect(htmlEnter).not.toHaveAttribute("aria-description");
+  await expect(log.locator("li").first()).toHaveText("1. Navigation (nav)");
+  await sidebar.selectOption("base");
+  await layer("base", "Q, Ctrl", 2);
+  await page.getByRole("radio", { name: "Base", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(group.getByRole("radio", { name: "Navigation" })).toBeFocused();
+  await layer("nav", "Home", 3);
+  await host.selectOption("base");
+  await layer("base", "Q, Ctrl", 4);
+  await button("Previous layer").click();
+  await layer("nav", "Home", 5);
+  const previous = await status.textContent();
+  await button("Repeat current layer").click();
+  await expect(status).toHaveText(previous!);
+  await expect(log.locator("li")).toHaveCount(5);
+
+  await button("Rename Navigation").click();
+  await expect(sidebar.locator("option:checked")).toHaveText(
+    "Navigation (renamed)",
+  );
+  await button("Reverse layer order").click();
+  await expect(builtIn.locator("option").first()).toHaveAttribute(
+    "value",
+    "nav",
+  );
+  await layer("nav", "Home", 5);
+  await button("Remove active layer").click();
+  await expect(builtIn).toBeHidden();
+  await expect(sidebar).toBeHidden();
+  await expect(host).toBeDisabled();
+  await expect(status).toContainText("Base · Default");
+  await expect(counter).toHaveText("Effective layer changes: 6");
+  await button("Remove map").click();
+  await expect(status).toContainText("No map · Default");
+  await expect(
+    svg.getByRole("button", { name: "Q", exact: true }),
+  ).toBeVisible();
+  await expect(counter).toHaveText("Effective layer changes: 7");
+  await button("Install single layer").click();
+  await expect(builtIn).toBeHidden();
+  await expect(status).toContainText("Base · Default");
+  await expect(counter).toHaveText("Effective layer changes: 8");
+  await button("Restore map").click();
+  await layer("base", "Q, Ctrl", 8);
+  const valid = await status.textContent();
+  await button("Try duplicate binding").click();
+  await expect(page.locator("#error")).toContainText("DUPLICATE_BINDING");
+  await expect(status).toHaveText(valid!);
+  await button("Restore map").click();
+  await expect(page.locator("#error")).toBeEmpty();
+
+  await theme.selectOption("lagoon");
+  await expect(status).toContainText("Base · Lagoon · system (light)");
+  await expect(page.getByLabel("Key style", { exact: true })).toHaveCount(0);
+  await expect(svg.locator('[data-key-id="k1"] [data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(18, 99, 87)",
+  );
+  await button("Edit Lagoon under the same ID").click();
+  await expect(theme.locator("option:checked")).toHaveText("Lagoon (edited)");
+  await expect(svg.locator('[data-key-id="k1"] [data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(100, 45, 122)",
+  );
+  await button("Use unlisted Orchid theme").click();
+  await expect(theme).toHaveValue("orchid");
+  await mode.selectOption("dark");
+  await expect(status).toContainText("Base · Orchid · dark");
+  await expect(builtIn).toHaveCSS("background-color", "rgb(50, 58, 69)");
+  await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
+  await mode.selectOption("system");
+  await expect(mode.locator("option:checked")).toHaveText("System (light)");
+  await svg.getByRole("button", { name: "Q, Ctrl" }).press("Space");
+  await expect(status).toContainText("selection: k1");
+  await expect(html.getByRole("button", { name: "Q, Ctrl" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (let i = 0; i < 2; i++) {
+    await reset.click();
+    await layer("base", "Q, Ctrl", 0);
+    await expect(log.locator("li")).toHaveCount(0);
+    await expect(status).toContainText(
+      "Base · Default · system (light) · selection: none",
+    );
+  }
+  await button("Next layer").click();
+  await layer("nav", "Home", 1);
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
+  "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
+  "appearance-themes": checkAppearanceThemes,
+  "shared-keyboard-controls": checkSharedControls,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -594,6 +969,63 @@ test("the renderer example works in the Expo shell and as a standalone page on d
   }
 });
 
+test("synchronized layer switching also works in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "keymaps/layer-switching/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkLayerSwitching(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
+test("appearance also works in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "appearance/themes/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkAppearanceThemes(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
+test("composable controls work in the phone Expo shell and desktop standalone", async ({
+  page,
+}) => {
+  const route = "controls/shared-keyboard/";
+  const failures = await observeLocalOnly(page);
+  for (const [width, target] of [
+    [375, route],
+    [1280, route + "example.html"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(new URL(target, expo).href);
+    await checkSharedControls(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(failures).toEqual([]);
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -602,8 +1034,11 @@ test("the built package also resolves in Node without the browser shell", () => 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
   ["keymaps/split-space/", "layout.json"],
+  ["keymaps/layer-switching/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
   ["renderers/keyboard/", "layout.json"],
+  ["appearance/themes/", "layout.json"],
+  ["controls/shared-keyboard/", "layout.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,
@@ -645,6 +1080,9 @@ test("the staged Expo is excluded from the private package", () => {
   expect(paths).toContain("dist/index.js");
   expect(paths).toContain("dist/renderers/svg.js");
   expect(paths).toContain("dist/renderers/svg.d.ts");
+  expect(paths).toContain("dist/controls/index.js");
+  expect(paths).toContain("dist/controls/index.d.ts");
+  expect(paths).toContain("dist/controls/controls.css");
   expect(paths?.filter((path) => /^(expo|site|tests)\//.test(path))).toEqual(
     [],
   );

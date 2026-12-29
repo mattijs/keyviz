@@ -64,7 +64,7 @@ the built core before a renderer is available. Keep browser code in Expo.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
 - [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
-      resize, layers, styles, themes, external state, events and disposal.
+      resize, layers, themes, external state, events and disposal.
       Cover viewer, standalone and host controls. Complete the layer-switching
       walkthrough and E3 showcases. Exercise the [new examples](17-expo.md#additional-example-checks)
       for overview/detail, shortcut highlighting and external state.
@@ -204,13 +204,13 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       XML/text, responsive viewBox and key activation.
 - [x] P3.2 Minimal HTML renderer (actual buttons, absolute placement, clip-path
       shapes, CSS transforms). Same scene and viewport tests; no SVG dependency.
-- [ ] P3.3 Controller actions/subscriptions, attach and dispose, focus/state
-      transitions, event payloads. Single-key selection and layered mapping demo.
-- [ ] P3.4 Scoped appearance API, flat and keycap styles with documented fallbacks,
+- [x] P3.3 Controller actions/subscriptions, attach and dispose, local focus,
+      hover, presses and highlights, shared selection, event payloads. Single-key selection and layered mapping demo.
+- [x] P3.4 Scoped appearance API, flat keys without a style option,
       no global reset; literal labels with bounded overflow.
 - [ ] P3.5 Side-by-side development harness with one keyboard controller;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
-- [ ] P3.6 Ship opt-in layer, theme and color mode controls, standalone
+- [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [ ] P3.7 Integrate per-view controls and themed groups with both DOM
       backends. Verify F20–F32 where applicable, including keyboard access.

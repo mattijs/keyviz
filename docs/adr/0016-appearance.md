@@ -1,11 +1,13 @@
 ---
 id: ADR-0016
-status: accepted
+status: superseded
 date: 2026-12-16
 tags: [appearance, architecture, api]
 ---
 
 # Separate renderer, style, theme and color mode
+
+Superseded on 2026-12-29 by [ADR-0029](0029-flat-appearance.md), which retains the palette and mode rules but removes the rendering style choice.
 
 ## Context
 

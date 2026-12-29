@@ -1,9 +1,9 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import paired from "../../docs/examples/expectations.json" with { type: "json" };
 
 const url = "http://127.0.0.1:4174/renderers/keyboard/";
 const { minX, minY, maxX, maxY } = paired.geometry.bounds;
-const em = 0.2; // Base flat legend size in keyboard units.
+const em = 0.2; // Base legend size in keyboard units.
 const angle = Math.PI / 12;
 const cos = Math.cos(angle);
 const sin = Math.sin(angle);
@@ -29,6 +29,21 @@ const bands = [
   { name: "Space", x: 0, y: 3, w: 0.9, h: 0.9, angle: 0 },
   { name: "Backspace", x: 1, y: 3, w: 0.9, h: 0.9, angle: 0 },
 ];
+
+function occupiedRasterHeight(
+  top: number,
+  bottom: number,
+  angle: number,
+  scale: number,
+  dpr: number,
+) {
+  if (bottom < top) return 0;
+  // Project the square raster pixel onto local y: add one projected half
+  // pixel at each end of the center-to-center span, in keyboard units.
+  const pixelHeight =
+    (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle))) / (scale * dpr);
+  return bottom - top + pixelHeight;
+}
 
 async function paintedBands(host: Locator) {
   const { width: cssWidth, height: cssHeight } = (await host.boundingBox())!;
@@ -113,13 +128,16 @@ async function paintedBands(host: Locator) {
             if (Math.abs(u) >= band.w / 2 + em || Math.abs(v) >= band.h / 2)
               continue;
             const line = ink[j]!;
+            // For unrotated lines, keep horizontal edges in raster pixels
+            // until subtraction. An exact one-pixel difference stays exact.
+            const horizontal = band.angle === 0 ? col + 0.5 : u * scale * dpr;
             if (revealed) {
-              line.referenceLeft = Math.min(line.referenceLeft, u * scale);
-              line.referenceRight = Math.max(line.referenceRight, u * scale);
+              line.referenceLeft = Math.min(line.referenceLeft, horizontal);
+              line.referenceRight = Math.max(line.referenceRight, horizontal);
             }
             if (painted) {
-              line.left = Math.min(line.left, u * scale);
-              line.right = Math.max(line.right, u * scale);
+              line.left = Math.min(line.left, horizontal);
+              line.right = Math.max(line.right, horizontal);
               line.top = Math.min(line.top, v);
               line.bottom = Math.max(line.bottom, v);
               line.center ||= Math.abs(v) < em / 4;
@@ -127,7 +145,24 @@ async function paintedBands(host: Locator) {
           }
         }
       }
-      return { ink, scale };
+      return {
+        ink: ink.map(
+          ({ left, right, referenceLeft, referenceRight, ...line }, i) => {
+            const band = bands[i]!;
+            const anchor =
+              band.angle === 0 ? width / 2 + (band.x - cx) * scale * dpr : 0;
+            return {
+              ...line,
+              angle: band.angle,
+              leftLoss: (left - referenceLeft) / dpr,
+              rightLoss: (referenceRight - right) / dpr,
+              centerOffset: ((left + right) / 2 - anchor) / dpr,
+            };
+          },
+        ),
+        scale,
+        dpr,
+      };
     },
     {
       visible: visible.toString("base64"),
@@ -144,6 +179,77 @@ async function paintedBands(host: Locator) {
     },
   );
 }
+
+async function expectAlignedBands(page: Page) {
+  const svg = await paintedBands(page.locator("#svg-view"));
+  const html = await paintedBands(page.locator("#html-view"));
+  for (const [view, result] of [
+    ["svg", svg],
+    ["html", html],
+  ] as const) {
+    for (const {
+      name,
+      top,
+      bottom,
+      angle,
+      center,
+      leftLoss,
+      rightLoss,
+      centerOffset,
+    } of result.ink) {
+      const label = `${view} ${name}`;
+      expect.soft(center, `${label} ink near the center`).toBe(true);
+      expect.soft(top, `${label} ink above the center`).toBeLessThan(0);
+      expect.soft(bottom, `${label} ink below the center`).toBeGreaterThan(0);
+      expect
+        .soft(
+          occupiedRasterHeight(top, bottom, angle, result.scale, result.dpr),
+          `${label} visible glyph height`,
+        )
+        .toBeGreaterThan(em / 2);
+      if (name === "Ctrl" || name === "Backspace") {
+        expect
+          .soft(leftLoss, `${label} ink lost on the left (CSS px)`)
+          .toBeLessThanOrEqual(1);
+        expect
+          .soft(rightLoss, `${label} ink lost on the right (CSS px)`)
+          .toBeLessThanOrEqual(1);
+        expect
+          .soft(
+            Math.abs(centerOffset),
+            `${label} horizontal ink center (CSS px from anchor)`,
+          )
+          .toBeLessThanOrEqual(1.5);
+      }
+    }
+  }
+  for (const [index, line] of svg.ink.entries()) {
+    const peer = html.ink[index]!;
+    const svgCenter = ((line.top + line.bottom) / 2) * svg.scale;
+    const htmlCenter = ((peer.top + peer.bottom) / 2) * html.scale;
+    expect
+      .soft(
+        Math.abs(svgCenter - htmlCenter),
+        `${line.name} vertical ink offset between views (CSS px)`,
+      )
+      .toBeLessThanOrEqual(1.5);
+  }
+}
+
+test("occupiedRasterHeight includes the footprint of the outer pixels", () => {
+  // Twelve occupied rows at the phone fit, with eleven center intervals.
+  const scale = 210 / 3.8;
+  const outerCenter = 5.5 / (scale * 2);
+  expect(
+    occupiedRasterHeight(-outerCenter, outerCenter, 0, scale, 2),
+  ).toBeCloseTo((12 * 3.8) / 420, 12);
+  expect(occupiedRasterHeight(0, 0, 0, 50, 1)).toBeCloseTo(0.02, 12);
+  expect(occupiedRasterHeight(0, 0, -Math.PI / 4, 50, 2)).toBeCloseTo(
+    Math.SQRT2 / 100,
+    12,
+  );
+  expect(occupiedRasterHeight(Infinity, -Infinity, 0, 50, 2)).toBe(0);
+});
 
 for (const width of [1280, 375]) {
   test.describe(`${width}px`, () => {
@@ -165,64 +271,19 @@ for (const width of [1280, 375]) {
             await page.addStyleTag({
               content: "body { text-rendering: geometricPrecision }",
             });
-          const svg = await paintedBands(page.locator("#svg-view"));
-          const html = await paintedBands(page.locator("#html-view"));
-          for (const [view, result] of [
-            ["svg", svg],
-            ["html", html],
-          ] as const) {
-            for (const {
-              name,
-              top,
-              bottom,
-              center,
-              left,
-              right,
-              referenceLeft,
-              referenceRight,
-            } of result.ink) {
-              const label = `${view} ${name}`;
-              expect.soft(center, `${label} ink near the center`).toBe(true);
-              expect.soft(top, `${label} ink above the center`).toBeLessThan(0);
-              expect
-                .soft(bottom, `${label} ink below the center`)
-                .toBeGreaterThan(0);
-              expect
-                .soft(bottom - top, `${label} visible glyph height`)
-                .toBeGreaterThan(em / 2);
-              if (name === "Ctrl" || name === "Backspace") {
-                expect
-                  .soft(
-                    left - referenceLeft,
-                    `${label} ink lost on the left (CSS px)`,
-                  )
-                  .toBeLessThanOrEqual(1);
-                expect
-                  .soft(
-                    referenceRight - right,
-                    `${label} ink lost on the right (CSS px)`,
-                  )
-                  .toBeLessThanOrEqual(1);
-                expect
-                  .soft(
-                    Math.abs((left + right) / 2),
-                    `${label} horizontal ink center (CSS px from anchor)`,
-                  )
-                  .toBeLessThanOrEqual(1.5);
-              }
-            }
-          }
-          for (const [index, line] of svg.ink.entries()) {
-            const peer = html.ink[index]!;
-            const svgCenter = ((line.top + line.bottom) / 2) * svg.scale;
-            const htmlCenter = ((peer.top + peer.bottom) / 2) * html.scale;
-            expect
-              .soft(
-                Math.abs(svgCenter - htmlCenter),
-                `${line.name} vertical ink offset between views (CSS px)`,
-              )
-              .toBeLessThanOrEqual(1.5);
-          }
+          await expectAlignedBands(page);
+        });
+      }
+    });
+
+    test("Flat Base Split legends stay fitted and aligned in light and dark", async ({
+      page,
+    }) => {
+      await page.goto("http://127.0.0.1:4174/appearance/themes/");
+      for (const mode of ["light", "dark"]) {
+        await test.step(mode, async () => {
+          await page.locator("#mode").selectOption(mode);
+          await expectAlignedBands(page);
         });
       }
     });

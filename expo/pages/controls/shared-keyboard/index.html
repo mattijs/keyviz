@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share a keyboard across controls · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
+  <link rel="stylesheet" href="../../lib/controls.css">
+  <style>
+    .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+    .sidebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem 1.25rem; }
+    .keyboard { width: 100%; height: clamp(220px, 28vw, 320px); }
+    #svg-view { height: clamp(330px, 39vw, 430px); }
+    #sidebar-selector { --keyviz-control-bg: #fff2d4; --keyviz-control-fg: #442707; --keyviz-control-border: #895426; --keyviz-control-focus: #a03c00; }
+    #page-controls { margin-block: 1rem; }
+    #page-controls > * + * { margin-block-start: .75rem; }
+    #layer-log { padding-inline-start: 1.5em; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/controls": "../../lib/controls.js",
+      "keyviz/viewer": "../../lib/viewer.js",
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Controls</p>
+    <h1>Share a keyboard across controls</h1>
+    <p>The SVG viewer’s controls, the standalone sidebar selectors and the page’s own inputs all use one keyboard. Start on Base, choose Navigation in any selector, and watch Q become Home in both views. Each effective layer change adds one log entry; repeating the same choice adds none.</p>
+    <div class="views">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG viewer</h2>
+        <div id="svg-view" class="keyboard"></div>
+      </section>
+      <section class="panel" aria-labelledby="html-title">
+        <h2 id="html-title">Attached HTML view</h2>
+        <div id="html-view" class="keyboard"></div>
+      </section>
+    </div>
+    <p>The SVG viewer marks the physical spacebar in blue. The attached HTML board marks Enter in amber on Base; that mark disappears on Navigation. Press Space on a focused key in each view: selection is shared, but the focus ring and the held edge paint are local.</p>
+    <aside class="panel" aria-labelledby="sidebar-title">
+      <h2 id="sidebar-title">Standalone controls</h2>
+      <div class="sidebar">
+        <div id="sidebar-selector"></div>
+        <div id="radio-selector"></div>
+      </div>
+      <p>Only the sidebar select gets the amber field and focus ring. The button-style radios use the same layers. Try arrow keys with focus on a checked radio.</p>
+    </aside>
+    <form id="page-controls" class="panel" aria-labelledby="page-title">
+      <h2 id="page-title">Page-owned controls</h2>
+      <div class="actions pickers">
+        <div><label for="host-layer">Page layer</label><select id="host-layer" disabled></select></div>
+      </div>
+      <div class="actions" role="group" aria-label="Page layer commands">
+        <button type="button" id="previous" disabled>Previous layer</button>
+        <button type="button" id="next" disabled>Next layer</button>
+        <button type="button" id="repeat" disabled>Repeat current layer</button>
+      </div>
+      <div class="actions" role="group" aria-label="Keymap changes">
+        <button type="button" id="reverse" disabled>Reverse layer order</button>
+        <button type="button" id="rename" disabled>Rename Navigation</button>
+        <button type="button" id="remove-active" disabled>Remove active layer</button>
+        <button type="button" id="remove-map" disabled>Remove map</button>
+        <button type="button" id="single" disabled>Install single layer</button>
+        <button type="button" id="restore" disabled>Restore map</button>
+        <button type="button" id="invalid" disabled>Try duplicate binding</button>
+      </div>
+      <div class="actions" role="group" aria-label="Theme changes and reset">
+        <button type="button" id="edit-theme" disabled>Edit Lagoon under the same ID</button>
+        <button type="button" id="external-theme" disabled>Use unlisted Orchid theme</button>
+        <button type="button" id="reset" disabled>Reset</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </form>
+    <section class="panel" aria-labelledby="status-title">
+      <h2 id="status-title">Shared state</h2>
+      <p id="configuration" role="status">Loading the keyboard…</p>
+      <p id="layer-count" role="status"></p>
+      <ol id="layer-log" aria-label="Most recent effective layer changes"></ol>
+    </section>
+    <p>Use the viewer’s theme and mode controls or set a theme from the page. System follows the browser’s preference without changing the page theme. Reset restores the map, Default theme, System and Base, clears selection and resets the log.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#controls">Topic index</a>
+      <a href="../../keymaps/layer-switching/">Switch layers with host controls</a>
+      <a href="../../appearance/themes/">Compare independent appearances</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/15-controls.md">Controls contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

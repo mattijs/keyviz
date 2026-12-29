@@ -1,16 +1,19 @@
 # 16 — Appearance, themes and color mode
 
-**Planned 0.1 contract · R16 · M2–M3 and M6.** A page can switch from
-light to dark while a keyboard keeps its keycap colors. The same theme
-can be drawn flat or with depth, by any backend. See
-[ADR-0016](adr/0016-appearance.md) and [controls](15-controls.md).
+**R16 · M2–M3 and M6.** A page can switch from light to dark while a
+keyboard keeps its theme. Both DOM renderers draw flat keys. Try the
+[appearance example](17-expo.md#worked-appearance-example) using host-owned
+controls or the [mixed controls example](m3c.md#review-in-expo)
+with the browser preference bridge. Export behavior is planned separately.
+See [ADR-0016](adr/0016-appearance.md) for palette and mode resolution,
+[ADR-0029](adr/0029-flat-appearance.md) for the flat-only correction,
+and [controls](15-controls.md) for browser integration.
 
 ## Inputs and defaults
 
 | Axis | Owner | Default | Changes |
 | --- | --- | --- | --- |
 | Renderer | Mounted view | Caller chooses | SVG, HTML/CSS or Canvas drawing technology |
-| Style | Controller or compilation input | `flat` | Face inset, bevel and decoration |
 | Theme | Controller or compilation input | `themes.default` | Semantic colors, typography and spacing |
 | Color mode | Controller or compilation input | `light` | Selects light or dark palette. `system` follows browser preference when connected |
 | Per-key overrides | Consumer | Empty | Scoped role and optional paint hints |
@@ -31,7 +34,7 @@ interface Palette {
 }
 interface Metrics {
   inset: number; radius: number; strokeWidth: number;
-  legendPadding: number; fontSize: number; bevel: number;
+  legendPadding: number; fontSize: number;
 }
 interface Theme {
   id: Id;
@@ -45,7 +48,6 @@ interface KeyOverride {
 }
 interface Appearance {
   theme: Theme;
-  style: 'flat' | 'keycap';
   colorMode: ColorMode;
   overrides: readonly KeyOverride[];
 }
@@ -56,18 +58,23 @@ type AppearanceSnapshot = Appearance & { resolvedColorMode: Mode };
 Both palettes are complete, even if they use the same colors. Require every
 role and the same set of named highlight styles in both modes, including
 `shortcut` and `secondary`. Reject missing fields, a legacy `shared` property,
-or incomplete swatches. Use own properties for style lookup. Metrics remain
-optional and use the reference measurements for omitted fields. Authors
+or incomplete swatches. Use own properties for highlight style lookup.
+Metrics are optional and use reference measurements for omitted fields. Authors
 can reuse ordinary objects or spread a default palette when creating a theme.
 
 The public input accepts data only. Validate all supplied branches, including
-the inactive palette. Normalize hex case for equality. Reject unknown style,
-mode, role, invalid colors, duplicate or unknown override targets and nonfinite
-metrics with `INVALID_APPEARANCE` and a path. Reject negative metrics and zero
-font size. Cap each metric at 1u by validation. Clone caller data. Supplying a
+the inactive palette. Normalize hex case for equality. Reject unknown fields,
+modes and roles, invalid colors, duplicate or unknown override targets and
+nonfinite metrics with `INVALID_APPEARANCE` and a path. Reject negative metrics
+and zero font size. Cap each metric at 1u by validation. Clone caller data. Supplying a
 theme replaces the previous theme, never merging two named themes. An overrides
 array replaces the old array, with `[]` clearing it. Omitted top-level appearance
 fields retain their values during updates.
+
+Remove the old `style` option and any `metrics.bevel` from caller data,
+including saved appearance. They are rejected at `/appearance/style` and
+`/appearance/theme/metrics/bevel`, respectively. An invalid configuration
+patch commits nothing. Remove calls to `setStyle`; no replacement is needed.
 
 ## Pure resolution
 
@@ -84,10 +91,11 @@ fields retain their values during updates.
 4. Apply the winning [highlight](06-scene.md#highlights-and-binding-queries)
    swatch to fill, all legend text and stroke. Keep the group marker inside
    the outline. Check contrast with the final colors.
-5. Apply state indicators last. Hover strengthens the inner edge, press lowers
-   the face within its outline, selection adds an inset mark and focus adds a
+5. Apply state indicators last. Hover and press strengthen the inner edge
+   without moving the face. Selection adds an inset mark and focus adds a
    distinct ring. Preserve simultaneous selection and focus. Provide a contrasting
-   backing for the ring on conflicting fills. Respect forced colors in DOM views.
+   backing for the ring on conflicting fills. See [DOM appearance](07-renderers.md#dom-appearance)
+   for edge, press and forced-colors behavior.
 6. Compile concrete paint and local text boxes once. Renderers use resolved
    values. Appearance may affect visual padding, never the physical outline,
    source IDs, address resolution or the picking region. Controls use the
@@ -119,18 +127,15 @@ Default highlight swatches use fill / text / stroke order.
 ### Reference measurements
 
 All distances are in u. Start with inset 0.035 per edge, radius 0.07,
-stroke width 0.02, legend padding 0.06, font size 0.20 and bevel 0.055.
+stroke width 0.02, legend padding 0.06 and font size 0.20.
 Use system sans-serif with a pinned local test font in visual tests.
-Flat style uses zero bevel. Keycap style shows a lower edge and raised face
-on rectangles and circles. Use a flat, continuous contour on irregular shapes
-with zero radius, inset and bevel until offsets are proven. Keep all decoration
-inside the outline in 0.1.
-Clamp inset, stroke, padding and bevel to available space so sizes never go
-negative. Clamp radius to half the smaller remaining face dimension.
-A 1u square at default flat settings has a 0.93u face and a 0.81u inner
+Use a continuous contour with zero radius and inset on irregular shapes.
+Clamp inset, stroke and padding to available space so sizes never go negative.
+Clamp radius to half the smaller remaining face dimension.
+A 1u square at default settings has a 0.93u face and a 0.81u inner
 legend region before slot allocation. Physical hit width remains 1u.
 
-## Browser preference and updates
+## Appearance updates
 
 ```ts
 import { themes } from 'keyviz/core';
@@ -145,19 +150,25 @@ const ocean = {
 };
 const keyboard = createKeyboard({
   layout, keymap, layer: 'base',
-  appearance: { theme: ocean, style: 'keycap', colorMode: 'light' }
+  appearance: { theme: ocean, colorMode: 'light' }
 });
 keyboard.setColorMode('dark');  // alpha stays blue
-keyboard.setStyle('flat');      // palette stays unchanged
 keyboard.setTheme(themes.default);
 keyboard.configure({ layer: 'nav', appearance: { theme: ocean, colorMode: 'system' } });
 ```
 
-- The pure core accepts `systemMode?: Mode` at creation or compilation.
-  The browser viewer calls `connectSystemColorMode(keyboard)` before mounting.
-  Composed consumers can call that same helper, or feed
-  `keyboard.setSystemMode('dark')` themselves. Use one preference source per
-  controller. No implicit global listeners in core, renderers or controls.
+The pure core accepts `systemMode?: Mode` at creation or compilation, and
+hosts can feed `keyboard.setSystemMode('dark')` themselves. Changing a
+controller's appearance updates its attached views, without setting page
+classes or remounting keys. Changing an independent keyboard requires a
+separate host command.
+
+### Browser preference and planned export behavior
+
+- The browser viewer calls `connectSystemColorMode(keyboard)` before
+  mounting its renderer. Composed consumers can call the same helper.
+  Use one preference source per controller. No implicit global listeners in
+  core, renderers or controls.
 - The helper samples `matchMedia('(prefers-color-scheme: dark)')` and follows
   changes, falling back to light when unavailable. Retain the latest signal
   even during explicit mode. A signal with no effect on resolved appearance
@@ -167,7 +178,7 @@ keyboard.configure({ layer: 'nav', appearance: { theme: ocean, colorMode: 'syste
   and retains the last signal. Controller disposal also releases the connection.
   Repeated connections for one keyboard share a listener until the last
   disconnect. Keyviz never writes storage, cookies or page theme classes.
-- Exports capture the resolved palette and style at invocation. An explicit
+- Exports capture the resolved appearance at invocation. An explicit
   export background, including null, wins over the captured background. The
   export must not re-query system settings, depend on host CSS or mutate the
   live appearance. See [export contract](08-api.md#export-convenience).
@@ -175,7 +186,7 @@ keyboard.configure({ layer: 'nav', appearance: { theme: ocean, colorMode: 'syste
 ## Visual review before baselines
 
 At M3 inspect Zoom65, Prophet and Sonsei at 375 and 1280 CSS px. Include
-flat plus keycap, light plus dark, focus with selection, long legends, knob,
+flat keys in light and dark, focus with selection, long legends, knob,
 blocked positions and overlapping thumbs. Inspect the dense layout at 200%
 zoom. Require legible text, no seams, distinguishable active state, no clipped
 ring and usable local scrolling. Target [4.5:1 contrast for ordinary meaningful

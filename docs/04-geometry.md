@@ -52,11 +52,10 @@ leaves seams. For stepped caps, distinguish physical outline from optional
 theme's cap-face decorations. Path generation (SVG d, CSS clip-path polygon,
 Canvas path) is serialization from common outlines, not source geometry.
 
-For v1 theme inset on regular rectangles and circles: clamp corner radii and
-insets relative to dimensions. For concave shape bevels, use flat fill/stroke
-until offset geometry is validated. If HTML needs its polygon shape and cannot
-faithfully round a concave corner, document a sharp-corner appearance difference;
-physical bounds and hit region must still match.
+Clamp theme corner radii and insets to the dimensions of rectangles and
+circles. Paint polygons, including concave shapes, along their continuous
+outline without rounding or inset. Physical bounds and hit regions do not
+change with the theme.
 
 ## Outline validation
 

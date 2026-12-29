@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M3a — independent SVG and HTML renderers
+**Current checkpoint** · M3c — managed controller, appearance and composable controls
 
-**Status** · [PR #6](https://github.com/mattijs/keyviz/pull/6) · M3a approved by the maintainer at `cc57cfd`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · Maintainer approved M3c including M3b and ADRs 0029–0030 at `6c9175b`. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M3c, starting with M3b controller work after the M3a merge and post-merge checks.
+**Next checkpoint** · M3v prepared, not started. Wait for an explicit start instruction.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -25,7 +25,7 @@ milestone checklists. E means Expo and C means catalog.
 | M1 | M1a–M1f, E1, finish C0 | Do compact and native layouts agree, and do maps, layers and variants validate? | Approved |
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Approved |
-| M3c | M3b, M3c | Can built-in and external controls share state, appearance and focus correctly? | Pending |
+| M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Approved |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
@@ -253,6 +253,29 @@ Branch `m3a-dom-renderers` · R03 and incremental R17 · [Review checklist](docs
 - [x] Independent verification at `d18fe97` · Separate clean worktrees on Node 24.24.0 and 26.15.0 with npm 11.21.3 passed privacy, offline ci, lint, typecheck, 297 unit tests, build, fixture verification, 5 site checks and 27 Chromium tests each. Includes 0.5 CSS px projected landmarks and an isolated offline tarball with TypeScript, Node and unbundled browser ESM/CSS checks. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52146295557).
 - [x] Coordinator browser review · At 375 and 1280 CSS px in both Expo and standalone, checked independently projected lip/notch and knob points, Tab, Space, Enter, shared selection, Navigation, Split and double Reset. Inspected the corrected contour at both widths. Mobile emulation only, not a physical phone.
 - **Maintainer review** · Approved on [PR #6](https://github.com/mattijs/keyviz/pull/6) at `cc57cfd` after both legend corrections. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52169268397). No new ADR. Visual baselines remain a separate M3d decision.
+
+## M3c handoff
+
+Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) implements one assignment at a time.
+
+- [x] P3.3 · R04/R08 · Controller and browser attachment, C06. Independently passed lint, types, 302 unit, 36 Chromium and 15 cross-engine attach checks. At `/keymaps/layer-switching/` and standalone, Space selected in both views without focus transfer, Home → Top edit, rollback, Escape and reset passed at 375/1280.
+- [x] P3.4 · R16 · Scoped styles, flat irregular fallback. Independent lint, types, 302 unit, 44 Chromium, 24 cross-engine checks passed. `/appearance/themes/` and standalone at 375/1280: Lagoon, Keycap, role change, selection, invalid rollback, both dark, independent layers and reset passed.
+- [x] P3.6 · R15/R16 · Viewer, controls and preference bridge, C01–C05. Sol fixed toolbar wrapping and native form reset after resuming the interrupted assignment. Independent walkthrough at `/controls/shared-keyboard/` and standalone (375/1280) confirmed one layer change per action, zero on repeat, reorder, removal, invalid rollback, same-ID and unlisted themes, latest system mode, retained selection and double reset. Rechecked both other routes and standalone versions at both widths.
+- [x] Independent checks at `2e1dd6b` · Clean Node 24.24.0 and 26.15.0, npm 11.21.3: privacy, offline ci, lint, types, 304 unit, build, fixtures, 5 site checks and 52 Chromium tests each including packed ESM, CSS and consumer declarations. 57 focused checks across Chromium, Firefox and WebKit. [Implementation CI](https://github.com/mattijs/keyviz/actions/runs/52366649766) passed after correcting the painted height check to count complete raster pixels, not center intervals. No threshold or fixture change. Phone emulation only; no physical devices or assistive technology. See the [walkthrough](docs/m3c.md#review-in-expo).
+- [x] Review correction P3.4 · Sol high: flat only, no public style selector (ADR-0029). Removed only obsolete bevel from exact paint expectation. Independent lint, types, 306 unit, build, fixtures, 52 Chromium tests passed. Both appearance and mixed controls pages and standalone at 375/1280: role, theme, rollback, mode, shared layer and reset passed.
+- [x] Review correction P3.3 · Sol high: local focus, hover, press and highlights; shared selection and configuration (ADR-0030). Attachment and mounted viewer own setPressed and setHighlights.
+- [x] Independent retest at `eea00d0` · [Linux CI passed](https://github.com/mattijs/keyviz/actions/runs/52551947950). Clean Node 24 and 26: privacy, offline install, lint, types, build, fixtures, 5 site checks, 308 unit and 55 Chromium including packed consumer each. 66 focused Chromium/Firefox/WebKit passes. All three Expo routes above and standalone at 375/1280 passed; pixel comparisons on layer switching in both directions confirmed local focus, hold and highlight changes with identical sibling paint and unchanged revision, then shared selection on release. No hardware or assistive technology checks.
+- **Maintainer review** · Approved 2026-12-29 at `6c9175b` after both corrections, including ADR-0029 and ADR-0030. [Final technical CI](https://github.com/mattijs/keyviz/actions/runs/52552604613).
+
+## M3v handoff · prepared, not started
+
+**Hold** · Wait for the maintainer to start M3v. No branch, PR or assignment yet.
+
+- **Scope** · [P3.7 · R18/R19](docs/12-roadmap.md) only. Build on the existing viewport and highlight rules and [view-local state](docs/adr/0030-view-local-state.md). Leave F34, visual baseline approval and catalog work for later checkpoints.
+- **First step when authorized** · Verify merged main and open PRs, review the viewport and highlight contracts and F28–F32, then create one checkpoint branch and draft PR before assigning Sol.
+- [ ] Exercise SVG and HTML overview/detail views: zoom, pan, fit, crop, isolate and reset one without changing the sibling. Hidden keys must not receive Tab focus or pointer input.
+- [ ] In Expo, demonstrate independent highlights and accessible descriptions. Change layers: query matches update while physical marks and unrelated selection persist.
+- [ ] Independently verify applicable F20–F32 checks, browser behavior, packed consumer and CI; stop for [M3v review](docs/18-review-checkpoints.md).
 
 ## Handoff template
 

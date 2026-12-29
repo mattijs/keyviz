@@ -35,8 +35,8 @@ The two backends use independent drawing technology and share scene geometry,
 input and lifecycle rules. Their strokes can look different, but each follows
 both edges of the ISO Enter notch in the normal, selected and focused states.
 See the [renderer contract](07-renderers.md) and
-[API](08-api.md#renderer-interface). Managed state, viewport commands, keycap
-styling and export are not part of M3a.
+[API](08-api.md#renderer-interface). Managed state, viewport commands, themed
+appearance and export are not part of M3a.
 
 ## Review in Expo
 

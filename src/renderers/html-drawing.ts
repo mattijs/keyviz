@@ -2,6 +2,7 @@ import type { Matrix } from "../geometry/affine.js";
 import { elementBounds } from "../geometry/bounds.js";
 import type { Point, Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
+import { faceAppearance, focusBacking } from "./face-appearance.js";
 import { createLegendMetrics, styleLegendText } from "./legend-metrics.js";
 
 // Lay out in a larger CSS coordinate system to avoid subpixel layout
@@ -46,10 +47,11 @@ export interface HtmlKey extends DomKey {
   readonly control: HTMLElement;
   readonly face: HTMLSpanElement;
   readonly ring: HTMLSpanElement;
+  readonly ringBacking: HTMLSpanElement;
 }
 
 function drawHtmlKey(
-  { slot, control, face, ring, element }: HtmlKey,
+  { slot, control, face, ring, ringBacking, element }: HtmlKey,
   legends: ReturnType<typeof createLegendMetrics>,
 ) {
   const { outline, paint } = element;
@@ -65,6 +67,7 @@ function drawHtmlKey(
   const bounds = { x: minX, y: minY, w, h };
   place(control, bounds);
   place(ring, bounds);
+  place(ringBacking, bounds);
   control.style.clipPath =
     outline.type === "circle"
       ? "circle(50%)"
@@ -76,24 +79,27 @@ function drawHtmlKey(
   place(face, { x: inset, y: inset, w: w - 2 * inset, h: h - 2 * inset });
   face.style.borderRadius =
     outline.type === "circle" ? "50%" : px(paint.radius);
-  ring.style.borderRadius = outline.type === "circle" ? "50%" : "";
-  face.style.backgroundColor = paint.fill;
-  face.style.setProperty(
-    "--keyviz-html-stroke",
-    element.selected ? paint.selected : paint.stroke,
+  ring.style.borderRadius = ringBacking.style.borderRadius =
+    outline.type === "circle" ? "50%" : "";
+  const { edgeColor, edgeWidth } = faceAppearance(
+    element,
+    Math.max(0, Math.min(w, h) - 2 * inset),
   );
-  face.style.setProperty(
-    "--keyviz-html-stroke-width",
-    px(
-      element.selected ? Math.max(paint.strokeWidth, 0.04) : paint.strokeWidth,
-    ),
-  );
+  face.toggleAttribute("data-selected", element.selected);
+  face.style.setProperty("--keyviz-html-fill", paint.fill);
+  face.style.setProperty("--keyviz-html-stroke", edgeColor);
+  face.style.setProperty("--keyviz-html-stroke-width", px(edgeWidth));
   ring.style.setProperty("--keyviz-html-focus", paint.focus);
+  ringBacking.style.setProperty(
+    "--keyviz-html-focus",
+    focusBacking(paint.focus),
+  );
 
   const edges = polygon
     ? createPolygonEdges(face.ownerDocument, outline.points, bounds)
     : [];
   ring.replaceChildren(...edges.map((edge) => edge.cloneNode()));
+  ringBacking.replaceChildren(...edges.map((edge) => edge.cloneNode()));
   face.replaceChildren(
     ...edges,
     ...element.legends.map((legend) => {
@@ -144,15 +150,19 @@ export function createHtmlView(document: Document): DomView<HtmlKey> {
       ring.className = "keyviz-html-focus";
       ring.dataset.part = "focus";
       ring.setAttribute("aria-hidden", "true");
-      slot.append(control, ring);
-      return { slot, control, face, ring, element };
+      const ringBacking = ring.cloneNode() as HTMLSpanElement;
+      ringBacking.dataset.part = "focus-backing";
+      // Keep the ring behind the face so it cannot cover the selected edge.
+      slot.append(ringBacking, ring, control);
+      return { slot, control, face, ring, ringBacking, element };
     },
     drawScene: legends.measure,
     drawKey(node) {
       drawHtmlKey(node, legends);
     },
-    setFocus({ ring, element }, focused) {
-      ring.style.visibility = focused || element.focused ? "visible" : "hidden";
+    setFocus({ ring, ringBacking, element }, focused) {
+      ring.style.visibility = ringBacking.style.visibility =
+        focused || element.focused ? "visible" : "hidden";
     },
     fit(projection) {
       board.style.visibility = projection ? "" : "hidden";

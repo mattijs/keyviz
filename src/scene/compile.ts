@@ -130,7 +130,6 @@ export function compileScene(input: SceneInput): Scene {
       element.outline,
       palette,
       metrics,
-      appearance.style,
       override,
     );
     const paint = swatch ? { ...basePaint, ...swatch } : basePaint;

@@ -96,7 +96,7 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0013 | [Build HTML early and ship Canvas before the initial release](0013-prove-multiple-backends-early.md) | accepted |
 | ADR-0014 | [Prioritize physical geometry imports over full logical save formats](0014-geometry-import-first.md) | superseded |
 | ADR-0015 | [Compose optional controls over a public controller](0015-composable-controls.md) | accepted |
-| ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | accepted |
+| ADR-0016 | [Separate renderer, style, theme and color mode](0016-appearance.md) | superseded |
 | ADR-0017 | [Preserve key bindings across physical layout changes](0017-binding-resolution.md) | accepted |
 | ADR-0018 | [Require one simple physical contour per element in v1](0018-single-contour.md) | accepted |
 | ADR-0019 | [Enforce private local packaging](0019-private-package.md) | accepted |
@@ -109,6 +109,10 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0026 | [Generate native types and standalone validators from JSON Schema](0026-schema-generation.md) | accepted |
 | ADR-0027 | [Expand compact layouts into native documents](0027-compact-authoring.md) | accepted |
 | ADR-0028 | [Trace rectangle union contours with the model's edge grid](0028-rectangle-union-tracing.md) | accepted |
+| ADR-0029 | [Ship flat keys without a style selector](0029-flat-appearance.md) | accepted |
+| ADR-0030 | [Keep interaction and highlights local to each view](0030-view-local-state.md) | accepted |
+
+The maintainer accepted ADR-0029 and ADR-0030 in [PR #7](https://github.com/mattijs/keyviz/pull/7) on 2026-12-29. ADR-0029 replaces ADR-0016, retaining its palette and color mode rules.
 
 The maintainer accepted ADR-0024 through ADR-0027 in [PR #3](https://github.com/mattijs/keyviz/pull/3)
 on 2026-12-23. ADR-0024 supersedes ADR-0014.

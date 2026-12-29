@@ -162,7 +162,8 @@ the public browser build. Include Canvas display and explicit output at M6.
   current snapshots remain unchanged. No-op actions retain reference
   identity. Rejections throw the same code and path in both paths and
   produce zero controller notifications. A successful visible change emits
-  exactly once. Repeat with a highlight and a color mode change.
+  exactly once. Repeat with a view-local highlight and a shared color mode
+  change; changing highlights alone must not advance the revision.
 
 ## Compact input checks
 
@@ -253,8 +254,8 @@ in isolation from separate pointer and focus transitions.
 | C02 · M3 | Remove map, install single layer, restore multiple, reorder, rename and remove active ID | No phantom layer. Controls hidden below two, preserve ID when possible, otherwise first. Next and previous wrap. No duplicate listeners |
 | C03 · M3 | Host-only UI and a second independent board | No built-in toolbar or CSS required. Changing one never changes the other. An explicit page-wide mode switch preserves distinct palettes and selected layers |
 | C04 · M3 | System dark at mount, switch to explicit light, signal light then dark, return to system | Requested mode and resolved mode both observable. Ignore signals during explicit mode for rendering. Resolve latest dark immediately on return. Node fallback light. Last disconnect removes listener |
-| C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Switch style and change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. Invalid patch commits neither |
-| C06 · M3 | Keyboard activation, simultaneous press owners, cancel, detach one view and dispose twice | Enter/Space activates once. Remaining press persists until its own release. No mirrored focus theft, stale callbacks or host DOM removal |
+| C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. A patch with an obsolete style field or invalid palette commits neither |
+| C06 · M3 | Keyboard activation; local focus, hover and highlight paint; simultaneous holds, cancellation, rejected shared update and repeated teardown | Enter/Space activates once and shares selection when enabled. Only the actual focused key has a ring. Each press lasts until its last local owner lets go. No peer repaint or revision on local changes. A theme conflict preserves all drawings, focus and the snapshot. Teardown leaves no stale callbacks and preserves host DOM |
 | C07 · M5 | Named layout and option selectors beside host controls | Rebuild only affected options. Preserve valid choices on layer change. Incompatible map rejects layout change and restores control value. No stale focus or selection |
 | C08 · M6/M7 | Change theme, layer and OS mode during async PNG export, then dispose | Captured appearance in PNG and SVG, no controls or transient state. Static Canvas matches. Verify all three integrations from staged ESM without external traffic |
 
@@ -289,6 +290,10 @@ remount. The Expo check runs
 including source fidelity, shared selection, reset, and touch emulation.
 The [legend painting regression](../tests/browser/svg-legends.spec.ts) uses
 screenshots with legends shown, hidden and with the line clips disabled.
+Glyph height spans the outer edges of occupied raster pixels: it adds a
+projected half-pixel at each end of the pixel-center span in the legend's
+local vertical axis, using the line rotation, fit scale and screenshot DPR.
+Bounds and center checks still use the pixel centers.
 It compares the painted edges of Ctrl and Backspace to the same lines
 without their box clips, checks their horizontal alignment against the
 resolved centers, and directly compares vertical ink centers between SVG
@@ -304,19 +309,57 @@ npm run stage:expo
 npx playwright test --browser=all tests/browser/svg-legends.spec.ts
 ```
 
+P3.3 covers the DOM-free [controller contract](../tests/unit/controller.test.ts)
+and [C06 attachment](../tests/browser/viewer-attach.spec.ts) against the staged
+exports. The browser tests measure edge and fill paint and ring visibility
+in both directions, press ownership within and across views, cancellation
+and variant/layout removal. They also check layer-query membership, scoped
+Escape, clean export, atomic rollback for a conflicting local highlight,
+revision and repaint counts, and repeated detach/dispose.
+The [layer-switching walkthrough](17-expo.md#worked-example-and-acceptance-test)
+checks synchronized selection, visible and accessible live-edit labels, rollback
+and reset at 375px and 1280px, using the Expo shell and standalone source.
+
+P3.4 covers the renderer portion of C05 in
+[`dom-appearance.spec.ts`](../tests/browser/dom-appearance.spec.ts). It
+checks flat fill pixels on the rectangle, knob and continuous ISO contour,
+hover/press, selection and focus, forced colors, keyed node identity and
+physical picks in both modes. It also checks an external same-ID palette
+replacement, scoped overrides, a single layer/mode update and atomic rejection
+of an invalid inactive palette or obsolete style input. The
+[appearance walkthrough](17-expo.md#worked-appearance-example) exercises host
+controls, UI theme edits, reset, failure recovery and independent boards at
+both widths in the Expo shell and standalone. The legend painting regression
+also runs the flat Base Split ink checks at both widths in light and dark
+using the same assertions and tolerances. The host-only appearance walkthrough
+covers C03 without the controls stylesheet or a viewer toolbar.
+
+P3.6 covers mixed controls and viewer lifecycle in
+[`controls.spec.ts`](../tests/browser/controls.spec.ts): native radio arrows
+inside a form, focus fallback, literal names, scoped and forced colors,
+map replacement and rollback, system mode observation, live theme edits and
+viewer cleanup after a failed mount. A [DOM-free preference test](../tests/unit/system-color-mode.test.ts)
+asserts fallback light, reference counting and the last signal while an
+explicit mode is active. The [M3c walkthrough](m3c.md#review-in-expo) covers
+both renderers and all three control integrations in Expo and standalone.
+
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,
 and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
-The plain HTML page uses an import map resolved from the package exports.
-The check also verifies that core loads no DOM modules, that HTML works
-without loading SVG, and that the stylesheet does not affect host buttons.
+The plain HTML page uses an import map resolved from the package exports and
+first mounts HTML using `attach` without a toolbar or controls CSS. A second
+plain HTML page mounts a viewer and standalone selector with the optional
+stylesheet and verifies synchronized updates, scoped styles, distinct local
+highlights, native focus locality and disposal.
+Core and controller load no DOM modules, importing the viewer loads no
+backend or CSS, and each renderer is independent of the controls.
 
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document
   exact versions.
   Add manual iOS Safari and macOS desktop checks for touch, CSS clip-path,
   file import and Blob download. Legacy IE is outside the support target.
-- Screenshots: flat and keycap modes, dark/light, phone (~375 CSS px), desktop
+- Screenshots: flat keys in dark/light, phone (~375 CSS px), desktop
   (~1280 CSS px), DPR 1/2, active selection, encoder and rotated board. Keep
   fixture, browser, viewport and font pinned; screenshot threshold small and
   review every intentional update.

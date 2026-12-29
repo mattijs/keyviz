@@ -3,7 +3,11 @@
 **R17 · E0–E7.** The [local preview](../expo/README.md#local-preview)
 includes the topic index, `/layouts/compact/` (R01, R10, R17) and
 `/keymaps/split-space/` (R01, R04, R10, R15, R17). Both E1 pages show
-structured output. The visual controls example follows in E3.
+structured output. The [layer switching example](#worked-example-and-acceptance-test)
+adds synchronized interactive views and host controls in P3.3. The
+[appearance example](#worked-appearance-example) demonstrates flat drawing
+and scoped theme changes in P3.4. The [shared controls example](m3c.md#review-in-expo)
+adds an opt-in viewer, standalone controls and system color mode in P3.6.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -75,7 +79,7 @@ targets. A single working page can cover several related rows or actions.
 | Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
 | Renderers | Mount the same scene, resize and activate keys. Start with SVG, add independent HTML, then compare static Canvas | P3.1, P3.2, E6 |
 | Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
-| Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
+| Appearance | Change palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
 | Viewports | Show overview and detail. Zoom at a point, pan, fit, crop, isolate and reset without changing the other view | E2 math, E3 DOM, E6 Canvas |
 | Highlights | Query an action or name several physical keys. Change palette, layer and selection independently | E2 matches, E3 DOM, E6 output |
 | Controlled use | Replay the same actions with a host store and the optional controller | E2 pure, E3 comparison |
@@ -102,8 +106,8 @@ example without duplicating its implementation.
 | Showcase | Observable result | Stage |
 | --- | --- | --- |
 | Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
-| Composable controls | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
-| Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
+| [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
+| Theme studio | Edit a palette, inspect the live colors, copy theme JSON and reset | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
 | Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
@@ -123,7 +127,8 @@ inventory. Stage real code for every step and preserve reset behavior.
 | `/views/overview-detail/` | R18 · E3/E6 | Select split, zoom one view to 2×, pan, isolate and fit the two space keys. Crop and reset. The sibling view keeps its position and every visible hit agrees across backends |
 | `/interaction/highlights/` | R19 · E3/E6 | Show the example chord and Enter query. Change Base to Navigation. Only the query drops out. Switch dark/light and confirm selection and focus still show. Compare marked and clean output |
 | `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
-| `/appearance/themes/` | R16 · E3 | Edit complete light and dark palettes. Submit an incomplete inactive palette and check rollback. Restore defaults and switch modes |
+| `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
+| `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported
@@ -132,26 +137,50 @@ catalog link. Keep editor workflows out of the 0.1 inventory.
 
 ## Worked example and acceptance test
 
-**Route** `/keymaps/layer-switching/` · **Requirements** R04, R15, R17 · **Stage** E3.
-Use the [paired layout](examples/layout.json), [keymap](examples/keymap.json)
-and [independent expectations](examples/expectations.json). Start on Base
-with the single spacebar. Mount the built-in selector and a labeled host
-control bound to the same controller.
+**Route** `/keymaps/layer-switching/` · **Requirements** R04, R08, R17, R19 · **Stage** P3.3.
+The [standalone source](../expo/pages/keymaps/layer-switching/index.html) uses
+one controller, an ordinary host layer select and attached SVG and HTML views.
+It starts on Base using the [paired layout](examples/layout.json),
+[keymap](examples/keymap.json) and [independent expectations](examples/expectations.json).
 
 | Action | What the reader and browser test should observe |
 | --- | --- |
-| Open the route directly | Both controls show Base, four bodies are active and k1 shows Q with Ctrl |
-| Select Navigation using the host control | Both controls show Navigation, k1 shows Home, geometry stays fixed and there is one layer transition |
-| Replace the map with a copy adding `legends: [{ text: 'Top', anchor: 'center' }]` to the Home binding on Navigation | Both controls still show Navigation. The visible and accessible label updates to Top. Restore the original map and check Home |
-| Return to Base using the built-in selector | The host follows. Selecting Base again programmatically triggers no extra transition |
-| Choose split, then Navigation | Five active bodies. Left is transparent, right shows Delete. The configuration panel shows both choices |
-| Reset twice and repeat the first change | The original state returns each time. One subsequent change still produces only one transition |
+| Open the route directly | Base shows Q/Ctrl. SVG marks Enter in blue; only HTML marks the spacebar in amber |
+| Toggle **SVG highlight** and **HTML highlight** separately | Only the targeted view changes. The shared revision stays at zero |
+| Hover k1 and Tab to k1 in each view. Hold and release Space | The edge thickens on hover and thickens further on hold only in that view. Only the focused key has a ring. Nothing is shared until release, which selects k1 in both and reports one activation |
+| Choose Navigation | Both legends and accessible names change to Home; the select keeps focus. The SVG Enter mark disappears; the HTML physical mark stays |
+| Choose Change Home to Top | Both views show and announce Top. Selection persists and the edit button keeps focus |
+| Try invalid target, then Restore original map | `UNKNOWN_TARGET` does not alter the Top snapshot or revision; restoring changes both views back to Home |
+| Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset restores Base and both marks with no activation; the next activation counts once |
 
-At E3 the host can call `setChoice` directly for the spacebar. Add the
-standalone variant selector at E5. Use the public controller and
-[composable controls](15-controls.md).
-Verify the same behavior with keyboard input. The test should inspect visible
-output as well as controller state. Do not depend on internal renderer fields.
+Check the staged route and standalone source at desktop and phone widths.
+For the mixed integration, see the [M3c walkthrough](m3c.md#review-in-expo).
+The split example remains available in [the renderer walkthrough](m3a.md#review-in-expo).
+
+## Worked appearance example
+
+**Route** `/appearance/themes/` · **Requirements** R16, R17 · **Stage** P3.4.
+The [standalone source](../expo/pages/appearance/themes/index.html) uses two
+controllers: a synchronized SVG/HTML pair and an independent SVG keyboard.
+The page owns its controls and explicit mode changes; no library toolbar or
+system preference bridge is used. The layout and keymap are the same inputs
+as the layer example, with both space keys initially active.
+
+| Action | Expected result |
+| --- | --- |
+| Open at 1280 and 375 CSS px, then switch **Keyboard mode** to Dark and back to Light | Rectangles and the round knob stay flat, and the tilted ISO Enter keeps its continuous edge. Ctrl and Backspace stay fitted and centered in their existing slots in both modes and views. |
+| Focus the first key and press Space | Both views show selection; only the initiating key shows the focus ring. The independent keyboard stays unselected. |
+| Set **First key role** to Accent, choose **Use Lagoon**, then edit `light.roles.accent.fill` without changing `id` and apply | Both first keys use the edited swatch without losing selection. The second keyboard's palette stays as it was. |
+| In Light try **Try incomplete dark palette** | `INVALID_APPEARANCE` at `/appearance/theme/dark/roles/encoder`; neither the theme nor the attempted layer change applies. **Apply theme** with valid JSON clears the error. |
+| Change **Keyboard mode**, then **Both light** or **Both dark** | Only the explicit two-keyboard command changes the comparison mode. Distinct themes, layers and selections survive it. |
+| Press **Reset** twice, then activate a key again | The pair returns to Default, Light, Base; the comparison returns to Lagoon, Dark, Navigation. Both clear selection and the next action selects normally. |
+
+Use **View source** to copy the HTML, module and paired JSON. Serve them
+together over HTTP; point the import map and stylesheet links at the locally
+staged files or the equivalent built package exports. Check the same actions
+with **Open example on its own**. If a data file is missing, the diagnostic
+names it and source and navigation remain available; restore the file and
+reload.
 
 ## Staging and delivery
 

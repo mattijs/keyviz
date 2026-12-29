@@ -5,11 +5,11 @@
     { "id": "keymaps", "title": "Keymaps", "description": "Match bindings to physical keys and switch layers." },
     { "id": "renderers", "title": "Renderers", "description": "Compare the same keyboard in SVG and HTML." },
     { "id": "controls", "title": "Controls", "description": "Use the built-in controls or connect your own." },
-    { "id": "appearance", "title": "Appearance", "description": "Choose a keycap style, palette and light or dark mode." },
+    { "id": "appearance", "title": "Appearance", "description": "Customize palettes, key roles and light or dark mode." },
     { "id": "viewports", "title": "Viewports", "description": "Fit a board, zoom around a point or isolate a cluster." },
-    { "id": "highlights", "title": "Highlights", "description": "Mark individual keys, shortcuts and matching actions." },
+    { "id": "highlights", "title": "Highlights", "description": "Mark physical keys and matching actions independently in each view." },
     { "id": "controlled-use", "title": "Controlled use", "description": "Manage snapshots in a host app and compare controller behavior." },
-    { "id": "interaction", "title": "Interaction", "description": "Handle selection, keyboard focus and activation events." },
+    { "id": "interaction", "title": "Interaction", "description": "Share selection while keeping focus, hover and held keys local to each view." },
     { "id": "imports", "title": "Imports", "description": "Import QMK, VIA and Vial definitions and inspect diagnostics." },
     { "id": "exports", "title": "Exports", "description": "Save a standalone SVG or a transparent PNG at a chosen scale." },
     { "id": "integrations", "title": "Integrations", "description": "Embed a keyboard in plain HTML or a TypeScript app." }
@@ -34,6 +34,15 @@
       "testId": "split-space"
     },
     {
+      "id": "layer-switching",
+      "title": "Switch layers in synchronized views",
+      "topic": "keymaps",
+      "route": "keymaps/layer-switching/",
+      "requirements": ["R04", "R08", "R17", "R19"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "layer-switching"
+    },
+    {
       "id": "scene-inspector",
       "title": "Inspect geometry, viewports and state",
       "topic": "layouts",
@@ -50,6 +59,24 @@
       "requirements": ["R03", "R17"],
       "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
       "testId": "renderer-keyboard"
+    },
+    {
+      "id": "appearance-themes",
+      "title": "Theme a keyboard",
+      "topic": "appearance",
+      "route": "appearance/themes/",
+      "requirements": ["R16", "R17"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "appearance-themes"
+    },
+    {
+      "id": "shared-keyboard-controls",
+      "title": "Share a keyboard across controls",
+      "topic": "controls",
+      "route": "controls/shared-keyboard/",
+      "requirements": ["R15", "R16", "R17", "R19"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "shared-keyboard-controls"
     }
   ]
 }

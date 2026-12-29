@@ -1,6 +1,6 @@
 # 15 — Composable controls
 
-**Planned 0.1 contract · R15 · M3, M5 and M7.** A keyboard can have zero,
+**R15 · M3 controls and M5/M7 follow-ups.** A keyboard can have zero,
 one or several sets of controls. An application can mix supplied and custom
 controls. Every change goes through the same [controller](08-api.md#controller-contract).
 No renderer creates a toolbar. See [ADR-0015](adr/0015-composable-controls.md).
@@ -8,7 +8,11 @@ No renderer creates a toolbar. See [ADR-0015](adr/0015-composable-controls.md).
 ## Browser API
 
 Use the [controller types](08-api.md#controller-contract) and renderer
-interface. Controls and the viewer share the same mount/dispose lifecycle.
+interface. P3.3 provides [`attach`](08-api.md#multiple-synchronized-views)
+from `keyviz/viewer` for a caller-owned keyboard and renderer. It defaults
+to static rendering and leaves selection on activation off unless opted in.
+P3.6 adds the viewer, the preference bridge and the M3 controls below. See
+the [M3c walkthrough](m3c.md#review-in-expo) for the working mixed integration.
 
 ```ts
 interface ControlOptions {
@@ -28,15 +32,23 @@ interface ViewerOptions extends KeyboardOptions {
     layers?: boolean;
     colorMode?: boolean;
     themes?: readonly Theme[] | false;
-    layouts?: boolean;
-    variants?: boolean;
   };
 }
-declare function createViewer(options: ViewerOptions): Control & { readonly keyboard: Keyboard };
+interface Viewer extends Control {
+  readonly keyboard: Keyboard;
+  setHighlights(highlights: readonly Highlight[]): void;
+  setPressed(ids: readonly Id[]): void;
+}
+declare function createViewer(options: ViewerOptions): Viewer;
 declare function connectSystemColorMode(keyboard: Keyboard): () => void;
 declare function attach(keyboard: Keyboard, renderer: Renderer, host: HTMLElement,
-  options?: ViewerOptions['mountOptions']): () => void;
+  options?: ViewerOptions['mountOptions']): Attachment;
 ```
+
+Import `Control`, `ControlOptions`, `LayerOptions` and `ThemeOptions` from
+`keyviz/controls` and `Attachment`, `Viewer` and `ViewerOptions` from
+`keyviz/viewer`. Import the shared `KeyboardOptions` from `keyviz/controller`. The layout and
+variant options listed below are planned for M5, not accepted in M3.
 
 Each standalone constructor takes a Keyboard followed by optional ControlOptions.
 LayerSelector accepts LayerOptions. ThemeSelector requires ThemeOptions.
@@ -59,10 +71,13 @@ import { themes } from 'keyviz/core';
 const viewer = createViewer({
   layout, keymap, layer: 'base',
   renderer: new SvgRenderer(),
-  appearance: { style: 'keycap', colorMode: 'system', theme: themes.default },
+  appearance: { colorMode: 'system', theme: themes.default },
   controls: { layers: true, colorMode: true }
 });
 viewer.mount(document.querySelector<HTMLElement>('#board')!);
+viewer.setHighlights([
+  { id: 'space', label: 'Spacebar', keys: ['space'], style: 'shortcut' }
+]);
 viewer.keyboard.setLayer('nav'); // also updates the visible selector
 // On page teardown
 viewer.dispose();
@@ -70,10 +85,17 @@ viewer.dispose();
 
 The viewer owns its controller, renderer, controls and browser preference
 connection. It exposes the same controller as `viewer.keyboard`. Pass a renderer
-instance so importing the viewer need not include every backend. Omitted
-controls default to false. With none enabled, omit the toolbar container.
+instance so importing the viewer need not include every backend. Call
+`viewer.setHighlights` or `viewer.setPressed` after mount to affect that
+viewer only. A sibling attachment needs its own local command; neither
+command changes the shared controller revision. Size the
+mount host for the drawing and toolbar, if enabled. Omitted controls default
+to false. With none enabled, there is no toolbar container.
+
 Dispose owned resources once in reverse mount order, including after a failed
-mount. Dispose is idempotent. A disposed viewer cannot be mounted again.
+mount. Do not pass the same renderer instance to another viewer or attachment
+while it belongs to a viewer. Dispose is idempotent. A disposed viewer cannot
+be mounted again.
 
 ### 2. Controls anywhere on the page
 
@@ -188,9 +210,10 @@ markup. No renderer DOM selectors or board-specific themes are required.
 
 - Use native labeled selects by default. LayerSelector also offers
   `presentation: 'buttons'` as a labeled radio group styled like buttons.
-  Use native keyboard behavior, visible focus and a non-color checked indicator.
-  A mode control must allow returning to system. Controls work inside forms
-  without submitting them.
+  Use native Space and arrow behavior, visible focus and a non-color checked
+  indicator. A mode control must allow returning to system. Controls work
+  inside forms: Enter on a radio does not submit the form, and a native form
+  reset does not change the keyboard's state or the controls' current values.
 - Render current state on mount, then subscribe. A successful action updates
   all attached controls and views from one snapshot. Do not trigger another
   action while reflecting a snapshot. Preserve focus on the initiating control,
@@ -205,7 +228,8 @@ markup. No renderer DOM selectors or board-specific themes are required.
 
 ## Acceptance
 
-Run [C01–C08](11-testing.md#composable-controls-and-appearance) in a real browser.
-Include both an ordinary static HTML consumer and a caller-owned controller.
+Run [C01–C05](11-testing.md#composable-controls-and-appearance) for this
+assignment, including an ordinary static HTML consumer and a caller-owned
+controller. C06 covers attachment; C07–C08 apply at later milestones.
 Verify teardown by changing state after detach. No hidden element should
 remain tabbable and no document-wide shortcut should be installed.

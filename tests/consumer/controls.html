@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Unbundled controls consumer</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="__CSS__" />
+  <link rel="stylesheet" href="__CONTROLS_CSS__" />
+  <script type="importmap">__IMPORT_MAP__</script>
+  <style>
+    #host,
+    #peer {
+      width: 280px;
+      height: 160px;
+    }
+    #sidebar {
+      --keyviz-control-bg: #ffdceb;
+    }
+  </style>
+  <div id="host"></div>
+  <div id="peer"></div>
+  <form>
+    <div id="sidebar"></div>
+    <button id="outside" type="button">Dispose example</button>
+  </form>
+  <output>No layer change</output>
+  <script type="module" src="/controls-consumer.js"></script>
+</html>

@@ -13,6 +13,19 @@
       "types": "./dist/geometry/index.d.ts",
       "import": "./dist/geometry/index.js"
     },
+    "./controller": {
+      "types": "./dist/controller/index.d.ts",
+      "import": "./dist/controller/index.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer/index.d.ts",
+      "import": "./dist/viewer/index.js"
+    },
+    "./controls": {
+      "types": "./dist/controls/index.d.ts",
+      "import": "./dist/controls/index.js"
+    },
+    "./controls.css": "./dist/controls/controls.css",
     "./renderers/svg": {
       "types": "./dist/renderers/svg.d.ts",
       "import": "./dist/renderers/svg.js"
@@ -32,7 +45,8 @@
     }
   },
   "sideEffects": [
-    "./dist/renderers/html.css"
+    "./dist/renderers/html.css",
+    "./dist/controls/controls.css"
   ],
   "files": [
     "dist",
@@ -47,7 +61,7 @@
     "generate:model": "node scripts/generate-model.mjs",
     "dev": "vite",
     "prebuild": "npm run generate:model",
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderers.json && node scripts/copy-renderer-css.mjs && vite build",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.renderers.json && node scripts/copy-package-css.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "pretypecheck": "npm run generate:model",
     "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.renderers.json && tsc",

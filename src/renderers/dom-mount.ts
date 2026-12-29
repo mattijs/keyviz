@@ -235,7 +235,9 @@ class DomMount<K extends DomKey> {
       });
     on("focusin", (event) => {
       const node = this.#eventNode(event);
-      if (!node || !hasArea(this.#root)) return;
+      const root = this.#root.getRootNode() as Document | ShadowRoot;
+      if (!node || root.activeElement !== node.control || !hasArea(this.#root))
+        return;
       this.#focused = node;
       this.#view.setFocus(node, true);
       this.#emit("focus", target(this.#scene.layout, node), {
@@ -244,7 +246,7 @@ class DomMount<K extends DomKey> {
     });
     on("focusout", (event) => {
       const node = this.#focused;
-      if (node !== this.#eventNode(event) || !node) return;
+      if (!event.isTrusted || node !== this.#eventNode(event) || !node) return;
       const previous = target(this.#scene.layout, node);
       this.#focused = undefined;
       this.#view.setFocus(node, false);

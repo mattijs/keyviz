@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme a keyboard · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
+  <style>
+    .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+    .keyboard { width: 100%; height: clamp(210px, 32vw, 350px); border-radius: .5rem; overflow: hidden; }
+    details { margin-block: 1rem; }
+    form > .actions { margin-block: .75rem; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/controller": "../../lib/controller.js",
+      "keyviz/viewer": "../../lib/viewer.js",
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Appearance</p>
+    <h1>Theme a keyboard</h1>
+    <p>Start with a light keyboard on Base. Switch to Dark and compare the flat keys, round knob and continuous outline of the tilted Enter. Look for Ctrl and Backspace at both widths; the fitted labels stay in their original slots.</p>
+    <form id="controls" aria-label="Appearance configuration">
+      <div class="actions pickers">
+        <div><label for="mode">Keyboard mode</label><select id="mode" disabled><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div><label for="key-role">First key role</label><select id="key-role" disabled><option value="alpha">Alpha</option><option value="accent">Accent</option><option value="modifier">Modifier</option></select></div>
+        <div><label for="layer">Layer</label><select id="layer" disabled></select></div>
+      </div>
+      <div class="actions" role="group" aria-label="Theme presets">
+        <button type="button" id="default-theme" disabled>Use Default</button>
+        <button type="button" id="lagoon-theme" disabled>Use Lagoon</button>
+      </div>
+      <div class="actions" role="group" aria-label="Page-owned controls">
+        <button type="button" id="both-light" disabled>Both light</button>
+        <button type="button" id="both-dark" disabled>Both dark</button>
+        <button type="button" id="reset" disabled>Reset</button>
+      </div>
+      <details>
+        <summary>Edit the complete theme JSON</summary>
+        <label for="theme-json">Theme JSON</label>
+        <textarea id="theme-json" rows="12" spellcheck="false" disabled></textarea>
+        <div class="actions">
+          <button type="button" id="apply" disabled>Apply theme</button>
+          <button type="button" id="invalid" disabled>Try incomplete dark palette</button>
+        </div>
+      </details>
+    </form>
+    <p id="error" role="alert"></p>
+    <p id="configuration" role="status">Loading the keyboards…</p>
+    <div class="views">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG</h2><div id="svg-view" class="keyboard"></div>
+      </section>
+      <section class="panel" aria-labelledby="html-title">
+        <h2 id="html-title">HTML</h2><div id="html-view" class="keyboard"></div>
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Independent keyboard</h2>
+      <p id="comparison-status" role="status">Loading…</p>
+      <div id="comparison-view" class="keyboard"></div>
+    </section>
+    <p>Activate a key with Enter or Space. Both main views show selection. The focus ring and held edge appear only on the board you are using. A keyboard mode change only affects the main pair; Both light and Both dark change both keyboards while keeping their palettes and layers separate.</p>
+    <p>Choose Lagoon or edit a color without changing the theme ID. The key’s role override still applies to the new palette. Try the incomplete dark palette while in Light: expect <code>INVALID_APPEARANCE</code> and no layer or theme change. Apply valid JSON again or use Reset to recover.</p>
+    <p>This is ordinary host UI using <code>createKeyboard</code>, <code>attach</code>, <code>configure</code>, and the appearance setters. Reset restores palettes, modes, layers and selections. This example sets explicit modes: it does not observe the system preference.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../renderers/keyboard/">Compare standalone renderers</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/16-theming.md">Appearance contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
+import { elementBounds } from "../geometry/bounds.js";
 import type { Outline } from "../geometry/outlines.js";
 import type { Rect } from "../model/types.js";
 import type { DomKey, DomView } from "./dom-mount.js";
+import { faceAppearance, focusBacking } from "./face-appearance.js";
 import { createLegendMetrics, styleLegendText } from "./legend-metrics.js";
 
 const namespace = "http://www.w3.org/2000/svg";
@@ -73,7 +75,7 @@ export interface SvgKey extends DomKey {
   readonly control: SVGGElement;
   readonly clipPrefix: string;
   readonly active: boolean;
-  focusRing?: SVGGeometryElement;
+  focusRing?: SVGGElement;
 }
 
 function setSvgFocus(node: SvgKey, focused: boolean) {
@@ -92,31 +94,39 @@ function drawSvgElement(
   const { outline, paint } = element;
   group.setAttribute("transform", `matrix(${element.transform.join(" ")})`);
 
-  const body = shape(document, outline, paint.inset, paint.radius);
-  body.setAttribute("data-part", "body");
-  body.setAttribute("aria-hidden", "true");
-  body.setAttribute("pointer-events", "none");
-  body.setAttribute("fill", paint.fill);
-  body.setAttribute("stroke", element.selected ? paint.selected : paint.stroke);
-  body.setAttribute(
-    "stroke-width",
-    String(
-      element.selected ? Math.max(paint.strokeWidth, 0.04) : paint.strokeWidth,
-    ),
+  const { minX, minY, maxX, maxY } = elementBounds(outline, [1, 0, 0, 1, 0, 0]);
+  const span = Math.min(maxX - minX, maxY - minY);
+  const { edgeColor, edgeWidth } = faceAppearance(
+    element,
+    Math.max(0, span - 2 * paint.inset),
   );
-  group.replaceChildren(body);
+  const faceShape = () => shape(document, outline, paint.inset, paint.radius);
+  const defs = svgNode(document, "defs");
+  const faceClip = clip(defs, `${clipPrefix}-face`, faceShape());
+  const cap = svgNode(document, "g", {
+    "aria-hidden": "true",
+    "pointer-events": "none",
+    "clip-path": faceClip,
+  });
+  const body = faceShape();
+  body.setAttribute("data-part", "body");
+  body.setAttribute("fill", paint.fill);
+  const edge = faceShape();
+  edge.setAttribute("data-part", "edge");
+  edge.toggleAttribute("data-selected", element.selected);
+  edge.setAttribute("fill", "none");
+  edge.setAttribute("stroke", edgeColor);
+  edge.setAttribute("stroke-width", String(2 * edgeWidth));
+  edge.setAttribute("stroke-linejoin", "round");
+  cap.append(body, edge);
+  group.replaceChildren(defs, cap);
 
   if (element.legends.length) {
-    const defs = svgNode(document, "defs");
     const face = svgNode(document, "g", {
       "data-part": "legends",
       "aria-hidden": "true",
       "pointer-events": "none",
-      "clip-path": clip(
-        defs,
-        `${clipPrefix}-face`,
-        shape(document, outline, paint.inset, paint.radius),
-      ),
+      "clip-path": faceClip,
     });
     for (const [index, legend] of element.legends.entries()) {
       const { x, y, w, h } = legend.box;
@@ -149,20 +159,29 @@ function drawSvgElement(
       line.append(text);
       face.append(line);
     }
-    group.append(defs, face);
+    group.append(face);
   }
 
-  const ring = shape(document, outline);
-  ring.setAttribute("data-part", "focus");
-  ring.setAttribute("aria-hidden", "true");
-  ring.setAttribute("pointer-events", "none");
-  ring.setAttribute("fill", "none");
-  ring.setAttribute("stroke", paint.focus);
-  ring.setAttribute("stroke-width", "2");
-  ring.setAttribute("stroke-linejoin", "round");
-  ring.setAttribute("vector-effect", "non-scaling-stroke");
-  node.focusRing = ring;
-  group.append(ring);
+  const focus = svgNode(document, "g", {
+    "aria-hidden": "true",
+    "pointer-events": "none",
+    fill: "none",
+    "stroke-linejoin": "round",
+  });
+  for (const [part, color, width] of [
+    ["focus-backing", focusBacking(paint.focus), "4"],
+    ["focus", paint.focus, "2"],
+  ] as const) {
+    const ring = shape(document, outline);
+    ring.setAttribute("data-part", part);
+    ring.setAttribute("stroke", color);
+    ring.setAttribute("stroke-width", width);
+    ring.setAttribute("vector-effect", "non-scaling-stroke");
+    focus.append(ring);
+  }
+  node.focusRing = focus;
+  // Keep the ring behind the face so it cannot cover the selected edge.
+  group.insertBefore(focus, cap);
 
   if (node.active) {
     const hit = shape(document, outline);
@@ -176,12 +195,26 @@ function drawSvgElement(
 
 export function createSvgView(document: Document): DomView<SvgKey> {
   const root = svgNode(document, "svg", {
+    class: "keyviz-svg",
     width: "100%",
     height: "100%",
     preserveAspectRatio: "xMidYMid meet",
   });
   root.style.display = "block";
   root.style.overflow = "hidden";
+  const style = svgNode(document, "style");
+  style.textContent = `@media (forced-colors: active) {
+    svg.keyviz-svg { forced-color-adjust: none; background-color: Canvas !important }
+    .keyviz-svg [data-part="body"] { fill: ButtonFace }
+    .keyviz-svg [data-part="legends"] text { fill: ButtonText }
+    .keyviz-svg [data-part="edge"] { stroke: ButtonText }
+    .keyviz-svg [data-part="edge"][stroke-width="0"] { stroke-width: 0.04px }
+    .keyviz-svg [data-part="edge"][data-selected] { stroke: Highlight }
+    .keyviz-svg [data-part="focus-backing"] { stroke: Canvas }
+    .keyviz-svg [data-part="focus"] { stroke: Highlight }
+  }`;
+  const board = svgNode(document, "g");
+  root.append(style, board);
   // SVG fragment references share document IDs, even for detached views.
   const prefix =
     "keyviz-" +
@@ -193,9 +226,10 @@ export function createSvgView(document: Document): DomView<SvgKey> {
   let serial = 0;
   return {
     root,
-    board: root,
+    board,
     createKey(element, active) {
       const group = svgNode(document, "g", active ? { role: "button" } : {});
+      if (active) group.style.outline = "none";
       return {
         slot: group,
         control: group,
