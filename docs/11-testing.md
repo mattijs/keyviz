@@ -253,7 +253,7 @@ in isolation from separate pointer and focus transitions.
 | C02 · M3 | Remove map, install single layer, restore multiple, reorder, rename and remove active ID | No phantom layer. Controls hidden below two, preserve ID when possible, otherwise first. Next and previous wrap. No duplicate listeners |
 | C03 · M3 | Host-only UI and a second independent board | No built-in toolbar or CSS required. Changing one never changes the other. An explicit page-wide mode switch preserves distinct palettes and selected layers |
 | C04 · M3 | System dark at mount, switch to explicit light, signal light then dark, return to system | Requested mode and resolved mode both observable. Ignore signals during explicit mode for rendering. Resolve latest dark immediately on return. Node fallback light. Last disconnect removes listener |
-| C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Switch style and change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. Invalid patch commits neither |
+| C05 · M3 | Replace theme through UI and externally, including updated colors under the same ID. Change mode | Preserve role overrides, IDs, picks and geometry. Repaint controls and both views without remount. Configure layer + mode once. A patch with an obsolete style field or invalid palette commits neither |
 | C06 · M3 | Keyboard activation, simultaneous press owners, cancel, detach one view and dispose twice | Enter/Space activates once. Remaining press persists until its own release. No mirrored focus theft, stale callbacks or host DOM removal |
 | C07 · M5 | Named layout and option selectors beside host controls | Rebuild only affected options. Preserve valid choices on layer change. Incompatible map rejects layout change and restores control value. No stale focus or selection |
 | C08 · M6/M7 | Change theme, layer and OS mode during async PNG export, then dispose | Captured appearance in PNG and SVG, no controls or transient state. Static Canvas matches. Verify all three integrations from staged ESM without external traffic |
@@ -319,16 +319,16 @@ and reset at 375px and 1280px, using the Expo shell and standalone source.
 
 P3.4 covers the renderer portion of C05 in
 [`dom-appearance.spec.ts`](../tests/browser/dom-appearance.spec.ts). It
-checks rendered fill and bevel pixels, a continuous polygon fallback,
+checks flat fill pixels on the rectangle, knob and continuous ISO contour,
 hover/press, selection and focus, forced colors, keyed node identity and
-physical picks before/after appearance changes. It also checks an external
-same-ID palette replacement, scoped overrides, a single layer/mode update
-and atomic rejection of an invalid inactive palette. The
+physical picks in both modes. It also checks an external same-ID palette
+replacement, scoped overrides, a single layer/mode update and atomic rejection
+of an invalid inactive palette or obsolete style input. The
 [appearance walkthrough](17-expo.md#worked-appearance-example) exercises host
 controls, UI theme edits, reset, failure recovery and independent boards at
 both widths in the Expo shell and standalone. The legend painting regression
-also runs the Base Split ink checks in keycap style in light and dark without
-changing the flat assertions or tolerances. The host-only appearance walkthrough
+also runs the flat Base Split ink checks at both widths in light and dark
+using the same assertions and tolerances. The host-only appearance walkthrough
 covers C03 without the controls stylesheet or a viewer toolbar.
 
 P3.6 covers mixed controls and viewer lifecycle in
@@ -355,7 +355,7 @@ backend or CSS, and each renderer is independent of the controls.
   exact versions.
   Add manual iOS Safari and macOS desktop checks for touch, CSS clip-path,
   file import and Blob download. Legacy IE is outside the support target.
-- Screenshots: flat and keycap modes, dark/light, phone (~375 CSS px), desktop
+- Screenshots: flat keys in dark/light, phone (~375 CSS px), desktop
   (~1280 CSS px), DPR 1/2, active selection, encoder and rotated board. Keep
   fixture, browser, viewport and font pinned; screenshot threshold small and
   review every intentional update.

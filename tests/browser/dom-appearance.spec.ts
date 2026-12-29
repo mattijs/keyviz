@@ -117,10 +117,10 @@ async function pixels(
 }
 
 // Project independently from the paired frame: 100 px/u, board origin at (65, 15).
-const capProbes = [
+const faceProbes = [
   [35, 46], // k1: center of the upper face, clear of the two legends
-  [465, 108], // knob: the band follows its circle
-  [35, 358], // space: the band follows its rectangular face
+  [465, 108], // knob: just inside the lower edge
+  [35, 358], // space: just inside the lower edge
   [179, 56], // Enter upper arm, away from the stroke and text
   [465, 373], // board background
 ] as const;
@@ -160,23 +160,23 @@ test("C05 keeps geometry and focused keys while repainting both attached rendere
   });
 
   for (const view of views) {
-    expect((await pixels(view, capProbes)).slice(0, 3)).toEqual([
+    expect(await pixels(view, faceProbes)).toEqual([
       [36, 85, 166],
       [55, 67, 83],
       [255, 255, 255],
+      [255, 255, 255],
+      [245, 246, 248],
     ]);
   }
   await page.evaluate(() => {
     const { keyboard, theme } = window as Harness;
     keyboard.setTheme(theme);
-    keyboard.setStyle("keycap");
   });
   for (const view of views) {
-    // k1 is selected, so sample the unselected circle to identify the bevel.
-    const result = await pixels(view, capProbes);
-    expect(result.slice(1)).toEqual([
-      [83, 98, 118],
-      [83, 98, 118],
+    expect(await pixels(view, faceProbes)).toEqual([
+      [0, 90, 60],
+      [55, 67, 83],
+      [255, 255, 255],
       [255, 255, 255],
       [245, 246, 248],
     ]);
@@ -205,20 +205,20 @@ test("C05 keeps geometry and focused keys while repainting both attached rendere
     const unsubscribe = keyboard.subscribe((next) => seen.push(next.revision));
     keyboard.configure({ layer: "nav", appearance: { colorMode: "dark" } });
     const valid = keyboard.getSnapshot();
-    let rejected: unknown;
-    try {
-      keyboard.configure({
-        layer: "base",
-        appearance: {
-          theme: { ...theme, light: { ...theme.light, background: "invalid" } },
-          style: "flat",
-        },
-      });
-    } catch (error) {
-      rejected = (
-        error as { diagnostics: { code: string; path: string }[] }
-      ).diagnostics.map(({ code, path }) => [code, path]);
-    }
+    const invalidPalette = {
+      theme: { ...theme, light: { ...theme.light, background: "invalid" } },
+    };
+    const obsoleteStyle = { colorMode: "light" as const, style: "keycap" };
+    const rejected = [invalidPalette, obsoleteStyle].map((appearance) => {
+      try {
+        keyboard.configure({ layer: "base", appearance });
+      } catch (error) {
+        return (
+          error as { diagnostics: { code: string; path: string }[] }
+        ).diagnostics.map(({ code, path }) => [code, path]);
+      }
+      return [];
+    });
     unsubscribe();
     const { scene } = valid;
     return {
@@ -242,16 +242,19 @@ test("C05 keeps geometry and focused keys while repainting both attached rendere
   });
   expect(result).toEqual({
     notifications: [1],
-    rejected: [["INVALID_APPEARANCE", "/appearance/theme/light/background"]],
+    rejected: [
+      [["INVALID_APPEARANCE", "/appearance/theme/light/background"]],
+      [["INVALID_APPEARANCE", "/appearance/style"]],
+    ],
     rolledBack: true,
     geometry: start,
     overrides: [{ layout: "demo", id: "k1", role: "accent" }],
   });
   for (const view of views) {
-    expect(await pixels(view, capProbes)).toEqual([
+    expect(await pixels(view, faceProbes)).toEqual([
       [184, 234, 193],
-      [167, 180, 198],
-      [167, 180, 198],
+      [203, 213, 225],
+      [50, 58, 69],
       [50, 58, 69],
       [21, 25, 31],
     ]);
@@ -276,11 +279,11 @@ test("C05 keeps geometry and focused keys while repainting both attached rendere
       getComputedStyle(node).color,
     ]),
   ).toEqual(hostStyle);
-  // The same hand-projected points hit the physical outlines in both styles.
-  for (const style of ["keycap", "flat"] as const) {
+  // The same hand-projected points hit the physical outlines in both modes.
+  for (const mode of ["light", "dark"] as const) {
     await page.evaluate(
-      (style) => (window as Harness).keyboard.setStyle(style),
-      style,
+      (mode) => (window as Harness).keyboard.setColorMode(mode),
+      mode,
     );
     for (const view of views) {
       await view.scrollIntoViewIfNeeded();
@@ -302,30 +305,49 @@ test("C05 keeps geometry and focused keys while repainting both attached rendere
 test("hover and press change paint, while selection and focus remain distinct", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1100, height: 820 });
   await open(page);
-  await page.evaluate(() => (window as Harness).keyboard.setStyle("keycap"));
   for (const backend of ["svg", "html"]) {
     const view = page.locator(`#${backend}`);
     const circle = key(view, "encoder-0");
+    await view.evaluate((node) => {
+      (node as HTMLElement).style.cssText = "width:1060px;height:760px";
+    });
     await view.scrollIntoViewIfNeeded();
     const { x, y } = (await view.boundingBox())!;
-    const rest = await pixels(view, [
-      [465, 108],
-      [465, 21],
-    ]);
-    expect(rest).toEqual([
-      [83, 98, 118],
-      [55, 67, 83],
-    ]);
-    await page.mouse.move(x + 465, y + 65);
-    expect(await pixels(view, [[465, 21]])).toEqual([[83, 98, 118]]);
+    // At 200 px/u the knob face runs from y=37 to y=223. Count exact
+    // stroke pixels on both edges rather than assuming identical raster rounding.
+    const rows = 12;
+    const edgeProbes = [37, 222].flatMap((y, side) =>
+      Array.from(
+        { length: rows },
+        (_, i) => [930, y + (side ? -i : i)] as const,
+      ),
+    );
+    const edgeWidths = async () => {
+      const colors = await pixels(view, edgeProbes);
+      const isStroke = ([r, g, b]: number[]) =>
+        r === 83 && g === 98 && b === 118;
+      return [colors.slice(0, rows), colors.slice(rows)].map(
+        (edge) => edge.filter(isStroke).length,
+      );
+    };
+    const rest = await edgeWidths();
+    await page.mouse.move(x + 930, y + 130);
+    const hover = await edgeWidths();
     await page.mouse.down();
-    expect(await pixels(view, [[465, 108]])).toEqual([[55, 67, 83]]);
+    const press = await edgeWidths();
+    for (const [i, width] of rest.entries()) {
+      expect(width).toBeGreaterThan(0);
+      expect(hover[i]).toBeGreaterThan(width);
+      expect(press[i]).toBeGreaterThan(hover[i]!);
+    }
+    expect(await pixels(view, [[930, 200]])).toEqual([[55, 67, 83]]);
     await page.mouse.up();
     expect(
       await pixels(view, [
-        [465, 108],
-        [465, 21],
+        [930, 42],
+        [930, 217],
       ]),
     ).toEqual([
       [146, 45, 0],
@@ -372,7 +394,7 @@ test("forced colors retain visible body outlines, literal labels, selection and 
   });
   await page.evaluate(() => {
     const { keyboard } = window as Harness;
-    keyboard.configure({ appearance: { style: "keycap", colorMode: "dark" } });
+    keyboard.setColorMode("dark");
   });
   await key(page.locator("#html"), "k2").focus();
   await page.keyboard.press("Space");
@@ -434,7 +456,7 @@ test("forced colors retain visible body outlines, literal labels, selection and 
   await expect(key(page.locator("#html"), "k2")).toBeFocused();
   await page.emulateMedia({ forcedColors: "none" });
   expect(await pixels(page.locator("#svg"), [[465, 108]])).toEqual([
-    [167, 180, 198],
+    [203, 213, 225],
   ]);
 });
 
@@ -447,7 +469,6 @@ test("the phone-size ISO contour paints selection inside its focus ring", async 
     for (const node of nodes)
       (node as HTMLElement).style.cssText = "width:281px;height:202px";
   });
-  await page.evaluate(() => (window as Harness).keyboard.setStyle("keycap"));
   await key(views.first(), "k2").focus();
   await page.keyboard.press("Space");
   for (const view of await views.all()) {

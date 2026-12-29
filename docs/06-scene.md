@@ -76,7 +76,7 @@ type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
 type Outline = Exclude<Shape, { type: 'rect-union' }>; // merged unions become polygons
 interface Paint {
   fill: Color; stroke: Color; text: Color; strokeWidth: number;
-  radius: number; inset: number; bevel: number;
+  radius: number; inset: number;
   focus: Color; selected: Color;
 }
 interface ResolvedLegend {
@@ -110,7 +110,7 @@ for styling. They do not affect the outline or whether an element is interactive
 ## Fonts and legend layout
 
 Native anchors use a 3x3 top surface and 3 front slots; v1 front labels are
-rendered in a distinct bottom band (document approximation in flat style).
+approximated by a distinct bottom band on the flat face.
 Allocate a bottom band of 20% of the padded legend region only when a front
 legend exists. Split that band into equal thirds. For top legends align
 each anchor to its row and column in the remaining region. A lone center

@@ -28,7 +28,6 @@ export interface KeyOverride {
 
 export interface Appearance {
   readonly theme: Theme;
-  readonly style: "flat" | "keycap";
   readonly colorMode: ColorMode;
   readonly overrides: readonly KeyOverride[];
 }
@@ -249,7 +248,6 @@ function appearanceFields(
     );
   return object(decoded.value, path, [
     "theme",
-    "style",
     "colorMode",
     "overrides",
     ...(restore ? ["resolvedColorMode"] : []),
@@ -265,12 +263,7 @@ function completeAppearance(
   const path = ["appearance"];
   if (systemMode !== "light" && systemMode !== "dark")
     reject(["systemMode"], "Choose a light or dark system mode.");
-  const {
-    style = current?.style ?? "flat",
-    colorMode = current?.colorMode ?? "light",
-  } = values;
-  if (style !== "flat" && style !== "keycap")
-    reject([...path, "style"], "Choose flat or keycap style.");
+  const { colorMode = current?.colorMode ?? "light" } = values;
   if (colorMode !== "light" && colorMode !== "dark" && colorMode !== "system")
     reject(
       [...path, "colorMode"],
@@ -285,7 +278,6 @@ function completeAppearance(
       values.overrides === undefined
         ? (current?.overrides ?? [])
         : overrides(values.overrides, [...path, "overrides"], layout),
-    style,
     colorMode,
     resolvedColorMode: colorMode === "system" ? systemMode : colorMode,
   };

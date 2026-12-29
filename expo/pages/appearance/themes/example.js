@@ -17,8 +17,8 @@ const lagoon = {
     roles: { ...dark.roles, accent: { fill: "#91E8D6", text: "#102A28" } },
   },
 };
-const initial = { theme: themes.default, style: "flat", colorMode: "light", overrides: [] };
-const comparison = { theme: lagoon, style: "keycap", colorMode: "dark", overrides: [{ layout: "demo", id: "k1", role: "accent" }] };
+const initial = { theme: themes.default, colorMode: "light", overrides: [] };
+const comparison = { theme: lagoon, colorMode: "dark", overrides: [{ layout: "demo", id: "k1", role: "accent" }] };
 const byId = (id) => document.getElementById(id);
 const form = byId("controls");
 const error = byId("error");
@@ -50,7 +50,7 @@ function stop() {
 
 function describe({ appearance, state, layers }) {
   const layer = layers.find(({ id }) => id === state.layer).name;
-  return `${appearance.theme.name} · ${appearance.style} · ${appearance.resolvedColorMode} · ${layer} · selection: ${state.selected.join(", ") || "none"}`;
+  return `${appearance.theme.name} · ${appearance.resolvedColorMode} · ${layer} · selection: ${state.selected.join(", ") || "none"}`;
 }
 
 async function start() {
@@ -83,7 +83,6 @@ async function start() {
   }
   function sync(snapshot) {
     const { appearance, state } = snapshot;
-    byId("style").value = appearance.style;
     byId("mode").value = appearance.colorMode;
     byId("key-role").value = appearance.overrides[0]?.role ?? "alpha";
     layer.value = state.layer;
@@ -107,7 +106,6 @@ async function start() {
       }
     }, { signal });
   }
-  bind("style", "change", (value) => keyboard.setStyle(value));
   bind("mode", "change", (value) => keyboard.setColorMode(value));
   bind("layer", "change", (value) => keyboard.setLayer(value));
   bind("key-role", "change", (role) => keyboard.configure({ appearance: { overrides: [{ layout: "demo", id: "k1", role }] } }));

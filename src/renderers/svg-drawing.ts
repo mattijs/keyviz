@@ -96,7 +96,7 @@ function drawSvgElement(
 
   const { minX, minY, maxX, maxY } = elementBounds(outline, [1, 0, 0, 1, 0, 0]);
   const span = Math.min(maxX - minX, maxY - minY);
-  const { depth, edgeColor, edgeWidth } = faceAppearance(
+  const { edgeColor, edgeWidth } = faceAppearance(
     element,
     Math.max(0, span - 2 * paint.inset),
   );
@@ -108,16 +108,9 @@ function drawSvgElement(
     "pointer-events": "none",
     "clip-path": faceClip,
   });
-  if (depth > 0) {
-    const base = faceShape();
-    base.setAttribute("data-part", "base");
-    base.setAttribute("fill", paint.stroke);
-    cap.append(base);
-  }
   const body = faceShape();
   body.setAttribute("data-part", "body");
   body.setAttribute("fill", paint.fill);
-  if (depth > 0) body.style.transform = `translateY(${-depth}px)`;
   const edge = faceShape();
   edge.setAttribute("data-part", "edge");
   edge.toggleAttribute("data-selected", element.selected);
@@ -212,8 +205,7 @@ export function createSvgView(document: Document): DomView<SvgKey> {
   const style = svgNode(document, "style");
   style.textContent = `@media (forced-colors: active) {
     svg.keyviz-svg { forced-color-adjust: none; background-color: Canvas !important }
-    .keyviz-svg [data-part="base"] { display: none }
-    .keyviz-svg [data-part="body"] { fill: ButtonFace; transform: none !important }
+    .keyviz-svg [data-part="body"] { fill: ButtonFace }
     .keyviz-svg [data-part="legends"] text { fill: ButtonText }
     .keyviz-svg [data-part="edge"] { stroke: ButtonText }
     .keyviz-svg [data-part="edge"][stroke-width="0"] { stroke-width: 0.04px }

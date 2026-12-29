@@ -543,7 +543,6 @@ test("C04/C05 viewer tracks real system changes, same-ID paints, external themes
         },
       },
     });
-    keyboard.setStyle("keycap");
   });
   await expect(theme).toBeFocused();
   await expect(theme.locator("option:checked")).toHaveText(
@@ -559,7 +558,6 @@ test("C04/C05 viewer tracks real system changes, same-ID paints, external themes
   expect(
     await svgKey.evaluate((node, previous) => node === previous, original),
   ).toBe(true);
-  await expect(svgKey.locator('[data-part="base"]')).toBeVisible();
   await expect(svgKey).toHaveAttribute("aria-pressed", "true");
 
   const rejected = await page.evaluate(() => {

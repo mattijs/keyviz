@@ -65,7 +65,7 @@ import { themes } from 'keyviz/core';
 const viewer = createViewer({
   layout, keymap, layer: 'base',
   renderer: new SvgRenderer(),
-  appearance: { style: 'keycap', colorMode: 'system', theme: themes.default },
+  appearance: { colorMode: 'system', theme: themes.default },
   controls: { layers: true, colorMode: true }
 });
 viewer.mount(document.querySelector<HTMLElement>('#board')!);

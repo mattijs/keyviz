@@ -168,7 +168,6 @@ test("configure validates a layer, theme and highlights atomically and supports 
       appearance: {
         theme,
         colorMode: "dark",
-        style: "keycap",
         overrides: [{ layout: "demo", id: "k1", fill: "#ABCDEF" }],
       },
     },
@@ -218,7 +217,6 @@ test("configure validates a layer, theme and highlights atomically and supports 
   expect(replacement.appearance).toMatchObject({
     theme: { id: "default" },
     colorMode: "dark",
-    style: "keycap",
     overrides: [{ fill: "#ABCDEF" }],
   });
   expect(

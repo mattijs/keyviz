@@ -91,13 +91,12 @@ async function start() {
       }
       layer.disabled = layers.length < 2;
       layer.value = state.layer ?? "";
-      byId("style").value = appearance.style;
       for (const id of ["next", "previous", "reverse", "remove-active"]) byId(id).disabled = layers.length < 2;
       for (const id of ["repeat", "remove-map"]) byId(id).disabled = !layers.length;
       byId("rename").disabled = !layers.some(({ id }) => id === "nav");
       const layerName = layers.find(({ id }) => id === state.layer)?.name ?? "No map";
       const mode = appearance.colorMode === "system" ? `system (${appearance.resolvedColorMode})` : appearance.colorMode;
-      const configuration = `${layerName} · ${appearance.theme.name} · ${appearance.style} · ${mode} · selection: ${state.selected.join(", ") || "none"} · revision ${revision}`;
+      const configuration = `${layerName} · ${appearance.theme.name} · ${mode} · selection: ${state.selected.join(", ") || "none"} · revision ${revision}`;
       if (byId("configuration").textContent !== configuration) byId("configuration").textContent = configuration;
       if (latest !== state.layer) {
         latest = state.layer;
@@ -129,7 +128,6 @@ async function start() {
     }, { signal });
   }
   bind("host-layer", "change", (id) => keyboard.setLayer(id));
-  bind("style", "change", (style) => keyboard.setStyle(style));
   bind("previous", "click", () => keyboard.previousLayer());
   bind("next", "click", () => keyboard.nextLayer());
   bind("repeat", "click", () => keyboard.setLayer(keyboard.getLayer()));

@@ -81,14 +81,12 @@ function drawHtmlKey(
     outline.type === "circle" ? "50%" : px(paint.radius);
   ring.style.borderRadius = ringBacking.style.borderRadius =
     outline.type === "circle" ? "50%" : "";
-  const { depth, edgeColor, edgeWidth } = faceAppearance(
+  const { edgeColor, edgeWidth } = faceAppearance(
     element,
     Math.max(0, Math.min(w, h) - 2 * inset),
   );
   face.toggleAttribute("data-selected", element.selected);
   face.style.setProperty("--keyviz-html-fill", paint.fill);
-  face.style.setProperty("--keyviz-html-lower-edge", paint.stroke);
-  face.style.setProperty("--keyviz-html-depth", px(depth));
   face.style.setProperty("--keyviz-html-stroke", edgeColor);
   face.style.setProperty("--keyviz-html-stroke-width", px(edgeWidth));
   ring.style.setProperty("--keyviz-html-focus", paint.focus);

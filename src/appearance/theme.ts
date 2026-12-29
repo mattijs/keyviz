@@ -37,7 +37,6 @@ export interface Metrics {
   readonly strokeWidth: number;
   readonly legendPadding: number;
   readonly fontSize: number;
-  readonly bevel: number;
 }
 
 export interface Theme {
@@ -54,7 +53,6 @@ export const referenceMetrics: Metrics = Object.freeze({
   strokeWidth: 0.02,
   legendPadding: 0.06,
   fontSize: 0.2,
-  bevel: 0.055,
 });
 
 export const themes: { readonly default: Theme } = deepFreeze({

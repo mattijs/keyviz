@@ -3,7 +3,7 @@ import paired from "../../docs/examples/expectations.json" with { type: "json" }
 
 const url = "http://127.0.0.1:4174/renderers/keyboard/";
 const { minX, minY, maxX, maxY } = paired.geometry.bounds;
-const em = 0.2; // Base flat legend size in keyboard units.
+const em = 0.2; // Base legend size in keyboard units.
 const angle = Math.PI / 12;
 const cos = Math.cos(angle);
 const sin = Math.sin(angle);
@@ -276,11 +276,10 @@ for (const width of [1280, 375]) {
       }
     });
 
-    test("Keycap Ctrl and Backspace stay fitted and aligned in light and dark", async ({
+    test("Flat Base Split legends stay fitted and aligned in light and dark", async ({
       page,
     }) => {
       await page.goto("http://127.0.0.1:4174/appearance/themes/");
-      await page.locator("#style").selectOption("keycap");
       for (const mode of ["light", "dark"]) {
         await test.step(mode, async () => {
           await page.locator("#mode").selectOption(mode);

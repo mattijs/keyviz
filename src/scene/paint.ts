@@ -1,4 +1,4 @@
-import type { Appearance, KeyOverride } from "../appearance/appearance.js";
+import type { KeyOverride } from "../appearance/appearance.js";
 import { isRole, referenceMetrics } from "../appearance/theme.js";
 import type { Color, Metrics, Palette } from "../appearance/theme.js";
 import { elementBounds } from "../geometry/bounds.js";
@@ -13,7 +13,6 @@ export interface Paint {
   readonly strokeWidth: number;
   readonly radius: number;
   readonly inset: number;
-  readonly bevel: number;
   readonly focus: Color;
   readonly selected: Color;
 }
@@ -58,7 +57,6 @@ export function resolvePaint(
   outline: Outline,
   palette: Palette,
   metrics: Metrics,
-  style: Appearance["style"],
   override: KeyOverride | undefined,
 ): Paint {
   const hintedRole = body.appearance?.role;
@@ -83,10 +81,6 @@ export function resolvePaint(
     strokeWidth: Math.min(metrics.strokeWidth, remaining / 2),
     radius: regular ? Math.min(metrics.radius, remaining / 2) : 0,
     inset,
-    bevel:
-      regular && style === "keycap"
-        ? Math.min(metrics.bevel, remaining / 2)
-        : 0,
     focus: palette.focus,
     selected: palette.selected,
   };

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Style and theme a keyboard · Keyviz Expo</title>
+  <title>Theme a keyboard · Keyviz Expo</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../example.css">
   <link rel="stylesheet" href="../../lib/html.css">
@@ -27,11 +27,10 @@
 <body>
   <main>
     <p class="kicker">Appearance</p>
-    <h1>Style and theme a keyboard</h1>
-    <p>Start with a flat, light keyboard on Base. Pick Keycap to raise the rectangular keys and round knob: the tilted Enter keeps its flat, continuous shape. Look for Ctrl and Backspace at both widths; the fitted labels stay in their original slots.</p>
+    <h1>Theme a keyboard</h1>
+    <p>Start with a light keyboard on Base. Switch to Dark and compare the flat keys, round knob and continuous outline of the tilted Enter. Look for Ctrl and Backspace at both widths; the fitted labels stay in their original slots.</p>
     <form id="controls" aria-label="Appearance configuration">
       <div class="actions pickers">
-        <div><label for="style">Style</label><select id="style" disabled><option value="flat">Flat</option><option value="keycap">Keycap</option></select></div>
         <div><label for="mode">Keyboard mode</label><select id="mode" disabled><option value="light">Light</option><option value="dark">Dark</option></select></div>
         <div><label for="key-role">First key role</label><select id="key-role" disabled><option value="alpha">Alpha</option><option value="accent">Accent</option><option value="modifier">Modifier</option></select></div>
         <div><label for="layer">Layer</label><select id="layer" disabled></select></div>
@@ -72,7 +71,7 @@
     </section>
     <p>Activate a key with Enter or Space. Both main views show selection and focus, without moving DOM focus to the other view. A keyboard mode change only affects the main pair; Both light and Both dark change both keyboards while keeping their palettes and layers separate.</p>
     <p>Choose Lagoon or edit a color without changing the theme ID. The key’s role override still applies to the new palette. Try the incomplete dark palette while in Light: expect <code>INVALID_APPEARANCE</code> and no layer or theme change. Apply valid JSON again or use Reset to recover.</p>
-    <p>This is ordinary host UI using <code>createKeyboard</code>, <code>attach</code>, <code>configure</code>, and the appearance setters. Reset restores styles, palettes, layers and selections. This example sets explicit modes: it does not observe the system preference.</p>
+    <p>This is ordinary host UI using <code>createKeyboard</code>, <code>attach</code>, <code>configure</code>, and the appearance setters. Reset restores palettes, modes, layers and selections. This example sets explicit modes: it does not observe the system preference.</p>
     <nav class="actions" aria-label="Related resources">
       <a href="../../#topics">Topic index</a>
       <a href="../../renderers/keyboard/">Compare standalone renderers</a>

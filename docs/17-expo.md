@@ -5,7 +5,7 @@ includes the topic index, `/layouts/compact/` (R01, R10, R17) and
 `/keymaps/split-space/` (R01, R04, R10, R15, R17). Both E1 pages show
 structured output. The [layer switching example](#worked-example-and-acceptance-test)
 adds synchronized interactive views and host controls in P3.3. The
-[appearance example](#worked-appearance-example) adds flat/keycap drawing
+[appearance example](#worked-appearance-example) demonstrates flat drawing
 and scoped theme changes in P3.4. The [shared controls example](m3c.md#review-in-expo)
 adds an opt-in viewer, standalone controls and system color mode in P3.6.
 [Expo](../expo/README.md) teaches a
@@ -79,7 +79,7 @@ targets. A single working page can cover several related rows or actions.
 | Keymaps | Omit or replace a map, switch layers, inspect tap/hold, transparent, disabled and sparse positional bindings | E1 resolution, E3 controls |
 | Renderers | Mount the same scene, resize and activate keys. Start with SVG, add independent HTML, then compare static Canvas | P3.1, P3.2, E6 |
 | Controls | Choose viewer controls, mount a selector elsewhere or use host-only inputs. Change state programmatically. Style one [selector](15-controls.md#styling-a-selector) from its wrapper and compare the unstyled sibling | E3, E5 physical choices |
-| Appearance | Change flat/keycap style, palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
+| Appearance | Change palette, role and per-key overrides, legend placement and light/dark/system mode across independent boards | E3 |
 | Viewports | Show overview and detail. Zoom at a point, pan, fit, crop, isolate and reset without changing the other view | E2 math, E3 DOM, E6 Canvas |
 | Highlights | Query an action or name several physical keys. Change palette, layer and selection independently | E2 matches, E3 DOM, E6 output |
 | Controlled use | Replay the same actions with a host store and the optional controller | E2 pure, E3 comparison |
@@ -107,7 +107,7 @@ example without duplicating its implementation.
 | --- | --- | --- |
 | Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
 | [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
-| Theme studio | Edit a palette and style, inspect the live colors, copy theme JSON and reset | E3 |
+| Theme studio | Edit a palette, inspect the live colors, copy theme JSON and reset | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
 | Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
@@ -167,12 +167,12 @@ as the layer example, with both space keys initially active.
 
 | Action | Expected result |
 | --- | --- |
-| Open at 1280 and 375 CSS px, then choose **Keycap** | Rectangles and the knob gain a lower edge; the tilted ISO Enter stays flat. Ctrl and Backspace stay fitted and centered in their existing slots in both views. |
+| Open at 1280 and 375 CSS px, then switch **Keyboard mode** to Dark and back to Light | Rectangles and the round knob stay flat, and the tilted ISO Enter keeps its continuous edge. Ctrl and Backspace stay fitted and centered in their existing slots in both modes and views. |
 | Focus the first key and press Space | Both views show selection and a distinct focus ring; actual focus stays on the initiating key. The independent keyboard stays unselected. |
 | Set **First key role** to Accent, choose **Use Lagoon**, then edit `light.roles.accent.fill` without changing `id` and apply | Both first keys use the edited swatch without losing selection. The second keyboard's palette stays as it was. |
 | In Light try **Try incomplete dark palette** | `INVALID_APPEARANCE` at `/appearance/theme/dark/roles/encoder`; neither the theme nor the attempted layer change applies. **Apply theme** with valid JSON clears the error. |
 | Change **Keyboard mode**, then **Both light** or **Both dark** | Only the explicit two-keyboard command changes the comparison mode. Distinct themes, layers and selections survive it. |
-| Press **Reset** twice, then activate a key again | The pair returns to Default, Flat, Light, Base; the comparison returns to Lagoon, Keycap, Dark, Navigation. Both clear selection and the next action selects normally. |
+| Press **Reset** twice, then activate a key again | The pair returns to Default, Light, Base; the comparison returns to Lagoon, Dark, Navigation. Both clear selection and the next action selects normally. |
 
 Use **View source** to copy the HTML, module and paired JSON. Serve them
 together over HTTP; point the import map and stylesheet links at the locally

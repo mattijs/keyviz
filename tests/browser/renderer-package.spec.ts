@@ -181,13 +181,26 @@ test("packed controller, controls, viewer and HtmlRenderer work as unbundled bro
       "core.mts",
       "ES2022",
       `
-      import { compileScene, type Scene } from "keyviz/core";
+      import { compileScene, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
       import { fitViewport } from "keyviz/geometry";
       import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
       export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();
       export { createKeyboard };
       export const fit = (scene: Scene) => fitViewport(scene.bounds, { width: 260, height: 160 });
       export { compileScene };
+      export function checkFlatAppearance(keyboard: Keyboard, snapshot: Snapshot, metrics: Metrics, paint: Paint) {
+        // @ts-expect-error Flat-only drawing has no appearance style option.
+        const input: AppearanceInput = { style: "flat" };
+        // @ts-expect-error There is no style in the snapshot.
+        void snapshot.appearance.style;
+        // @ts-expect-error There is no style setter.
+        keyboard.setStyle("flat");
+        // @ts-expect-error The theme has no depth metric.
+        void metrics.bevel;
+        // @ts-expect-error The scene has no depth paint field.
+        void paint.bevel;
+        return input;
+      }
     `,
     );
     checkTypes(

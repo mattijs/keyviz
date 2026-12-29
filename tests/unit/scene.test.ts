@@ -116,7 +116,7 @@ test("the walkthrough scene matches its independent complete geometry and paint 
     type: "polygon",
     points: expected.geometry.k2LocalContour.map(([x, y]) => ({ x, y })),
   });
-  expect(k2!.paint).toMatchObject({ inset: 0, radius: 0, bevel: 0 });
+  expect(k2!.paint).toMatchObject({ inset: 0, radius: 0 });
   sameNumbers(k2!.legends[0]!.box, expected.scene.k2Box);
   // ISO extrema come from (0,1), (0,0), (1.5,0), and (1.5,2) after
   // translating by (0.75,0) and rotating 15° about (0.5,0.5).
@@ -269,7 +269,7 @@ test("source hints, scoped overrides, fill and legend text follow the documented
   ).toBe("#111111");
 });
 
-test("keycap effects clamp on narrow bodies and simultaneous states stay visible without expanding bounds", () => {
+test("flat face metrics clamp on narrow bodies and simultaneous states stay visible without expanding bounds", () => {
   const layout = parse(f01);
   layout.layouts[0]!.elements[0]!.shape = { type: "rect", w: 0.05, h: 0.1 };
   let state = createState({ layout });
@@ -285,13 +285,12 @@ test("keycap effects clamp on narrow bodies and simultaneous states stay visible
       inset: 1,
       strokeWidth: 1,
       radius: 1,
-      bevel: 1,
       legendPadding: 1,
     },
   };
   const styled = compileScene({
     ...state,
-    appearance: { theme, style: "keycap" },
+    appearance: { theme },
   });
   const flat = compileScene(state);
   expect(geometry(styled)).toEqual(geometry(flat));
@@ -305,17 +304,11 @@ test("keycap effects clamp on narrow bodies and simultaneous states stay visible
       inset: 0.025,
       strokeWidth: 0,
       radius: 0,
-      bevel: 0,
       focus: "#1243AD",
       selected: "#922D00",
     },
     legends: [{ box: { w: 0, h: 0 } }],
   });
-  expect(styled.elements[1]!.paint.bevel).toBe(0);
-  expect(
-    compileScene({ ...initial(), appearance: { style: "keycap" } }).elements[0]!
-      .paint.bevel,
-  ).toBe(0.055);
 });
 
 test("front anchors reserve a fifth of the region and multiline slots clip visually while retaining the full name", () => {
@@ -387,10 +380,14 @@ test("incomplete inactive palettes, invalid overrides and metrics report appeara
       "/appearance/theme/metrics/inset",
     ],
     [
-      { theme: { ...themes.default, metrics: { bevel: 1.01 } } },
+      { theme: { ...themes.default, metrics: { radius: 1.01 } } },
+      "/appearance/theme/metrics/radius",
+    ],
+    [
+      { theme: { ...themes.default, metrics: { bevel: 0.055 } } },
       "/appearance/theme/metrics/bevel",
     ],
-    [{ style: "skeuo" }, "/appearance/style"],
+    [{ style: "flat" }, "/appearance/style"],
     [{ colorMode: "auto" }, "/appearance/colorMode"],
     [
       { overrides: [{ layout: "demo", id: "absent" }] },
@@ -492,7 +489,7 @@ test("a thin concavity remains inside the legend box and outside the physical ou
   const scene = compileLayout(layout);
   const element = scene.elements[0]!;
   expect(element.outline).toEqual({ type: "polygon", points: contour });
-  expect(element.paint).toMatchObject({ radius: 0, inset: 0, bevel: 0 });
+  expect(element.paint).toMatchObject({ radius: 0, inset: 0 });
   sameNumbers(element.legends[0]!.box, { x: 0.06, y: 0.06, w: 0.88, h: 0.88 });
   expect(pickElement(scene.elements, { x: 0.5, y: 0.5 })).toBeNull();
   expect(pickElement(scene.elements, { x: 0.49, y: 0.5 })?.id).toBe("enter");

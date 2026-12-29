@@ -34,10 +34,10 @@ keyboard changes mode.
 | Choose **Rename Navigation**, then **Reverse layer order**. | The same active ID stays selected, now labeled **Navigation (renamed)** and listed first. Both views still say Home. The layer count stays at 5. |
 | Choose **Remove active layer**, **Remove map**, **Install single layer**, then **Restore map**. | The first removal falls back to Base, and **Remove map** restores physical Q with no map layer. The library layer controls stay hidden with one or no layer, and **Page layer** is disabled. Restoring both layers brings all selectors back on Base, with count 8. |
 | Try **Try duplicate binding** and then **Restore map**. | `DUPLICATE_BINDING` leaves the layer, revision and both drawings unchanged. Restore clears the error. |
-| Activate Q/Ctrl with Space, choose **Lagoon** from **Theme**, and set **Key style** to **Keycap**. | Both boards retain selection on k1. Lagoon changes the accent fill and background. Only rectangular keys and the round knob gain depth; the tilted Enter stays flat. |
+| Activate Q/Ctrl with Space, then choose **Lagoon** from **Theme**. | Both boards retain selection on k1. Lagoon changes the accent fill and background without changing the flat faces, the knob or the continuous outline of the tilted Enter. |
 | Choose **Edit Lagoon under the same ID**, then **Use unlisted Orchid theme**. | The Lagoon option is renamed without appearing twice, and both boards repaint the accent. Orchid is added while it is current. Selecting Default removes Orchid from the choices. |
 | In **Color mode**, choose **Light**. Change the browser's preference to Dark, then choose **System**. | In explicit Light, the preference change alone does not change the revision or paint. Returning to System immediately shows **System (dark)**. Changing only the preference in System now repaints both views. The selection and layer are unchanged. |
-| Press **Reset** twice, then **Next layer**. | Both views return to Default, Flat, System, Base and no selection. The log clears each time. Next selects Navigation and adds exactly one entry. |
+| Press **Reset** twice, then **Next layer**. | Both views return to Default, System, Base and no selection. The log clears each time. Next selects Navigation and adds exactly one entry. |
 
 Use **View source** to inspect and copy the HTML, JS and input JSON, then
 choose **Open example on its own** and repeat. Point the import map and CSS

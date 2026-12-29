@@ -56,9 +56,8 @@
   background-color: var(--keyviz-html-fill);
   --keyviz-html-edge-color: var(--keyviz-html-stroke);
   --keyviz-html-edge-size: var(--keyviz-html-stroke-width);
-  box-shadow:
-    inset 0 0 0 var(--keyviz-html-edge-size) var(--keyviz-html-edge-color),
-    inset 0 calc(-1 * var(--keyviz-html-depth)) var(--keyviz-html-lower-edge);
+  box-shadow: inset 0 0 0 var(--keyviz-html-edge-size)
+    var(--keyviz-html-edge-color);
 }
 
 .keyviz-html .keyviz-html-legend {

@@ -5,7 +5,7 @@
     { "id": "keymaps", "title": "Keymaps", "description": "Match bindings to physical keys and switch layers." },
     { "id": "renderers", "title": "Renderers", "description": "Compare the same keyboard in SVG and HTML." },
     { "id": "controls", "title": "Controls", "description": "Use the built-in controls or connect your own." },
-    { "id": "appearance", "title": "Appearance", "description": "Choose a keycap style, palette and light or dark mode." },
+    { "id": "appearance", "title": "Appearance", "description": "Customize palettes, key roles and light or dark mode." },
     { "id": "viewports", "title": "Viewports", "description": "Fit a board, zoom around a point or isolate a cluster." },
     { "id": "highlights", "title": "Highlights", "description": "Mark individual keys, shortcuts and matching actions." },
     { "id": "controlled-use", "title": "Controlled use", "description": "Manage snapshots in a host app and compare controller behavior." },
@@ -62,7 +62,7 @@
     },
     {
       "id": "appearance-themes",
-      "title": "Style and theme a keyboard",
+      "title": "Theme a keyboard",
       "topic": "appearance",
       "route": "appearance/themes/",
       "requirements": ["R16", "R17"],

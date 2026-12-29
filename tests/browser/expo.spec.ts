@@ -459,7 +459,6 @@ async function checkLayerSwitching(page: Page) {
 }
 
 async function checkAppearanceThemes(page: Page) {
-  const style = page.getByLabel("Style", { exact: true });
   const mode = page.getByLabel("Keyboard mode", { exact: true });
   const role = page.getByLabel("First key role", { exact: true });
   const layer = page.getByLabel("Layer", { exact: true });
@@ -475,8 +474,8 @@ async function checkAppearanceThemes(page: Page) {
   const editor = page.getByLabel("Theme JSON", { exact: true });
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  const initialMain = "Default · flat · light · Base · selection: none";
-  const initialOther = "Lagoon · keycap · dark · Navigation · selection: none";
+  const initialMain = "Default · light · Base · selection: none";
+  const initialOther = "Lagoon · dark · Navigation · selection: none";
   const svgRing = svgKey.locator('[data-part="focus"]');
   const htmlRing = htmlKey.locator("..").locator('[data-part="focus"]');
   async function firstFill(color: string) {
@@ -488,7 +487,6 @@ async function checkAppearanceThemes(page: Page) {
   }
   async function initial() {
     await expect(mode).toHaveValue("light");
-    await expect(style).toHaveValue("flat");
     await expect(layer).toHaveValue("base");
     await expect(role).toHaveValue("alpha");
     await expect(main).toHaveText(initialMain);
@@ -503,14 +501,11 @@ async function checkAppearanceThemes(page: Page) {
       view.getByRole("button", { name: "Backspace", exact: true }),
     ).toBeVisible();
   }
-  await style.focus();
-  await page.keyboard.press("k");
-  await expect(style).toBeFocused();
-  await expect(style).toHaveValue("keycap");
-  await expect(svgKey.locator('[data-part="base"]')).toBeVisible();
-  await expect(
-    svg.locator('[data-key-id="k2"] [data-part="base"]'),
-  ).toHaveCount(0);
+  await expect(page.getByLabel("Style", { exact: true })).toHaveCount(0);
+  await mode.selectOption("dark");
+  await firstFill("rgb(50, 58, 69)");
+  await mode.selectOption("light");
+  await firstFill("rgb(255, 255, 255)");
   await svgKey.focus();
   await page.keyboard.press("Space");
   await expect(svgKey).toBeFocused();
@@ -536,9 +531,7 @@ async function checkAppearanceThemes(page: Page) {
   await expect(error).toContainText(
     "INVALID_APPEARANCE at /appearance/theme/dark/roles/encoder",
   );
-  await expect(main).toHaveText(
-    "Lagoon · keycap · light · Base · selection: k1",
-  );
+  await expect(main).toHaveText("Lagoon · light · Base · selection: k1");
   await expect(layer).toHaveValue("base");
   await firstFill("rgb(100, 45, 122)");
   await button("Apply theme").click();
@@ -549,11 +542,9 @@ async function checkAppearanceThemes(page: Page) {
   await firstFill("rgb(150, 194, 255)");
   await expect(comparison).toHaveText(initialOther);
   await button("Both light").click();
-  await expect(main).toHaveText(
-    "Default · keycap · light · Base · selection: k1",
-  );
+  await expect(main).toHaveText("Default · light · Base · selection: k1");
   await expect(comparison).toHaveText(
-    "Lagoon · keycap · light · Navigation · selection: none",
+    "Lagoon · light · Navigation · selection: none",
   );
   await expect(compareView.locator("svg")).toHaveCSS(
     "background-color",
@@ -566,9 +557,7 @@ async function checkAppearanceThemes(page: Page) {
   await button("Both dark").click();
   await expect(comparison).toHaveText(initialOther);
   await layer.selectOption("nav");
-  await expect(main).toHaveText(
-    "Default · keycap · dark · Navigation · selection: k1",
-  );
+  await expect(main).toHaveText("Default · dark · Navigation · selection: k1");
   await expect(htmlKey).toHaveAccessibleName("Home");
   await expect(
     html.getByRole("button", { name: "Delete", exact: true }),
@@ -585,9 +574,7 @@ async function checkAppearanceThemes(page: Page) {
   await htmlKey.focus();
   await page.keyboard.press("Enter");
   await expect(htmlKey).toBeFocused();
-  await expect(main).toHaveText(
-    "Default · flat · light · Base · selection: k1",
-  );
+  await expect(main).toHaveText("Default · light · Base · selection: k1");
   await expect(svgKey).toHaveAttribute("aria-pressed", "true");
 }
 
@@ -608,7 +595,6 @@ async function checkSharedControls(page: Page) {
   const log = page.locator("#layer-log");
   const mode = svg.getByRole("combobox", { name: "Color mode" });
   const theme = svg.getByRole("combobox", { name: "Theme" });
-  const style = page.getByLabel("Key style");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const reset = button("Reset");
@@ -624,7 +610,7 @@ async function checkSharedControls(page: Page) {
   await expect(toolbar).toBeVisible();
   await expect(svg.getByRole("button", { name: "Q, Ctrl" })).toBeVisible();
   await layer("base", "Q, Ctrl", 0);
-  await expect(status).toContainText("Base · Default · flat · system (light)");
+  await expect(status).toContainText("Base · Default · system (light)");
   await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
   await expect(builtIn).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await builtIn.focus();
@@ -683,14 +669,12 @@ async function checkSharedControls(page: Page) {
   await expect(page.locator("#error")).toBeEmpty();
 
   await theme.selectOption("lagoon");
-  await expect(status).toContainText("Base · Lagoon · flat");
-  await style.selectOption("keycap");
-  await expect(
-    svg.locator('[data-key-id="k1"] [data-part="base"]'),
-  ).toBeVisible();
-  await expect(
-    svg.locator('[data-key-id="k2"] [data-part="base"]'),
-  ).toHaveCount(0);
+  await expect(status).toContainText("Base · Lagoon · system (light)");
+  await expect(page.getByLabel("Key style", { exact: true })).toHaveCount(0);
+  await expect(svg.locator('[data-key-id="k1"] [data-part="body"]')).toHaveCSS(
+    "fill",
+    "rgb(18, 99, 87)",
+  );
   await button("Edit Lagoon under the same ID").click();
   await expect(theme.locator("option:checked")).toHaveText("Lagoon (edited)");
   await expect(svg.locator('[data-key-id="k1"] [data-part="body"]')).toHaveCSS(
@@ -700,7 +684,7 @@ async function checkSharedControls(page: Page) {
   await button("Use unlisted Orchid theme").click();
   await expect(theme).toHaveValue("orchid");
   await mode.selectOption("dark");
-  await expect(status).toContainText("Base · Orchid · keycap · dark");
+  await expect(status).toContainText("Base · Orchid · dark");
   await expect(builtIn).toHaveCSS("background-color", "rgb(50, 58, 69)");
   await expect(sidebar).toHaveCSS("background-color", "rgb(255, 242, 212)");
   await mode.selectOption("system");
@@ -716,7 +700,7 @@ async function checkSharedControls(page: Page) {
     await layer("base", "Q, Ctrl", 0);
     await expect(log.locator("li")).toHaveCount(0);
     await expect(status).toContainText(
-      "Base · Default · flat · system (light) · selection: none",
+      "Base · Default · system (light) · selection: none",
     );
   }
   await button("Next layer").click();

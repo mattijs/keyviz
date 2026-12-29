@@ -4,15 +4,13 @@ export function faceAppearance(
   { paint, selected, hovered, pressed }: SceneElement,
   faceSpan: number,
 ) {
-  const extra = pressed ? (paint.bevel === 0 ? 0.025 : 0) : hovered ? 0.015 : 0;
+  const extra = pressed ? 0.025 : hovered ? 0.015 : 0;
   const edgeWidth = Math.min(
     (selected ? Math.max(paint.strokeWidth + 0.02, 0.04) : paint.strokeWidth) +
       extra,
     faceSpan / 2,
   );
-  // Keep the fitted face and legend clips fixed; pressing sinks the raised surface.
   return {
-    depth: pressed ? 0 : paint.bevel,
     edgeColor: selected ? paint.selected : paint.stroke,
     edgeWidth,
   };

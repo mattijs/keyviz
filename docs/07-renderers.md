@@ -12,11 +12,11 @@ emit typed events and are not the canonical state owner.
 | --- | --- | --- | --- |
 | Independent geometry backend | yes | yes | yes |
 | Interactive key identity | SVG elements + keyboard events | native buttons | static by default, accessible companion if interactive |
-| Ideal appearance | vector diagram / overlays | layered CSS cap styles | raster imagery / exports |
+| Ideal appearance | vector diagram / overlays | themed CSS keys | raster imagery / exports |
 | Exact flat contour | rect/circle/path | border radius or clip-path polygon | Path2D/drawing primitives |
 | Vector export | native SVG | not native | no |
 | Static image export | rasterize through explicit export | optional via scene/Canvas | native PNG, optional WebP/JPEG |
-| Theme parity | flat first; cap effects | flat + CSS cap effects | flat first; cap effects |
+| Theme parity | resolved flat paint | resolved flat paint | resolved flat paint |
 
 Three renderer implementations are required for M6. Changing a style within
 one renderer is not a substitute for another. The visual differences should
@@ -46,7 +46,7 @@ renderer stylesheet is required. Interactive mounts suspend input at zero size.
 Each interactive group has a resolved name, a physical hit shape and a focus
 ring distinct from selection. Clipped legends use literal text, with separate
 local clips for the face and line box. State updates retain groups by ID within
-the named layout. P3.4 adds [flat and keycap drawing](#dom-appearance).
+the named layout. P3.4 adds [themed flat drawing](#dom-appearance).
 Advanced viewport commands, highlight markers and serialization are not
 implemented here. Try the [Expo renderer example](../expo/README.md#local-preview).
 
@@ -55,7 +55,7 @@ implemented here. Try the [Expo renderer example](../expo/README.md#local-previe
    styling or accessibility.
 2. One group per element, data-key-id and transform="matrix(...)" from scene.
    Create path/rect/circle local geometry; reserve named subgroups for body,
-   cap details, legends and state. Use merged contour for L-shaped body.
+   legends and state. Use merged contour for L-shaped body.
 3. Use native `<text>` and `textContent` for literal strings. Lay out SVG text
    at a normal font size with geometric precision so glyph advances don't
    depend on viewport hinting. Scale around the resolved anchor and place the
@@ -130,23 +130,21 @@ trusted integration.
 
 ## DOM appearance
 
-P3.4 paints the resolved scene in both views. `flat` uses the inset face and
-its inner edge. `keycap` adds a lower band in the resolved stroke color on
-rectangles and circles, with depth from `paint.bevel`. SVG clips an upward
-shifted surface to its base; HTML uses an inset shadow. Irregular shapes,
-including resolved rectangle unions, use their one flat contour in both
-styles. The band and inner edges stay within the face. The physical outline,
-legend boxes and face clip are the same in both styles; face hints such as
-nubs and steps do not add decorations in this pass.
+P3.4 paints flat faces in both views. Rectangles and circles use an inset
+face and an inner edge. Irregular shapes, including resolved rectangle
+unions, use their continuous contour without inset. SVG clips the edge to
+the face; HTML uses an inset shadow for rectangles and circles and clipped
+segments for polygons. Face hints such as nubs and steps do not add decorations
+in this pass.
 
-Hover strengthens the inner edge. Pressing a raised key collapses the lower
-band without moving its legends; pressing a flat key strengthens the edge.
+Hover strengthens the inner edge; press strengthens it further. Neither
+moves the face or its legends or changes the physical hit region.
 Selection thickens and recolors the inner edge independently of the backed
 focus ring at the physical outline. The focus ring sits behind the face so
 it does not hide selection at narrow sizes. The renderer uses scene interaction flags
 for shared cues and also shows local DOM focus. Forced colors uses system
-surface, text and indicator colors and suppresses the decorative band. HTML
-uses the opt-in stylesheet; SVG embeds only a scoped forced-colors rule (if
+surface, text and indicator colors. HTML uses the opt-in stylesheet; SVG
+embeds only a scoped forced-colors rule (if
 inline stylesheets are blocked, its presentation attributes remain in effect).
 There is no system color-mode listener in either renderer.
 

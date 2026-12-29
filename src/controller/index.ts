@@ -1,7 +1,4 @@
-import type {
-  AppearanceSnapshot,
-  Appearance,
-} from "../appearance/appearance.js";
+import type { AppearanceSnapshot } from "../appearance/appearance.js";
 import type { Highlight } from "../appearance/highlights.js";
 import type { ColorMode, Mode, Theme } from "../appearance/theme.js";
 import { diagnostic, KeyvizError } from "../model/diagnostics.js";
@@ -61,7 +58,6 @@ export interface Keyboard {
   setColorMode(mode: ColorMode): void;
   setSystemMode(mode: Mode): void;
   setTheme(theme: Theme): void;
-  setStyle(style: Appearance["style"]): void;
   configure(patch: Patch): void;
   setHighlights(highlights: readonly Highlight[]): void;
   select(ids: readonly Id[]): void;
@@ -285,8 +281,6 @@ export function createKeyboard(options: KeyboardOptions): Keyboard {
     setSystemMode: (mode) => dispatch({ type: "setSystemMode", mode }),
     setTheme: (theme) =>
       dispatch({ type: "configure", patch: { appearance: { theme } } }),
-    setStyle: (style) =>
-      dispatch({ type: "configure", patch: { appearance: { style } } }),
     configure: (patch) => dispatch({ type: "configure", patch }),
     setHighlights: (highlights) =>
       dispatch({ type: "setHighlights", highlights }),

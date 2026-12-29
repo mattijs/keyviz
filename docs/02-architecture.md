@@ -39,9 +39,8 @@ flowchart TD
 ```
 
 Scene output describes visible elements, primitive shapes, transforms, resolved
-style and legend placements, plus interaction regions. A backend maps it to its
-own drawing technology. It may implement richer effects (e.g. CSS bevels), but
-the same physical outline and binding semantics must survive. An export uses a
+paint and legend placements, plus interaction regions. A backend maps it to its
+own drawing technology while preserving the physical outline and binding semantics. An export uses a
 fresh scene with transient state removed by default.
 
 ## Dependency directions

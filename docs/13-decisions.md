@@ -12,7 +12,7 @@ This page retains cross-cutting risks and unresolved design questions.
 | KLE parser version/fork differences | Incorrect positions/legends | S01 reference cases and internal VIA/Vial reader checks at M5 |
 | VIA alternatives packed outside board | Incorrect variant bounds and mapping | S05 translation/coverage checks; fail ambiguous choices |
 | Rotation pivot mismatch across formats | Systematically clipped/misaligned keys | Golden off-center rotation, negative bounds; adapter-specific conversion |
-| Concave key shape in HTML | Seams or clickable notch | Shared outline/clip-path and hit-test; flat fallback for bevel |
+| Concave key shape in HTML | Seams or clickable notch | Shared outline/clip-path, inner edge and hit-test |
 | Matrix IDs reused between choices | Wrong keymap bindings | Scope IDs to named layout, active choices before mapping, ambiguity diagnostic |
 | SVG/HTML/Canvas text differences | Inconsistent appearance | Semantic anchors/clip, pin test fonts, document approximate visual parity |
 | State/lifecycle feedback loops | Duplicate events/focus loss | Stable keyed nodes, typed callbacks and disposal conformance |
@@ -33,7 +33,7 @@ Record the results and any unresolved issues with each assignment.
 | --- | --- | --- |
 | Development environment | Node and npm minima for installs, exact CI versions and pinned Playwright Chromium | [Clean setup and verification](19-development.md), [broader browser coverage](11-testing.md#browser-and-export-tests) |
 | Controls and composition | Viewer, standalone and host-only, one snapshot and command path | [ADR-0015](adr/0015-composable-controls.md), C01–C03 and C07 |
-| Mode and themes | Independent style, palette and requested mode. Explicit light default, opt-in system following | [ADR-0016](adr/0016-appearance.md), C04–C05 and C08 |
+| Mode and themes | Independent palette and requested mode. Explicit light default, opt-in system following | [ADR-0016](adr/0016-appearance.md), C04–C05 and C08 |
 | Inactive addresses | Dormant when declared. Unknown and conflicting active actions fail | [ADR-0017](adr/0017-binding-resolution.md), paired examples and sparse indices |
 | Shape scope | One simple exterior per element, separate decorations for islands | [ADR-0018](adr/0018-single-contour.md), M1 validity and S04 contour cases |
 | Independent views | Per-view frame, zoom, crop and filter | [ADR-0021](adr/0021-viewports.md), F28–F29 and F32 |

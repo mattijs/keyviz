@@ -102,12 +102,6 @@ test("replaceKeymap refreshes live legends and preserves selection, focus and ro
   expect(() => keyboard.replaceKeymap(invalid)).toThrow(
     failure("UNKNOWN_TARGET", "/layers/1/bindings/0/target"),
   );
-  expect(() =>
-    keyboard.configure({
-      layer: "base",
-      appearance: { style: "bad" as "flat" },
-    }),
-  ).toThrow(failure("INVALID_APPEARANCE", "/appearance/style"));
   expect(keyboard.getSnapshot()).toBe(edited);
   expect(notices).toHaveLength(1);
   keyboard.replaceKeymap(input.keymap);
@@ -123,6 +117,22 @@ test("replaceKeymap refreshes live legends and preserves selection, focus and ro
   expect(keyboard.getSnapshot()).toBe(single);
 });
 
+test.each(["flat", "keycap"])(
+  'configure rejects the former "%s" style without committing layer or mode changes',
+  (style) => {
+    const keyboard = createKeyboard({ ...pair(), layer: "nav" });
+    const initial = keyboard.getSnapshot();
+    const notices: number[] = [];
+    keyboard.subscribe((next) => notices.push(next.revision));
+    const appearance = { colorMode: "dark" as const, style };
+    expect(() => keyboard.configure({ layer: "base", appearance })).toThrow(
+      failure("INVALID_APPEARANCE", "/appearance/style"),
+    );
+    expect(keyboard.getSnapshot()).toBe(initial);
+    expect(notices).toEqual([]);
+  },
+);
+
 test("configure commits once, normalizes equivalent themes and remembers silent system mode changes", () => {
   const keyboard = createKeyboard(pair());
   const initial = keyboard.getSnapshot();
@@ -135,19 +145,17 @@ test("configure commits once, normalizes equivalent themes and remembers silent 
   keyboard.configure({ layer: "nav", appearance: { colorMode: "system" } });
   expect(keyboard.getSnapshot().appearance.resolvedColorMode).toBe("dark");
   expect(notices).toEqual([1]);
-  keyboard.setStyle("keycap");
   keyboard.setColorMode("light");
   const theme = structuredClone(themes.default);
   Object.assign(theme.light.roles.alpha, { fill: "#ABCDEF" });
   keyboard.setTheme(theme);
   const styled = keyboard.getSnapshot();
   expect(styled.appearance).toMatchObject({
-    style: "keycap",
     colorMode: "light",
     theme: { id: themes.default.id },
   });
   expect(styled.scene.elements[0]?.paint.fill).toBe("#ABCDEF");
-  expect(notices).toEqual([1, 2, 3, 4]);
+  expect(notices).toEqual([1, 2, 3]);
   Object.assign(theme.light.roles.alpha, { fill: "#abcdef" });
   keyboard.setTheme(theme);
   expect(keyboard.getSnapshot()).toBe(styled);

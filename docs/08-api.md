@@ -124,9 +124,9 @@ The example handles activation only. Hosts own subscriptions and translate
 events into actions. Keep a single authoritative state per keyboard. Each
 transition validates the entire proposed change, returns the same reference
 on a no-op, or throws without touching the old value. Preserve old snapshots
-and never read the DOM, preferences or clocks. Setters for theme, style and
-color mode translate to `configure` with one appearance field. An OS signal
-is explicit input. Retain the latest signal even if the resolved colors stay
+and never read the DOM, preferences or clocks. Setters for theme and color mode
+translate to `configure` with one appearance field. An OS signal is explicit
+input. Retain the latest signal even if the resolved colors stay
 the same. An internal signal-only update produces no public revision. The pure state
 has an updated `systemMode` for the next command. Use the same defaults and
 validation as [appearance resolution](16-theming.md#pure-resolution).
@@ -276,7 +276,6 @@ interface Keyboard {
   setColorMode(mode: ColorMode): void;
   setSystemMode(mode: Mode): void;
   setTheme(theme: Theme): void;
-  setStyle(style: Appearance['style']): void;
   configure(patch: Patch): void;
   setHighlights(highlights: readonly Highlight[]): void;
   select(ids: readonly Id[]): void;
@@ -320,9 +319,8 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 
 ## Multiple synchronized views
 
-`attach` is available for the SVG and HTML views. Both paint the resolved
-appearance, including the [P3.4 flat and keycap styles](07-renderers.md#dom-appearance),
-from each snapshot. Try [host-owned appearance controls](17-expo.md#worked-appearance-example)
+`attach` is available for the SVG and HTML views. Both paint [flat faces](07-renderers.md#dom-appearance)
+using the resolved appearance from each snapshot. Try [host-owned appearance controls](17-expo.md#worked-appearance-example)
 for a complete example or compose a toolbar with
 [`createViewer`](15-controls.md#1-viewer-with-controls). The viewport methods,
 Canvas backend and serializers are planned separately.
@@ -343,7 +341,7 @@ const detach = [
 ];
 keyboard.select(['k1']);
 keyboard.setChoice('spacebar', 'split');
-keyboard.configure({ layer: 'nav', appearance: { style: 'keycap', colorMode: 'dark' } });
+keyboard.configure({ layer: 'nav', appearance: { colorMode: 'dark' } });
 try {
   const clean = keyboard.exportScene(); // a Scene without transient state or highlights
 } finally {
