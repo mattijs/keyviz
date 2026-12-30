@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3v — independent viewports and highlights
 
-**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · P3.7 technically reviewed. Awaiting maintainer approval. [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · P3.7 Expo follow-up verified locally. GitHub authentication, push, CI and maintainer approval pending. [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3d including M3s only after M3v approval and merge.
 
@@ -278,6 +278,7 @@ Branch `m3v-independent-viewports` · Astra specifies and independently reviews.
 - [x] Sol implementation and independent review at `337a980`: clean Node 24.24.0 and 26.15.0 with npm 11.21.3, offline ci, privacy, lint, types, build, fixtures, 5 site checks, 309 unit and 74 Chromium tests each. [Linux CI](https://github.com/mattijs/keyviz/actions/runs/52611506450) passed. 66 focused Chromium/Firefox/WebKit passes including F20–F32, packed ESM/CSS and both Sonsei orders.
 - [x] Independent [Expo walkthrough](docs/m3v.md#review-in-expo) in shell and standalone at 375/1280. `/views/overview-detail/`: rejected fit, then split, zoom, pan, isolate, fit, crop and reset both ways. Sibling screenshots identical, selection restored. `/interaction/highlights/`: descriptions, layer match, dark palette, selection, invalid style rollback and reset passed.
 - **Limitations** · Expanded renderer run: 129 passed, 12 failed. Reproduced all 12 on M3c `52ca3cb` in Firefox/WebKit: eight contour or hit assertions and four Chromium-only CDP touch cases. No threshold changes. No physical devices, screen reader checks or baseline approval.
+- [x] Sol (high) · Clarified crop and isolation controls, added restriction status, per-view group checkboxes and live palette swatches. Independent lint, types, 309 unit, 80 Chromium and 30 focused Chromium/Firefox/WebKit checks passed. In Expo and standalone at 375/1280, verified both clear orders, target changes and all 16 group combinations using Space. See the [updated walkthrough](docs/m3v.md#review-in-expo).
 - **Maintainer review** · Pending [M3v review](docs/18-review-checkpoints.md). No new ADR. Stop before merge and M3d.
 
 ## Handoff template

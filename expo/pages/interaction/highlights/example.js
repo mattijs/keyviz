@@ -55,21 +55,23 @@ async function start() {
   const [layoutText, keymapText] = await Promise.all([read("layout.json"), read("keymap.json")]);
   const layout = unwrap(parseNative(layoutText));
   const keymap = unwrap(parseKeymap(keymapText, layout));
-  const keyboard = createKeyboard({ layout, keymap, layer: "base", appearance: { colorMode: "light" } });
+  const initialAppearance = { theme: exampleTheme, colorMode: "light" };
+  const keyboard = createKeyboard({ layout, keymap, layer: "base", appearance: initialAppearance });
   cleanup.push(() => keyboard.dispose());
   const views = [
-    { id: "svg", renderer: new SvgRenderer(), marked: true },
-    { id: "html", renderer: new HtmlRenderer(), marked: false },
-  ].map(({ id, renderer, marked }) => {
+    { id: "svg", renderer: new SvgRenderer() },
+    { id: "html", renderer: new HtmlRenderer() },
+  ].map(({ id, renderer }) => {
     const attachment = attach(keyboard, renderer, get(`${id}-view`), { interactive: true, selectOnActivate: true });
     cleanup.push(attachment);
-    return { attachment, marked, toggle: get(`${id}-marks`) };
+    const checkboxes = groups.map((group) => get(`${id}-${group.id}`));
+    const defaults = checkboxes.map((checkbox) => checkbox.defaultChecked);
+    return { attachment, checkboxes, defaults, enabled: defaults };
   });
 
-  function mark(view, enabled) {
-    view.attachment.setHighlights(enabled ? groups : []);
-    view.marked = enabled;
-    view.toggle.setAttribute("aria-pressed", String(enabled));
+  function setGroups(view, enabled) {
+    view.attachment.setHighlights(groups.filter((_, i) => enabled[i]));
+    view.enabled = enabled;
   }
 
   function show() {
@@ -78,6 +80,17 @@ async function start() {
     layer.value = state.layer;
     mode.value = appearance.colorMode;
     palette.value = appearance.theme.id;
+    for (const { checkboxes, enabled } of views) {
+      checkboxes.forEach((checkbox, i) => { checkbox.checked = enabled[i]; });
+    }
+    const highlights = appearance.theme[appearance.resolvedColorMode].highlights;
+    for (const { id, style } of groups) {
+      const { fill, text, stroke } = highlights[style];
+      const swatch = get(`${id}-swatch`);
+      swatch.style.backgroundColor = fill;
+      swatch.style.color = text;
+      swatch.style.borderColor = stroke;
+    }
     const label = layers.find(({ id }) => id === state.layer).name;
     get("configuration").textContent = `${label} · ${appearance.resolvedColorMode} · Enter matches: ${matches.join(", ") || "none"} · selection: ${state.selected.join(", ") || "none"} · revision ${revision}`;
   }
@@ -86,15 +99,19 @@ async function start() {
     try {
       command();
       get("error").textContent = "";
-      show();
     } catch (error) {
       report(error);
     }
+    show();
   }
 
   for (const view of views) {
-    mark(view, view.marked);
-    view.toggle.addEventListener("click", () => change(() => mark(view, !view.marked)), { signal });
+    setGroups(view, view.defaults);
+    for (const checkbox of view.checkboxes) {
+      checkbox.addEventListener("change", () => change(() => {
+        setGroups(view, view.checkboxes.map((input) => input.checked));
+      }), { signal });
+    }
   }
   cleanup.push(keyboard.subscribe(show));
   layer.addEventListener("change", () => change(() => keyboard.setLayer(layer.value)), { signal });
@@ -104,10 +121,9 @@ async function start() {
     views[0].attachment.setHighlights([{ ...groups[0], style: "missing" }]);
   }), { signal });
   get("reset").addEventListener("click", () => change(() => {
-    keyboard.configure({ layer: "base", appearance: { theme: defaultTheme, colorMode: "light" } });
+    keyboard.configure({ layer: "base", appearance: initialAppearance });
     keyboard.select([]);
-    mark(views[0], true);
-    mark(views[1], false);
+    for (const view of views) setGroups(view, view.defaults);
   }), { signal });
   show();
   get("controls").disabled = false;

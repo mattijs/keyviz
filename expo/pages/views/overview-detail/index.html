@@ -12,6 +12,8 @@
     .keyboard { width: 100%; height: clamp(180px, 35vw, 360px); border-radius: .5rem; overflow: hidden; }
     #configuration { margin-block: 1rem; }
     fieldset { min-width: 0; margin-block: 1rem; border: 1px solid var(--line); }
+    #camera .actions { margin-block: .75rem; }
+    #restrictions { font-weight: 650; }
   </style>
   <script type="importmap">
     { "imports": {
@@ -56,10 +58,13 @@
         <button type="button" data-camera="pan">Pan right and up</button>
         <button type="button" data-camera="fit">Fit both spaces</button>
         <button type="button" data-camera="crop">Crop through spaces</button>
+        <button type="button" id="clear-crop" data-camera="clearCrop" disabled>Clear crop</button>
         <button type="button" data-camera="isolate">Isolate both spaces</button>
-        <button type="button" data-camera="show">Show all keys</button>
+        <button type="button" id="clear-isolation" data-camera="clearIsolation" disabled>Clear isolation</button>
         <button type="button" data-camera="reset">Reset camera</button>
       </div>
+      <p id="restrictions" role="status"></p>
+      <p>Clear crop returns to the board’s starting framing, including zoom and pan, but keeps isolation. Clear isolation removes the key filter without changing the framing or crop.</p>
     </fieldset>
     <p id="configuration" role="status">Loading both keyboards…</p>
     <p id="error" role="alert"></p>

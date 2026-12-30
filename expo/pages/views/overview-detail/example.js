@@ -56,6 +56,16 @@ async function start() {
     get("configuration").textContent = `${label} · selection: ${state.selected.join(", ") || "none"} · revision ${revision}`;
     const cameras = Object.fromEntries(Object.entries(views).map(([name, { renderer }]) => [name, renderer.getViewport()]));
     get("viewports").textContent = JSON.stringify(cameras, null, 2);
+
+    const { crop, visibleKeys } = cameras[target.value];
+    get("clear-crop").disabled = crop === undefined;
+    get("clear-isolation").disabled = visibleKeys === undefined;
+    const restrictions = [];
+    if (crop) restrictions.push("Cropped through the spaces.");
+    if (visibleKeys) restrictions.push(visibleKeys.length
+      ? "Only the two space keys are allowed."
+      : "None of the isolated keys are available.");
+    get("restrictions").textContent = `${target.selectedOptions[0].text}: ${restrictions.join(" ") || "No crop or isolation."}`;
   }
 
   function change(command) {
@@ -73,13 +83,15 @@ async function start() {
     pan: ({ renderer }) => renderer.panBy(20, -10),
     fit: ({ renderer }) => renderer.fitKeys(cluster, { padding: 0 }),
     crop: ({ renderer }) => renderer.cropTo({ minX: -0.5, minY: 2.75, maxX: 1.5, maxY: 3.5 }),
+    clearCrop: ({ renderer }) => renderer.cropTo(null),
     isolate: ({ renderer }) => renderer.setVisibleKeys(cluster),
-    show: ({ renderer }) => renderer.setVisibleKeys(null),
+    clearIsolation: ({ renderer }) => renderer.setVisibleKeys(null),
     reset: ({ renderer }) => renderer.resetViewport(),
   };
   cleanup.push(keyboard.subscribe(show));
   layer.addEventListener("change", () => change(() => keyboard.setLayer(layer.value)), { signal });
   choice.addEventListener("change", () => change(() => keyboard.setChoice("spacebar", choice.value)), { signal });
+  target.addEventListener("change", show, { signal });
   for (const button of document.querySelectorAll("[data-camera]")) {
     button.addEventListener("click", () => change(() => commands[button.dataset.camera](views[target.value])), { signal });
   }

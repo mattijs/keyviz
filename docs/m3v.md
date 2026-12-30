@@ -38,13 +38,16 @@ paths from the example. The source panel displays the executed files.
 
 | Route and action | Expected result |
 | --- | --- |
-| `/views/overview-detail/`: try **Fit both spaces** before choosing **Split** | `INVALID_VIEWPORT`; both views retain their original framing. |
+| `/views/overview-detail/`: try **Fit both spaces** before choosing **Split** | `INVALID_VIEWPORT`; both views retain their original framing. The controls report no crop or isolation for the HTML detail, and both clear buttons are disabled. |
 | Choose **Split**, select Q/Ctrl in SVG and use **Zoom 2× at lower left**, then **Pan right and up** | The HTML detail moves. The SVG overview and shared revision stay put. |
-| **Isolate both spaces**, **Fit both spaces**, **Crop through spaces**, then **Show all keys** | Only Space and Backspace are interactive in the detail. Crop cuts their paint and clipped portions miss; Show all removes filtering but does not clear the crop. |
-| Switch to Navigation and **Reset camera** | Delete replaces Backspace. Home returns to the detail with the shared selection. Change **Adjust view** to SVG to try the same camera operations there. **Reset** restores Base, One space, both default cameras and no selection. |
-| `/interaction/highlights/`: open on Base and toggle **HTML groups** | SVG starts marked and HTML starts clean. The chord marks k1/k2; k2 uses Enter's color and exposes both descriptions. HTML gains the same groups without changing the revision. |
-| Select unrelated Space, choose Navigation and change **Color mode** or **Highlight palette** | Space stays selected in both. End keeps only the physical group, and the palette recolors it. Tab to End to compare the focus ring with the dashed highlight. |
-| **Try invalid style**, toggle **SVG groups**, then **Reset** | Rejection preserves the last valid groups and selection. Toggling affects only its own view. Reset restores Base/Light, the default palette, SVG marks and no selection. |
+| **Isolate both spaces**, **Fit both spaces**, then **Crop through spaces** | Only Space and Backspace are interactive in the detail. The crop cuts their paint and clipped portions miss. Both restrictions are listed and both clear buttons are enabled. Switch **Adjust view** to SVG and back: the status and buttons follow the chosen view without changing either camera. |
+| **Clear isolation**, isolate again, then zoom, pan and **Clear crop** | Clear isolation keeps the framing and hard crop, so the other keys are still clipped. Clear crop returns to the starting frame, zoom and pan, but the isolation remains. The control for the restriction you cleared is disabled. |
+| Switch to Navigation and **Reset camera** | Delete replaces Backspace. Home returns to the detail with the shared selection. Try isolation in SVG, then switch to One space: the isolated keys are no longer available, but you can still clear isolation. **Reset** restores Base, One space, both default cameras and no selection. |
+| `/interaction/highlights/`: open on Base and inspect **Highlight groups by view** | Example/Light is active. SVG starts with both groups and HTML with neither. The chord marks k1/k2; k2 uses Enter's color and exposes both descriptions. |
+| Check **Enter binding – matching action** under HTML, and uncheck it under SVG | HTML marks only k2 for Enter; SVG shows only the chord on k1/k2. Use Tab (Option+Tab in Safari if Tab skips the checkboxes) and Space. Group changes leave the shared revision unchanged. |
+| Select unrelated Space and **Try invalid style**, then check the chord under HTML | Rejection leaves both checkbox combinations, marks, descriptions and selection intact. Checking the HTML chord recovers and shows both groups there; Enter still supplies k2's color. |
+| Choose Navigation and change **Color mode** or **Highlight palette** | Space stays selected in both views. End keeps only the physical mark, even where the Enter binding box stays checked. Both swatches update with the palette and mode, including for groups that are off or do not match. Tab to End to compare the focus ring with the dashed highlight. |
+| **Reset** | Base, Light and the Example palette return with SVG both groups checked, HTML neither, and no selection. |
 
 ## Technical review
 

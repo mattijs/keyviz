@@ -12,6 +12,14 @@
     .keyboard { width: 100%; height: clamp(180px, 35vw, 360px); border-radius: .5rem; overflow: hidden; }
     #configuration { margin-block: 1rem; }
     fieldset { min-width: 0; margin-block: 1rem; border: 1px solid var(--line); }
+    .group-matrix { max-width: 34rem; margin-block: 1rem .75rem; }
+    .group-matrix .renderer-column { width: 4rem; text-align: center; }
+    .group-matrix td { padding-block: 0; }
+    .group-matrix label { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: 0; cursor: pointer; }
+    .group-matrix input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--ink); }
+    .group-kind { display: block; font: 400 .85rem/1.4 system-ui, sans-serif; color: var(--muted); }
+    .swatch { display: inline-block; min-width: 2em; text-align: center; border: 2px dashed; border-radius: .3rem; }
+    #group-help { margin-bottom: .75rem; }
   </style>
   <script type="importmap">
     { "imports": {
@@ -31,11 +39,11 @@
     <p>The SVG board starts with a physical chord and a layer-dependent Enter marker. The HTML board starts unmarked. Select Space independently of the marks; both views share the selection.</p>
     <div class="views">
       <section class="panel" aria-labelledby="svg-title">
-        <h2 id="svg-title">SVG with example groups</h2>
+        <h2 id="svg-title">SVG view</h2>
         <div id="svg-view" class="keyboard"></div>
       </section>
       <section class="panel" aria-labelledby="html-title">
-        <h2 id="html-title">HTML comparison</h2>
+        <h2 id="html-title">HTML view</h2>
         <div id="html-view" class="keyboard"></div>
       </section>
     </div>
@@ -44,9 +52,32 @@
       <div class="actions">
         <div><label for="layer">Layer</label><select id="layer"><option value="base">Base</option><option value="nav">Navigation</option></select></div>
         <div><label for="mode">Color mode</label><select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select></div>
-        <div><label for="palette">Highlight palette</label><select id="palette"><option value="default">Default</option><option value="example">Example</option></select></div>
-        <button type="button" id="svg-marks" aria-pressed="true">SVG groups</button>
-        <button type="button" id="html-marks" aria-pressed="false">HTML groups</button>
+        <div><label for="palette">Highlight palette</label><select id="palette"><option value="example">Example</option><option value="default">Default</option></select></div>
+      </div>
+      <table class="group-matrix" aria-describedby="group-help">
+        <caption>Highlight groups by view</caption>
+        <thead>
+          <tr>
+            <th scope="col">Group</th>
+            <th scope="col" id="svg-column" class="renderer-column">SVG</th>
+            <th scope="col" id="html-column" class="renderer-column">HTML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span id="pair-label">Example chord<span class="group-kind"> – physical keys</span></span> <span id="pair-swatch" class="swatch" aria-hidden="true">Aa</span></th>
+            <td><label><input type="checkbox" id="svg-pair" aria-labelledby="pair-label svg-column" checked></label></td>
+            <td><label><input type="checkbox" id="html-pair" aria-labelledby="pair-label html-column"></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><span id="return-label">Enter binding<span class="group-kind"> – matching action</span></span> <span id="return-swatch" class="swatch" aria-hidden="true">Aa</span></th>
+            <td><label><input type="checkbox" id="svg-return" aria-labelledby="return-label svg-column" checked></label></td>
+            <td><label><input type="checkbox" id="html-return" aria-labelledby="return-label html-column"></label></td>
+          </tr>
+        </tbody>
+      </table>
+      <p id="group-help">Check either group in either view. Swatches show each group’s fill, text and outline colors for the selected palette and color mode, even when the group is off. If both groups mark a key, it keeps both descriptions and uses the Enter binding colors.</p>
+      <div class="actions">
         <button type="button" id="invalid">Try invalid style</button>
         <button type="button" id="reset">Reset</button>
       </div>
@@ -60,7 +91,7 @@
         <dt>Enter binding</dt><dd>Any key with an exact <code>{ tap: "Enter" }</code> action. On Base, <code>k2</code> has both descriptions and uses this group's color. On Navigation, the query no longer matches and only the chord remains.</dd>
       </dl>
     </section>
-    <p>Click a key to select it. Tab to one of the marked keys: its focus ring is separate from the dashed mark and from selection. Switch layers or modes, then toggle either view's groups. Group changes do not change the shared revision.</p>
+    <p>Click a key to select it. Tab to one of the marked keys: its focus ring is separate from the dashed mark and from selection. Switching layers changes which keys match Enter, not which boxes are checked. Group changes do not change the shared revision.</p>
     <p>The page calls <code>Attachment.setHighlights</code> for each view that needs marks, then uses <code>findKeysByBinding</code> to report current Enter matches across the keyboard. The renderer announces every matching group as a description next to the key name.</p>
     <nav class="actions" aria-label="Related resources">
       <a href="../../#topics">Topic index</a>
