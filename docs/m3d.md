@@ -1,4 +1,6 @@
-# M3d — Controlled state (M3s)
+# M3d — Controlled state and renderer review
+
+## Controlled state (M3s)
 
 P3.8 compares a host-owned keyboard with one managed by the optional
 controller. Both show the [same paired layout and keymap](examples/expectations.json)
@@ -62,6 +64,110 @@ npm run stage:expo
 npx playwright test tests/browser/expo.spec.ts tests/browser/renderer-package.spec.ts --grep 'interaction/controlled/|Expo links all staged ready routes|packed viewer'
 ```
 
-This walkthrough covers P3.8 only. The P3.5 renderer comparison and visual
-baseline review are separate; these checks are not physical-device or
-screen-reader review.
+These P3.8 checks are not physical-device or screen-reader review.
+
+## Renderer review in Expo (P3.5)
+
+Start the [local preview](../expo/README.md#local-preview) and open
+[`/renderers/review/`](http://127.0.0.1:8001/renderers/review/). Try 1280 and
+375 CSS px in Light and Dark, then repeat in a desktop browser at actual
+**200% browser zoom**. At the wider width SVG is on the left and HTML is on
+the right; on a narrow window they stack. **Review** renders each board at
+44 CSS px/u, **Detail** at 64 CSS px/u. These scales do not shrink with the
+window, so scroll each frame to reach off-screen keys. The browser zoom and
+Drawing scale are different controls. Use a trackpad, swipe, Shift+wheel or
+Tab to a frame and press Left/Right. Tab again to enter its keys.
+
+| Action | Expected result |
+| --- | --- |
+| Open the page | Zoom65 has 66 keys and a round Vol control; Prophet has 58 keys and two inert blockers; Sonsei has 56 keys. All pairs start in Light, Review scale, with no selection. |
+| Scroll Zoom65 right in each backend | Read **Backspace** end to end. Click inside the knob and then in a corner outside its circle. Only the inside click selects `k14` and counts. The gap left of the bottom arrows is inert. |
+| Tab to a key and hold Space; release, then Tab to the next key | Only the active view thickens the edge while held and shows focus. Release selects once in both views. After Tab, the selected inset edge remains on the first key and the outer focus ring moves to the next. Enter activates once; Escape clears selection without moving focus. |
+| Scroll Prophet to inspect both bottom-row blockers | The blockers flank the 7u Space area; neither activates or takes focus. Check **Caps Lock** and **Backspace** in both renderers. |
+| Select Sonsei's inner right thumb (`k56`) and choose `1 · Synthetic layer 1` | **1056 → 1116** in both drawings, their accessible names and the raw token readout. Selection stays on `k56`, focus stays on the layer picker, and Zoom65 and Prophet keep their own selections. At the tiny overlapping corners the topmost fixture keys (`k51`, `k57`) win in both renderers. |
+| Switch to Dark, then Detail; resize | The controls apply the palette to all pairs explicitly. Detail redraws larger without changing key geometry, layer or selection. Inspect long labels, gaps and the complete focus ring at each end of the scroller. |
+| Reset twice and activate again | Light, Review scale, no selection, zero activations and layer 0 return, with scroll frames at their left ends. Reset keeps focus and the next key activates once. |
+| Block `sonsei-keymap.json` and open the route | Sonsei names the missing input and the layer picker is disabled. The other two pairs, navigation and source remain usable. Stop blocking and press **Retry Sonsei**. Only Sonsei loads, using the current page mode. |
+
+**View source → Open example on its own** runs the same page without the
+Expo shell (`/renderers/review/example.html`). The source panel copies the
+actual module, HTML, CSS, native JSON and license texts. For another local
+HTTP root keep the import-map paths to the built `lib/` files and copy the
+styles and data beside the source as indicated. There are no vendor images,
+raw definitions or device backups. The [fixture provenance](../tests/fixtures/keyboards/README.md#provenance-and-redistribution)
+applies to the unmodified Zoom65 native knob, Prophet native WKL and Sonsei
+native geometry. The knob diameter is symbolic and Sonsei uses approximate
+rectangular thumbs. The Zoom65 and Prophet reading-order legends and role
+assignments are Expo-only; the original synthetic Sonsei map is unmodified.
+
+### Measurements and visual evidence
+
+The [P3.5 browser checks](../tests/browser/renderer-review.spec.ts) compare
+painted views, not two calls into the same geometry code. The oracle uses
+fixture row extents plus the specified 0.15u padding and hand-derived Sonsei
+corners (source coordinates divided by 65 and rotated about each group
+pivot). Independently measure SVG hit-shape landmarks through the browser's
+SVG screen transform and HTML landmarks from the actual button's transformed
+DOM anchors. Measure each backend against the authored locations and against
+its peer, within **0.5 CSS px**. Separate `elementFromPoint` and actual
+pointer inputs test the round hit region, gap, blockers and thumb overlaps;
+corner measurements on the knob describe its enclosing square, not its hit
+region. A 64 px/u recheck exercises host resize. Backspace line boxes and
+sampled legend/face pairs are also checked for horizontal fitting and at
+least 4.5:1 contrast.
+
+Measured maxima over all four 44 px/u combinations (375 and 1280 CSS px,
+each Light and Dark), on macOS 27.3 with DPR 1, the default flat palettes
+and local system sans-serif (no font file pinned for this exploratory review):
+
+| Headless browser | Corner error (CSS px) | SVG–HTML difference (CSS px) |
+| --- | ---: | ---: |
+| Chromium 161.0.8219.4 | 0.0279 | 0.0031 |
+| Firefox 162.0.1 | 0.0157 | 0.0115 |
+| WebKit 27.2 | 0.0280 | 0.0031 |
+
+Inspect the start, middle and end captures to see the entire board at each
+width; the keyboard walkthrough also captures separated selection/focus
+and the scrolled-to knob. The Chromium captures show intact Backspace and
+Caps Lock, visible focused rings, crisp gaps and the expected Sonsei overlap.
+The Firefox dark Zoom65 and WebKit knob focus spot checks agree. HTML small
+text is visibly heavier than SVG in places in Chromium, most noticeably in
+Dark. The focus backing is also more prominent in HTML. Native paint is not
+pixel-identical; keep baselines separate. The review frame handles Left/Right
+only while it has focus because native WebKit frame scrolling did not handle
+those keys. Firefox returns an empty bounding box for the nonpainting clip
+shape, so the test reads its rectangle geometry instead. Neither finding
+required a renderer or fixture change. No screenshot goldens were made.
+
+```sh
+npm run stage:expo
+npx playwright test tests/browser/expo.spec.ts --grep 'Expo links all staged ready routes'
+KEYVIZ_REVIEW_SCREENSHOTS=1 npx playwright test tests/browser/renderer-review.spec.ts --browser=all
+```
+
+The screenshot switch writes local inspection artifacts under the Playwright
+output directory, not snapshots to approve. Test widths and Detail scale are
+not substitutes for actual browser zoom. Independent review used Chromium 161 on macOS, system-ui, actual tab zoom
+200% (1280 → 640 CSS px, DPR 2). Both palettes and backends supported
+local scroll, keyboard activation, shared selection and thumb layer changes.
+The authored overlap at k56/k57 remains visible. Separate SVG/HTML baseline
+decisions are reserved for the maintainer.
+This review is not a physical-device, screen-reader or cross-platform font
+assessment.
+
+### P3.5 technical checklist
+
+- [x] Stage and compare the three existing native fixtures through built public
+  exports, one controller per pair; provide the raw Sonsei layer explorer.
+- [x] Exercise 375/1280 CSS px, both palettes, rotation and shape hits, local
+  scroll and focus, pointer and keyboard input, shared vs independent state,
+  resize, failure recovery, and double reset. Inspect screenshots at DPR 1.
+- [x] Register the page, source and behavior in the Expo inventory. Verify
+  local-only execution and that the staged fixture bytes and notices match
+  the originals. Results: 27 focused Chromium/Firefox/WebKit checks, 94 full
+  Chromium checks, 310 unit tests and 5 catalog checks passed; lint, types,
+  build, privacy and fixture verification passed.
+- [x] Independent measurements and actual 200% browser zoom walkthrough.
+- [ ] Maintainer review of separate backend baselines. No approval of baselines is implied by checks.
+
+The E3 minimal embed and theme studio and the C1 catalog are not part of P3.5.

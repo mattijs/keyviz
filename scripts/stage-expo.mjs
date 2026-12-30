@@ -147,6 +147,31 @@ if (pagesDirectory) {
   check(pagesDirectory.isDirectory(), "Expected a regular pages directory");
   readPages("");
 }
+
+// Only these reviewed native inputs and their notices belong in the review.
+// Stage the originals rather than keeping another copy of fixture truth.
+if (!process.argv[2] && routes.has("renderers/review/")) {
+  const reviewInputs = {
+    "zoom65.json": "zoom65/native-knob.json",
+    "prophet.json": "prophet/native-wkl-reference.json",
+    "sonsei.json": "sonsei/native-approximate.json",
+    "sonsei-keymap.json": "sonsei/native-keymap-synthetic.json",
+    "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    "VIA-GPL-3.0.txt": "LICENSES/VIA-GPL-3.0.txt",
+    "Bazecor-GPL-3.0.txt": "LICENSES/Bazecor-GPL-3.0.txt",
+  };
+  for (const [name, fixture] of Object.entries(reviewInputs)) {
+    const destination = "renderers/review/" + name;
+    check(sources.has(destination), `Unlisted review source ${destination}`);
+    check(!files.has(destination), `Duplicate review source ${destination}`);
+    const url = new URL(
+      `../tests/fixtures/keyboards/${fixture}`,
+      import.meta.url,
+    );
+    check(lstatSync(url).isFile(), `Expected a regular fixture at ${fixture}`);
+    files.set(destination, readFileSync(url));
+  }
+}
 for (const source of sources)
   check(files.has(source), `Missing page source ${source}`);
 

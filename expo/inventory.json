@@ -61,6 +61,15 @@
       "testId": "renderer-keyboard"
     },
     {
+      "id": "renderer-review",
+      "title": "Review three keyboards in SVG and HTML",
+      "topic": "renderers",
+      "route": "renderers/review/",
+      "requirements": ["R03", "R04", "R08", "R16", "R17"],
+      "sources": ["index.html", "example.js", "review.css", "zoom65.json", "prophet.json", "sonsei.json", "sonsei-keymap.json", "QMK-GPL-2.0.txt", "VIA-GPL-3.0.txt", "Bazecor-GPL-3.0.txt"],
+      "testId": "renderer-review"
+    },
+    {
       "id": "appearance-themes",
       "title": "Theme a keyboard",
       "topic": "appearance",

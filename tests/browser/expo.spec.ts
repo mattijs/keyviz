@@ -1197,12 +1197,33 @@ async function checkControlledState(page: Page) {
   );
 }
 
+async function checkRendererReview(page: Page) {
+  const thumb = (backend: string) =>
+    page
+      .getByRole("region", { name: `Sonsei ${backend} scroll area` })
+      .locator('[data-key-id="k56"]');
+  const layer = page.getByLabel("Sonsei layer");
+  await expect(layer).toHaveValue("0");
+  await expect(thumb("SVG")).toHaveAccessibleName("1056");
+  await thumb("SVG").focus();
+  await page.keyboard.press("Space");
+  await layer.selectOption("1");
+  for (const backend of ["SVG", "HTML"]) {
+    await expect(thumb(backend)).toHaveAccessibleName("1116");
+    await expect(thumb(backend)).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.getByRole("button", { name: "Reset review" }).click();
+  await expect(thumb("HTML")).toHaveAccessibleName("1056");
+  await expect(thumb("HTML")).toHaveAttribute("aria-pressed", "false");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
   "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
+  "renderer-review": checkRendererReview,
   "appearance-themes": checkAppearanceThemes,
   "shared-keyboard-controls": checkSharedControls,
   "overview-detail": checkOverviewDetail,

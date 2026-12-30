@@ -423,6 +423,10 @@ on pull requests. Include Firefox and WebKit in the existing broader matrix.
 At E7 compare documented capabilities with the inventory so missing routes
 cannot silently reduce coverage. Test optional integrations when included.
 These checks supplement the lower-level geometry, API and renderer tests.
+The [P3.5 review](m3d.md#renderer-review-in-expo-p35) measures mounted SVG and
+HTML at 375 and 1280 CSS px, tests local scrolling and inert regions, and
+can capture inspection screenshots without creating baselines. Actual
+200% browser zoom is a separate manual check.
 
 ## Catalog consumer integration (M3–M7)
 

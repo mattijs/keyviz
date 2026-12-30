@@ -11,6 +11,8 @@ adds an opt-in viewer, standalone controls and system color mode in P3.6.
 The [M3v examples](m3v.md#review-in-expo) add mounted viewport controls and
 view-local highlight groups. The [controlled state example](m3d.md#review-in-expo)
 replays the same transitions through a host store and the optional controller.
+The [renderer review](m3d.md#renderer-review-in-expo-p35) compares three
+boards in SVG and HTML and includes the synthetic Sonsei layer explorer.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -108,7 +110,7 @@ example without duplicating its implementation.
 
 | Showcase | Observable result | Stage |
 | --- | --- | --- |
-| Keymap explorer | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The [catalog](14-catalog-example.md#sonsei-layer-preview) illustrates the same positions with readable legends | E3 |
+| [Keymap explorer](m3d.md#renderer-review-in-expo-p35) | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The separate [catalog plan](14-catalog-example.md#sonsei-layer-preview) uses readable legends | E3 |
 | [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
 | Theme studio | Edit a palette, inspect the live colors, copy theme JSON and reset | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
@@ -126,6 +128,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 | Route | Requirements and stage | Action and result |
 | --- | --- | --- |
 | `/renderers/keyboard/` | R03/R17 · P3.1–2 | In both SVG and HTML, click the rotated Enter lip (`k2`); its notch and the corners outside the knob miss. The status names the backend and counts once per click or keyboard activation. Both views select the same key without moving focus. Navigation changes Enter to End and Split reveals Delete. Resize, reset and open the standalone source. |
+| [`/renderers/review/`](m3d.md#renderer-review-in-expo-p35) | R03/R04/R08/R16/R17 · P3.5 | Compare Zoom65's knob and gap, Prophet's inert blockers and Sonsei's overlapping thumbs. Switch light/dark, scroll locally and compare selection with focus. Select Sonsei k56 and switch layer 0 → 1 while retaining selection and changing both labels from 1056 to 1116. |
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
 | [`/views/overview-detail/`](m3v.md#review-in-expo) | R18 · P3.7 | Choose Split, zoom one view to 2×, pan, fit and isolate the two space keys. Crop, review the chosen view's restrictions, and clear crop and isolation separately. The sibling keeps its framing and both share selection. |
 | [`/interaction/highlights/`](m3v.md#review-in-expo) | R19 · P3.7 | Use the checkbox matrix to compare physical and binding highlights in SVG and HTML. Change to Navigation to remove Enter matches without changing the checkboxes. Switch palettes and modes to update the swatches while selection and focus remain distinct. Output comparisons are deferred to E6. |
@@ -135,8 +138,9 @@ inventory. Stage real code for every step and preserve reset behavior.
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported
-adapter exists. For E3 showcase the Sonsei read-only design through the
-catalog link. Keep editor workflows out of the 0.1 inventory.
+adapter exists. The E3 renderer review uses raw Sonsei tokens; readable
+catalog legends and catalog integration are separate work. Keep editor
+workflows out of the 0.1 inventory.
 
 ## Worked example and acceptance test
 

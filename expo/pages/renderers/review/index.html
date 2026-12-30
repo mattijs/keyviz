@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review three keyboards in SVG and HTML · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <link rel="stylesheet" href="../../lib/html.css">
+  <link rel="stylesheet" href="./review.css">
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/controller": "../../lib/controller.js",
+      "keyviz/renderers/svg": "../../lib/svg.js",
+      "keyviz/renderers/html": "../../lib/html.js",
+      "keyviz/viewer": "../../lib/viewer.js"
+    } }
+  </script>
+</head>
+<body>
+  <main id="review">
+    <p class="kicker">Renderers / Visual review</p>
+    <h1>Review three keyboards<br>in SVG and HTML</h1>
+    <p>Each pair starts in Light with no selected key. Click or use Enter or Space on a key: both drawings mark the selection, but only the key with focus has an outer ring. Tab to another key to separate the two marks; Escape in a drawing clears selection.</p>
+    <nav class="actions" aria-label="Jump to a keyboard">
+      <a href="#zoom65">Zoom65 ↓</a>
+      <a href="#prophet">Prophet ↓</a>
+      <a href="#sonsei">Sonsei ↓</a>
+    </nav>
+    <div class="review-toolbar" role="group" aria-label="Review settings">
+      <div>
+        <label for="mode">Color mode</label>
+        <select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select>
+      </div>
+      <div>
+        <label for="scale">Drawing scale</label>
+        <select id="scale"><option value="44">Review · 44 px/u</option><option value="64">Detail · 64 px/u</option></select>
+      </div>
+      <button id="reset" type="button">Reset review</button>
+      <p id="scroll-help">Swipe or use Shift+wheel to scroll each drawing sideways. With its frame focused, use Left and Right to scroll, or Tab to enter the keys.</p>
+    </div>
+
+    <section class="review-board" id="zoom65" aria-labelledby="zoom65-title">
+      <p class="kicker">01 / Staggered · 65%</p>
+      <h2 id="zoom65-title">Zoom65</h2>
+      <p>Compare the long <strong>Backspace</strong> legend and round <strong>Vol</strong> knob at the right. The knob center activates; a corner outside the circle does not. The arrow cluster has an empty gap to its left.</p>
+      <p class="review-state" role="status">Loading Zoom65…</p>
+      <p class="review-error" role="alert"></p>
+      <button class="retry" type="button" hidden>Retry Zoom65</button>
+      <div class="review-views" hidden></div>
+    </section>
+
+    <section class="review-board" id="prophet" aria-labelledby="prophet-title">
+      <p class="kicker">02 / Staggered · WKL</p>
+      <h2 id="prophet-title">Prophet</h2>
+      <p>Compare the <strong>7u Space</strong> key, <strong>Caps Lock</strong> and the two solid bottom-row blockers. The blockers are part of the drawing, but neither a click nor Tab can select one.</p>
+      <p class="review-state" role="status">Loading Prophet…</p>
+      <p class="review-error" role="alert"></p>
+      <button class="retry" type="button" hidden>Retry Prophet</button>
+      <div class="review-views" hidden></div>
+    </section>
+
+    <section class="review-board" id="sonsei" aria-labelledby="sonsei-title">
+      <p class="kicker">03 / Split · Approximate</p>
+      <h2 id="sonsei-title">Sonsei</h2>
+      <p>Compare the angled halves and overlapping thumb corners. Select the inner right thumb (<strong>k56</strong>, labeled <strong>1056</strong> on layer 0), then choose layer 1: both drawings show <strong>1116</strong> and keep the selection.</p>
+      <div class="layer-control">
+        <label for="sonsei-layer">Sonsei layer</label>
+        <select id="sonsei-layer" disabled></select>
+        <p id="sonsei-thumb">k56 — waiting for layer data</p>
+      </div>
+      <p class="review-state" role="status">Loading Sonsei…</p>
+      <p class="review-error" role="alert"></p>
+      <button class="retry" type="button" hidden>Retry Sonsei</button>
+      <div class="review-views" hidden></div>
+    </section>
+
+    <section class="review-notes" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">About these inputs</h2>
+      <p>Zoom65 is a Standard reference with a symbolic knob; Prophet is the native WKL reconstruction. Their legends are Expo examples, not factory maps. Sonsei uses an approximate Bazecor diagram with rectangular thumbs and the unchanged 10-layer synthetic map. Its numbers are test tokens, not firmware codes or a device backup.</p>
+      <p>One <code>createKeyboard</code> per board shares state via <code>attach</code>. Each renderer owns hover, press and focus. The page applies color mode to all three explicitly; only Sonsei has a layer picker. All drawings use the default flat theme.</p>
+      <p>Fixture notices: <a href="./QMK-GPL-2.0.txt">QMK (Zoom65)</a>, <a href="./VIA-GPL-3.0.txt">VIA (Prophet)</a>, <a href="./Bazecor-GPL-3.0.txt">Bazecor (Sonsei)</a>.</p>
+      <nav class="actions" aria-label="Related resources">
+        <a href="../../#topics">Topic index</a>
+        <a href="../keyboard/">Try the ISO Enter review</a>
+        <a href="https://github.com/mattijs/keyviz/blob/main/docs/07-renderers.md">Renderer contracts</a>
+        <a href="https://github.com/mattijs/keyviz/tree/main/tests/fixtures/keyboards#provenance-and-redistribution">Fixture provenance</a>
+      </nav>
+    </section>
+  </main>
+  <template id="review-view">
+    <div class="review-view">
+      <div class="view-label"><h3></h3><p class="view-focus">Focus: none</p></div>
+      <div class="view-scroll" role="region" tabindex="0" aria-describedby="scroll-help">
+        <div class="view-mount"></div>
+      </div>
+    </div>
+  </template>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

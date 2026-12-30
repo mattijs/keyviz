@@ -208,8 +208,10 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       hover, presses and highlights, shared selection, event payloads. Single-key selection and layered mapping demo.
 - [x] P3.4 Scoped appearance API, flat keys without a style option,
       no global reset; literal labels with bounded overflow.
-- [ ] P3.5 Side-by-side development harness with one keyboard controller;
+- [x] P3.5 Side-by-side development harness with one keyboard controller per pair;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
+      See the [renderer review walkthrough and evidence](m3d.md#renderer-review-in-expo-p35).
+      Independent zoom review and visual baseline approval remain open.
 - [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [x] P3.7 Integrate per-view controls and themed groups with both DOM
