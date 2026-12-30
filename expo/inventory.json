@@ -95,6 +95,15 @@
       "requirements": ["R16", "R17", "R19"],
       "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
       "testId": "highlights"
+    },
+    {
+      "id": "controlled",
+      "title": "Compare host-owned and managed state",
+      "topic": "interaction",
+      "route": "interaction/controlled/",
+      "requirements": ["R16", "R17", "R19", "R20"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "controlled"
     }
   ]
 }

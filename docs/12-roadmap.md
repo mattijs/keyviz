@@ -214,8 +214,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [x] P3.7 Integrate per-view controls and themed groups with both DOM
       backends. Verify F20–F32 where applicable, including keyboard access.
-- [ ] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
-      Compare controlled and managed results in F34. Test module isolation.
+- [x] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
+      Compare controlled and managed results in F34 and check packed subpath
+      isolation. See the [controlled state walkthrough](m3d.md#review-in-expo).
 - [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
       public SVG and HTML imports. Add standalone embed and layout navigation.
       Include the [Sonsei layer preview](14-catalog-example.md#sonsei-layer-preview)

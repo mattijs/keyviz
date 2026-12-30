@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare host-owned and managed state · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+    .keyboard { width: 100%; height: clamp(180px, 32vw, 300px); border-radius: .5rem; overflow: hidden; }
+    fieldset { min-width: 0; margin: 1rem 0; padding: .75rem; border: 1px solid var(--line); border-radius: .5rem; }
+    fieldset .actions { margin-top: .75rem; }
+    .view-options { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-top: .5rem; }
+    .view-options label { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin: 0; cursor: pointer; }
+    .view-options input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--ink); }
+    #comparison { margin-block: 1rem .5rem; font-weight: 650; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/controller": "../../lib/controller.js",
+      "keyviz/viewer": "../../lib/viewer.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Controlled use</p>
+    <h1>Compare host-owned and managed state</h1>
+    <p>Both SVG diagrams start on Base with one spacebar. Run the same actions in both paths: select two keys, then split the spacebar. Only <code>k1</code> stays selected. The action buttons drive both diagrams; the diagrams themselves are static.</p>
+    <div class="views">
+      <section class="panel" aria-labelledby="host-title">
+        <h2 id="host-title">Host-owned state</h2>
+        <div id="host-view" class="keyboard" aria-hidden="true"></div>
+        <p id="host-state" aria-live="polite"></p>
+        <p>Key names in order: <span id="host-names"></span></p>
+      </section>
+      <section class="panel" aria-labelledby="managed-title">
+        <h2 id="managed-title">Managed state</h2>
+        <div id="managed-view" class="keyboard" aria-hidden="true"></div>
+        <p id="managed-state"></p>
+        <p>Key names in order: <span id="managed-names"></span></p>
+      </section>
+    </div>
+    <fieldset id="controls" disabled>
+      <legend>Compare the two paths</legend>
+      <p>Try these shared actions in order. Renaming the layer keeps its ID and bindings. The invalid layer and repeated layer increment neither counter.</p>
+      <div class="actions">
+        <button type="button" id="select">Select k1 and space</button>
+        <button type="button" id="split">Split spacebar</button>
+        <button type="button" id="nav">Set layer to nav</button>
+        <button type="button" id="rename">Rename Navigation to Movement</button>
+        <button type="button" id="invalid">Try unknown layer</button>
+        <button type="button" id="repeat">Repeat current layer</button>
+        <button type="button" id="dark">Switch to dark</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <div class="view-options" role="group" aria-label="View-local highlights">
+        <label><input type="checkbox" id="host-highlight"> Highlight k1 in host view</label>
+        <label><input type="checkbox" id="managed-highlight"> Highlight k1 in managed view</label>
+      </div>
+      <p>Toggle each highlight independently. It changes paint in just that view, without a shared revision. Switch to dark to recolor both views and any active highlights.</p>
+    </fieldset>
+    <p id="comparison" role="status">Loading both keyboards…</p>
+    <p id="error" role="alert"></p>
+    <p>The host keeps a snapshot using <code>createState</code> and <code>reduceState</code>, then compiles and draws it. The managed path uses <code>createKeyboard</code>, <code>attach</code> and a subscription. Both compare shared state and scenes; the highlight is added only when drawing a view. The host does not need the controller or viewer imports in a standalone integration.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../highlights/">Highlight keys and bindings independently</a>
+      <a href="../../keymaps/layer-switching/">Switch layers in synchronized views</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/08-api.md#host-owned-state">Host-owned state contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

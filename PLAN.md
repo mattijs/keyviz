@@ -285,8 +285,8 @@ Branch `m3v-independent-viewports` · Astra specifies and independently reviews.
 
 Branch `m3d-renderer-review` · Astra coordinates; Sol (high) implements one assignment at a time.
 
-- [ ] M3s · P3.8 assigned: F34 host/controller parity, package isolation and `/interaction/controlled/`. Independent review pending.
-- [ ] P3.5 · Compare Zoom65, Prophet and Sonsei in both renderers, light/dark, 375/1280 and 200% zoom. Measure geometry and inspect interaction.
+- [x] M3s · P3.8 F34 and packed isolation. Independent lint, types, 310 unit tests, 18 focused cross-engine checks. `/interaction/controlled/` in shell and standalone at 375/1280: identical selection pruning, names, errors, counts, local marks, dark mode and double reset.
+- [ ] P3.5 assigned · Compare Zoom65, Prophet and Sonsei in both renderers, light/dark, 375/1280 and 200% zoom. Measure geometry and inspect interaction.
 - [ ] E3 · Finish runnable examples and showcases, verify standalone embed, source and recovery paths.
 - [ ] Maintainer visual review and separate SVG/HTML baseline decisions. No baseline adoption before approval. Stop before merge and C1.
 

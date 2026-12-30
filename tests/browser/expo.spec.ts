@@ -1036,6 +1036,167 @@ async function checkHighlights(page: Page) {
   }
 }
 
+async function checkControlledState(page: Page) {
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).press("Space");
+  const host = page.locator("#host-view");
+  const managed = page.locator("#managed-view");
+  const error = page.getByRole("alert");
+  const match = page.locator("#comparison");
+  const hostHighlight = page.getByLabel("Highlight k1 in host view");
+  const managedHighlight = page.getByLabel("Highlight k1 in managed view");
+  const body = (board: typeof host) =>
+    board.locator('[data-key-id="k1"] [data-part="body"]');
+  const one = ["k1", "k2", "space", "encoder-0"];
+  const split = ["k1", "k2", "space-left", "space-right", "encoder-0"];
+  const baseNames =
+    "Q, Ctrl · Enter · Space · Vol, Clockwise: Vol+, Counterclockwise: Vol-";
+  const splitNames = baseNames.replace(
+    "Space · Vol",
+    "Space · Backspace · Vol",
+  );
+  const navNames = "Home · End · Transparent · Delete · Vol";
+  async function shared(
+    summary: string,
+    names: string,
+    ids: string[],
+    selected: string[],
+    changes: number,
+  ) {
+    await expect(page.locator("#host-state")).toHaveText(
+      `${summary} · host changes: ${changes}`,
+    );
+    await expect(page.locator("#managed-state")).toHaveText(
+      `${summary} · revision: ${changes} · notifications: ${changes}`,
+    );
+    await expect(page.locator("#host-names")).toHaveText(names);
+    await expect(page.locator("#managed-names")).toHaveText(names);
+    await expect(match).toHaveText("Shared results match.");
+    for (const board of [host, managed]) {
+      expect(
+        await board
+          .locator("[data-key-id]")
+          .evaluateAll((keys) =>
+            keys.map((key) => key.getAttribute("data-key-id")),
+          ),
+      ).toEqual(ids);
+      expect(
+        await board
+          .locator("[data-key-id]:has([data-selected])")
+          .evaluateAll((keys) =>
+            keys.map((key) => key.getAttribute("data-key-id")),
+          ),
+      ).toEqual(selected);
+    }
+  }
+  const start = () =>
+    shared("Base · one · light · selection: none", baseNames, one, [], 0);
+  await start();
+  const hostBox = (await host.boundingBox())!;
+  const managedBox = (await managed.boundingBox())!;
+  if (page.viewportSize()?.width === 375)
+    expect(managedBox.y).toBeGreaterThanOrEqual(hostBox.y + hostBox.height);
+  else expect(managedBox.x).toBeGreaterThanOrEqual(hostBox.x + hostBox.width);
+  for (const board of [host, managed])
+    await expect(body(board)).toHaveAttribute("fill", "#FFFFFF");
+  await press("Select k1 and space");
+  await shared(
+    "Base · one · light · selection: k1, space",
+    baseNames,
+    one,
+    ["k1", "space"],
+    1,
+  );
+  await press("Split spacebar");
+  await shared(
+    "Base · split · light · selection: k1",
+    splitNames,
+    split,
+    ["k1"],
+    2,
+  );
+  for (const board of [host, managed])
+    await expect(board.locator('[data-key-id="space-right"] text')).toHaveText(
+      "Backspace",
+    );
+  await press("Set layer to nav");
+  await shared(
+    "Navigation · split · light · selection: k1",
+    navNames,
+    split,
+    ["k1"],
+    3,
+  );
+  const checkMovement = (mode: string, count: number) =>
+    shared(
+      `Movement · split · ${mode} · selection: k1`,
+      navNames,
+      split,
+      ["k1"],
+      count,
+    );
+  await press("Rename Navigation to Movement");
+  await checkMovement("light", 4);
+  for (const board of [host, managed])
+    await expect(board.locator('[data-key-id="space-right"] text')).toHaveText(
+      "Delete",
+    );
+  async function rejectAndRepeat(mode: string, count: number) {
+    await press("Try unknown layer");
+    await expect(error).toHaveText(
+      "Host: UNKNOWN_LAYER at /layer. Managed: UNKNOWN_LAYER at /layer.",
+    );
+    await checkMovement(mode, count);
+    await press("Repeat current layer");
+    await expect(error).toBeEmpty();
+    await checkMovement(mode, count);
+  }
+  await rejectAndRepeat("light", 4);
+  await hostHighlight.press("Space");
+  await expect(hostHighlight).toBeChecked();
+  await expect(body(host)).toHaveAttribute("fill", "#2563EB");
+  await expect(body(managed)).toHaveAttribute("fill", "#FFFFFF");
+  await checkMovement("light", 4);
+  await managedHighlight.press("Space");
+  await expect(managedHighlight).toBeChecked();
+  await expect(body(managed)).toHaveAttribute("fill", "#2563EB");
+  await checkMovement("light", 4);
+  await press("Switch to dark");
+  await checkMovement("dark", 5);
+  await rejectAndRepeat("dark", 5);
+  for (const board of [host, managed]) {
+    await expect(board.locator("svg").first()).toHaveCSS(
+      "background-color",
+      "rgb(21, 25, 31)",
+    );
+    await expect(body(board)).toHaveAttribute("fill", "#93C5FD");
+  }
+  await hostHighlight.press("Space");
+  await expect(body(host)).toHaveAttribute("fill", "#323A45");
+  await expect(body(managed)).toHaveAttribute("fill", "#93C5FD");
+  await checkMovement("dark", 5);
+
+  // Reset is in place; the same control keeps focus and the next click sends one change.
+  for (let i = 0; i < 2; i++) {
+    await press("Reset");
+    await expect(
+      page.getByRole("button", { name: "Reset", exact: true }),
+    ).toBeFocused();
+    await start();
+    await expect(error).toBeEmpty();
+    await expect(hostHighlight).not.toBeChecked();
+    await expect(managedHighlight).not.toBeChecked();
+  }
+  await press("Select k1 and space");
+  await shared(
+    "Base · one · light · selection: k1, space",
+    baseNames,
+    one,
+    ["k1", "space"],
+    1,
+  );
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   compact: checkCompact,
   "split-space": checkKeymaps,
@@ -1046,6 +1207,7 @@ const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   "shared-keyboard-controls": checkSharedControls,
   "overview-detail": checkOverviewDetail,
   highlights: checkHighlights,
+  controlled: checkControlledState,
 };
 
 async function observeLocalOnly(page: Page) {
@@ -1310,6 +1472,7 @@ test("composable controls work in the phone Expo shell and desktop standalone", 
 for (const [route, check] of [
   ["views/overview-detail/", checkOverviewDetail],
   ["interaction/highlights/", checkHighlights],
+  ["interaction/controlled/", checkControlledState],
 ] as const) {
   for (const width of [375, 1280]) {
     for (const [context, target] of [
@@ -1347,6 +1510,7 @@ for (const [route, fixture] of [
   ["controls/shared-keyboard/", "layout.json"],
   ["views/overview-detail/", "layout.json"],
   ["interaction/highlights/", "layout.json"],
+  ["interaction/controlled/", "keymap.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,

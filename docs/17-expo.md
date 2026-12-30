@@ -9,7 +9,8 @@ adds synchronized interactive views and host controls in P3.3. The
 and scoped theme changes in P3.4. The [shared controls example](m3c.md#review-in-expo)
 adds an opt-in viewer, standalone controls and system color mode in P3.6.
 The [M3v examples](m3v.md#review-in-expo) add mounted viewport controls and
-view-local highlight groups.
+view-local highlight groups. The [controlled state example](m3d.md#review-in-expo)
+replays the same transitions through a host store and the optional controller.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -128,7 +129,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
 | [`/views/overview-detail/`](m3v.md#review-in-expo) | R18 · P3.7 | Choose Split, zoom one view to 2×, pan, fit and isolate the two space keys. Crop, review the chosen view's restrictions, and clear crop and isolation separately. The sibling keeps its framing and both share selection. |
 | [`/interaction/highlights/`](m3v.md#review-in-expo) | R19 · P3.7 | Use the checkbox matrix to compare physical and binding highlights in SVG and HTML. Change to Navigation to remove Enter matches without changing the checkboxes. Switch palettes and modes to update the swatches while selection and focus remain distinct. Output comparisons are deferred to E6. |
-| `/interaction/controlled/` | R20 · E3 | Replay F34 beside a managed viewer. Compare labels, selected IDs and errors after each action. A repeated action yields no new revision |
+| [`/interaction/controlled/`](m3d.md#review-in-expo) | R16/R17/R19/R20 · P3.8 | Replay F34 with host-owned and managed SVG diagrams. Compare labels, selected IDs and errors. A rejection, repeated layer and view-local highlight yield no new revision; dark mode changes both diagrams. |
 | `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
 | `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
