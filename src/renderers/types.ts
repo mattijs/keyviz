@@ -1,3 +1,4 @@
+import type { ViewportControls } from "../geometry/viewport.js";
 import type {
   EncoderAddress,
   MatrixAddress,
@@ -38,7 +39,7 @@ export interface MountOptions {
   readonly onEvent?: (event: KeyEvent) => void;
 }
 
-export interface Renderer {
+export interface Renderer extends ViewportControls {
   readonly capabilities: RendererCapabilities;
   mount(container: HTMLElement, scene: Scene, options?: MountOptions): void;
   update(scene: Scene): void;

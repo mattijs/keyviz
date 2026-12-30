@@ -22,5 +22,6 @@ export type {
   Viewport,
   ViewportAction,
   ViewportContext,
+  ViewportControls,
 } from "./viewport.js";
 export type { Point, Pose } from "../model/types.js";

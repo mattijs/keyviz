@@ -49,7 +49,7 @@ async function open(page: Page, backend: Backend) {
     <script type="importmap">{"imports":{"keyviz/core":"/lib/core.js","keyviz/adapters":"/lib/adapters.js","keyviz/renderers/svg":"/lib/svg.js","keyviz/renderers/html":"/lib/html.js"}}</script>
     <button id="before">Before</button>
     <div id="host" data-backend="${backend}" style="width:530px;height:380px"></div>
-    <button id="after">After</button>
+    <input id="after" aria-label="After">
   `,
     }),
   );
@@ -356,6 +356,354 @@ test("HTML ISO Enter paints both notch edges for normal, selected and keyboard f
 
 for (const backend of backends)
   test.describe(backend, () => {
+    test("F28–F29 mounts a local camera and rejects invalid updates without hiding or moving a focused key", async ({
+      page,
+    }) => {
+      await open(page, backend);
+      await mount(page, pairedLayout, pairedMap);
+      const root = page.locator(board);
+      const left = root.locator('[data-key-id="space-left"]');
+      const right = root.locator('[data-key-id="space-right"]');
+      const fixture = paired.viewport;
+      await page.evaluate(() =>
+        (window as unknown as EventWindow).update({
+          type: "setChoice",
+          option: "spacebar",
+          choice: "split",
+        }),
+      );
+      await right.focus();
+      const rollback = await page.evaluate((crop) => {
+        const { renderer } = window as unknown as EventWindow;
+        const original = renderer.getViewport();
+        const codes = [
+          () => renderer.setZoom(0),
+          () => renderer.setZoom(Number.MIN_VALUE),
+          () => renderer.panBy(Infinity, 0),
+          () => renderer.fitKeys([]),
+          () => renderer.fitKeys(["space-right"], { padding: -1 }),
+          () => renderer.setVisibleKeys(["space"]),
+          () => renderer.cropTo({ ...crop, minX: crop.maxX }),
+        ].map((change) => {
+          try {
+            change();
+          } catch (error) {
+            return (error as { code: string }).code;
+          }
+        });
+        return { codes, same: renderer.getViewport() === original };
+      }, fixture.crop);
+      expect(rollback).toEqual({
+        codes: Array(7).fill("INVALID_VIEWPORT"),
+        same: true,
+      });
+      await expect(right).toBeFocused();
+      await landmarks(page, "space-right", [[0, 0.5]], [fixture.anchorCssPx]);
+      await page.evaluate(
+        ({ zoom, anchorCssPx: [x, y] }) =>
+          (window as unknown as EventWindow).renderer.setZoom(zoom, {
+            x: x!,
+            y: y!,
+          }),
+        fixture,
+      );
+      await landmarks(
+        page,
+        "space-right",
+        [
+          [0, 0.5],
+          [1, 0.5],
+        ],
+        [fixture.anchorCssPx, [315, 315]],
+      );
+      await expect(right).toBeFocused();
+      await page.evaluate(
+        ([dx, dy]) =>
+          (window as unknown as EventWindow).renderer.panBy(dx!, dy!),
+        fixture.panByCssPx,
+      );
+      await landmarks(
+        page,
+        "space-right",
+        [
+          [0, 0.5],
+          [1, 0.5],
+        ],
+        [fixture.pickCssPx, [325, 310]],
+      );
+      await pickCss(page, fixture.pickCssPx, fixture.pick, fixture.worldPoint);
+      await right.evaluate((node) => node.setAttribute("data-retained", "yes"));
+      await page.keyboard.down("Space");
+      await page.evaluate(
+        (ids) =>
+          (window as unknown as EventWindow).renderer.setVisibleKeys(ids),
+        fixture.isolated,
+      );
+      await expect(left).toBeFocused();
+      await expect(right).toBeHidden();
+      await expect(root.getByRole("button")).toHaveCount(1);
+      await page.keyboard.up("Space");
+      await right.dispatchEvent("click");
+      expect(
+        (await events(page, "activate")).map(({ elementId }) => elementId),
+      ).toEqual(["space-right"]);
+      expect((await events(page, "release")).at(-1)).toMatchObject({
+        elementId: "space-right",
+        input: "keyboard",
+      });
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#after")).toBeFocused();
+      await pickCss(
+        page,
+        fixture.pickCssPx,
+        fixture.isolatedPick,
+        fixture.worldPoint,
+      );
+
+      const frame = await page.evaluate(() => {
+        const { renderer } = window as unknown as EventWindow;
+        renderer.setVisibleKeys(null);
+        renderer.fitKeys(["space-left", "space-right"], { padding: 0 });
+        return renderer.getViewport();
+      });
+      expect(frame).toEqual({
+        frame: fixture.crop,
+        zoom: 1,
+        pan: { x: 0, y: 0 },
+      });
+      await expect(right).toHaveAttribute("data-retained", "yes");
+      await pickCss(page, [525, 2], "k2");
+      await page.evaluate(
+        (crop) => (window as unknown as EventWindow).renderer.cropTo(crop),
+        fixture.crop,
+      );
+      await pickCss(page, [525, 2], null);
+      await expect(root.getByRole("button")).toHaveCount(2);
+      await page.evaluate(() =>
+        (window as unknown as EventWindow).renderer.setVisibleKeys([]),
+      );
+      await expect(root.getByRole("button")).toHaveCount(0);
+      await expect(root).toBeFocused();
+      await pickCss(page, [265, 190], null);
+    });
+
+    test.describe("F28 DPR 2", () => {
+      test.use({ deviceScaleFactor: 2 });
+      test("clips partial paint, legends and native hits and retains the camera through resize and suspension", async ({
+        page,
+      }) => {
+        await open(page, backend);
+        await mount(page, pairedLayout, pairedMap);
+        const root = page.locator(board);
+        const space = root.locator('[data-key-id="space-right"]');
+        await page.evaluate(() => {
+          const { update, renderer } = window as unknown as EventWindow;
+          update({ type: "setChoice", option: "spacebar", choice: "split" });
+          renderer.fitKeys(["space-left", "space-right"], { padding: 0 });
+        });
+        const sample = async () => {
+          const screenshot = (await root.screenshot({ scale: "css" })).toString(
+            "base64",
+          );
+          return page.evaluate(async (image) => {
+            const png = new Image();
+            png.src = `data:image/png;base64,${image}`;
+            await png.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = png.width;
+            canvas.height = png.height;
+            const context = canvas.getContext("2d")!;
+            context.drawImage(png, 0, 0);
+            // Same independent world projection for fit and the thin crop, at scale 265.
+            const pixels = context.getImageData(330, 168, 140, 44).data;
+            const bands = { outside: 0, center: 0 };
+            for (let i = 0; i < pixels.length; i += 4) {
+              if (
+                pixels[i]! < 96 &&
+                pixels[i + 1]! < 96 &&
+                pixels[i + 2]! < 96
+              ) {
+                const y = 168 + Math.floor(i / 4 / 140);
+                bands[y >= 187 && y <= 192 ? "center" : "outside"]++;
+              }
+            }
+            return {
+              bands,
+              face: Array.from(context.getImageData(340, 150, 1, 1).data),
+            };
+          }, screenshot);
+        };
+        const fitted = await sample();
+        expect(fitted.bands.outside).toBeGreaterThan(0);
+        expect(fitted.face).toEqual([255, 255, 255, 255]);
+        await space.focus();
+        await page.evaluate(() =>
+          (window as unknown as EventWindow).renderer.cropTo({
+            minX: -0.5,
+            minY: 2.99,
+            maxX: 1.5,
+            maxY: 3.01,
+          }),
+        );
+        const clipped = await sample();
+        expect(clipped.bands.outside).toBe(0);
+        expect(clipped.bands.center).toBeGreaterThan(0); // text survives inside the clip
+        expect(clipped.face).toEqual([245, 246, 248, 255]);
+        await expect(space).toBeFocused();
+        const native = await root.evaluate((node) => {
+          const { x, y } = node.getBoundingClientRect();
+          return [150, 190].map(
+            (dy) =>
+              document
+                .elementFromPoint(x + 390, y + dy)
+                ?.closest("[data-key-id]")
+                ?.getAttribute("data-key-id") ?? null,
+          );
+        });
+        expect(native).toEqual([null, "space-right"]);
+        await pickCss(page, [390, 150], null);
+        await pickCss(page, [397.5, 190], "space-right", [1, 3]);
+        await page.keyboard.press("Space"); // partial visibility still accepts keyboard input
+        expect((await events(page, "activate")).at(-1)).toMatchObject({
+          elementId: "space-right",
+          input: "keyboard",
+        });
+
+        const camera = await page.evaluate(() =>
+          (window as unknown as EventWindow).renderer.getViewport(),
+        );
+        await page.locator(host).evaluate((node) => {
+          node.style.height = "0";
+        });
+        await expect(space).toBeHidden();
+        const suspended = await page.evaluate(() => {
+          const { renderer } = window as unknown as EventWindow;
+          let code;
+          try {
+            renderer.setZoom(2, { x: 0, y: 0 });
+          } catch (error) {
+            code = (error as { code: string }).code;
+          }
+          return {
+            viewport: renderer.getViewport(),
+            code,
+            dpr: devicePixelRatio,
+          };
+        });
+        expect(suspended).toEqual({
+          viewport: camera,
+          code: "INVALID_VIEWPORT",
+          dpr: 2,
+        });
+        await page
+          .locator(host)
+          .evaluate((node) =>
+            Object.assign(node.style, { width: "265px", height: "190px" }),
+          );
+        await expect(space).toBeVisible();
+        // Use an integral CSS probe: native events in some engines round clientX.
+        await pickCss(page, [199, 95], "space-right", [
+          (199 - 66.25) / 132.5,
+          3,
+        ]);
+        const origin = await screenOrigin(page);
+        const previousActivations = (await events(page, "activate")).length;
+        await page.mouse.move(origin.x + 199, origin.y + 95);
+        await page.mouse.down();
+        const press = (await events(page, "press")).at(-1)!;
+        expect(press).toMatchObject({
+          elementId: "space-right",
+          input: "pointer",
+        });
+        expect(
+          await root.evaluate(
+            (node, id) => node.hasPointerCapture(id),
+            press.pointerId!,
+          ),
+        ).toBe(true);
+        await page.evaluate(() =>
+          (window as unknown as EventWindow).renderer.panBy(0, -200),
+        );
+        await expect(space).toBeHidden();
+        expect(
+          await root.evaluate(
+            (node, id) => node.hasPointerCapture(id),
+            press.pointerId!,
+          ),
+        ).toBe(false);
+        expect((await events(page, "release")).at(-1)).toEqual({
+          ...press,
+          type: "release",
+        });
+        await page.mouse.up();
+        expect(await events(page, "activate")).toHaveLength(
+          previousActivations,
+        );
+        await page.evaluate(() =>
+          (window as unknown as EventWindow).renderer.resetViewport(),
+        );
+        await landmarks(page, "space-right", [[0, 0.5]], [[57.5, 157.5]]);
+        await expect(root.getByRole("button")).toHaveCount(5);
+        await page.evaluate(() =>
+          (window as unknown as EventWindow).renderer.dispose(),
+        );
+        const after = await page.evaluate(() => {
+          const w = window as unknown as EventWindow;
+          let code;
+          try {
+            w.renderer.resetViewport();
+          } catch (error) {
+            code = (error as { code: string }).code;
+          }
+          w.mountAgain();
+          return { code, viewport: w.renderer.getViewport() };
+        });
+        expect(after).toEqual({
+          code: "INVALID_LIFECYCLE",
+          viewport: { zoom: 1, pan: { x: 0, y: 0 } },
+        });
+      });
+    });
+
+    test("F29 isolation resolves overlapping hits and rejects a tangent circle or concave notch", async ({
+      page,
+    }) => {
+      await open(page, backend);
+      await mount(page, overlap, undefined, [660, 410]);
+      const root = page.locator(board);
+      const point = project(
+        padded(matrix.f17.contentBounds),
+        [660, 410],
+        [1.25, 0.75],
+      );
+      await pickCss(page, point, "knob");
+      await page.evaluate(() =>
+        (window as unknown as EventWindow).renderer.setVisibleKeys(["key"]),
+      );
+      await expect(root.getByRole("button")).toHaveCount(1);
+      await expect(root.locator('[data-key-id="decal"]')).toBeHidden();
+      await pickCss(page, point, "key");
+      await page.evaluate(() => {
+        const { renderer } = window as unknown as EventWindow;
+        renderer.setVisibleKeys(null);
+        renderer.cropTo({ minX: 1.75, minY: 0.6, maxX: 1.95, maxY: 0.9 });
+      });
+      await expect(root.getByRole("button")).toHaveCount(1);
+      await expect(root.locator('[data-key-id="knob"]')).toBeHidden();
+      await pickCss(page, [330, 205], "key");
+      await mount(page, iso);
+      await page.evaluate(() =>
+        (window as unknown as EventWindow).renderer.cropTo({
+          minX: 0.1,
+          minY: 1.25,
+          maxX: 0.5,
+          maxY: 1.75,
+        }),
+      );
+      await expect(root.getByRole("button")).toHaveCount(0);
+      await pickCss(page, [265, 190], null);
+    });
+
     test("draws the paired authored contour and projects it through resize", async ({
       page,
     }) => {

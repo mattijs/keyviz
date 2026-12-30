@@ -43,7 +43,9 @@ See the [M1 API guide](docs/m1.md) for native JSON and validation, and the
 [M2 walkthrough](docs/m2.md) for scenes, viewports and host-owned state. The
 [M3a walkthrough](docs/m3a.md) shows how to mount, compare and verify
 both renderers. The [M3c walkthrough](docs/m3c.md) shows two views sharing
-a viewer toolbar, standalone selectors and page-owned inputs.
+a viewer toolbar, standalone selectors and page-owned inputs. The
+[M3v walkthrough](docs/m3v.md) adds independent cameras and highlight groups
+to synchronized views.
 
 The [M0 reports](docs/research/trials/README.md) include separate instructions
 for reproducing the parser, renderer and schema experiments.

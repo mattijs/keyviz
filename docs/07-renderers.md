@@ -32,7 +32,12 @@ HTML uses a clipped viewport and transformed board, and Canvas applies the
 clip and matrix inside the display pixel ratio transform. Keep the scene
 unchanged. A renderer may cache its own projection. It must not change a
 sibling view. Project highlight markers from the same scene data in each
-backend. Gestures and zoom toolbars belong to the host.
+backend. Mounted SVG and HTML expose `ViewportControls` from P3.7. In each
+backend the host and world crop enclose the entire transformed board, including
+legends, selection and highlight strokes, and native hit regions. Only keys
+with positive outline intersection are drawn and exposed as controls. Updates
+retain keyed nodes and native focus for controls that remain visible. Gestures
+and zoom toolbars belong to the host. See the [M3v walkthrough](m3v.md).
 
 ## SVG renderer
 
@@ -47,7 +52,8 @@ Each interactive group has a resolved name, a physical hit shape and a focus
 ring distinct from selection. Clipped legends use literal text, with separate
 local clips for the face and line box. State updates retain groups by ID within
 the named layout. P3.4 adds [themed flat drawing](#dom-appearance).
-Advanced viewport commands, highlight markers and serialization are not
+For a custom camera, SVG applies the CSS-pixel projection to the outer
+board and uses a world-space clip path for hard crops. Serialization is not
 implemented here. Try the [Expo renderer example](../expo/README.md#local-preview).
 
 1. By default create a namespace-aware root svg with viewBox from padded scene
@@ -105,8 +111,9 @@ on the same edges and retain their screen thickness on resize. These layers
 are decorative and do not change the physical hit region. SVG has its own
 drawing code. The backends share DOM reconciliation, event semantics,
 lifecycle and the common measurements used in drawing. The renderer does not
-own managed state or support advanced viewport commands, highlight markers
-or serialization. See the [M3a walkthrough](m3a.md).
+own managed state or support serialization. The host clips the transform
+and a CSS polygon clips the world crop on the board. See the
+[M3a walkthrough](m3a.md).
 
 ### Layout and scope
 
@@ -143,9 +150,11 @@ Selection thickens and recolors the inner edge independently of the backed
 focus ring at the physical outline. The focus ring sits behind the face so
 it does not hide selection at narrow sizes. Managed scenes share selection,
 not focus, hover or press. Each view paints its own highlight swatches and
-interactive keys expose the matching descriptions. Focus comes from the
-actual DOM control. A pure host can still supply interaction flags in its own
-single-view scene. Forced colors uses system
+interactive keys expose every matching label as an accessible description.
+SVG draws a dashed stroke and HTML draws CSS dashes. Both inset the marker
+and clip it to the physical outline without replacing selection or focus.
+Focus comes from the actual DOM control. A pure host can still supply
+interaction flags in its own single-view scene. Forced colors uses system
 surface, text and indicator colors. HTML uses the opt-in stylesheet; SVG
 embeds only a scoped forced-colors rule (if
 inline stylesheets are blocked, its presentation attributes remain in effect).

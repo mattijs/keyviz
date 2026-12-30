@@ -343,6 +343,20 @@ asserts fallback light, reference counting and the last signal while an
 explicit mode is active. The [M3c walkthrough](m3c.md#review-in-expo) covers
 both renderers and all three control integrations in Expo and standalone.
 
+P3.7 repeats F28–F32 against mounted public exports. The
+[DOM renderer tests](../tests/browser/dom-renderers.spec.ts) check projected
+DOM landmarks, actual pointer input, native hit clipping, keyboard focus and
+DPR 2 crop paint (including a partly clipped legend). They also cover rejected
+camera updates, empty/zero-size input, and positive intersection tests for
+a tangent circle and concave notch. The
+[attached-view tests](../tests/browser/viewer-attach.spec.ts) reverse both
+backends for the Sonsei overview/detail and check hidden input cancellation,
+host-owned holds, variant/layout framing, palette rejection, accessible
+descriptions and query updates. The [M3v walkthrough](m3v.md#review-in-expo)
+links the two staged examples; the browser suite checks each in the Expo shell
+and standalone at phone and desktop sizes, including source fidelity and a
+missing-data diagnostic.
+
 The [unbundled smoke](../tests/browser/renderer-package.spec.ts) installs an
 actual local tarball offline, checks Node imports and consumer declarations,
 and serves the installed ESM and CSS byte-for-byte over loopback HTTP.
@@ -350,7 +364,9 @@ The plain HTML page uses an import map resolved from the package exports and
 first mounts HTML using `attach` without a toolbar or controls CSS. A second
 plain HTML page mounts a viewer and standalone selector with the optional
 stylesheet and verifies synchronized updates, scoped styles, distinct local
-highlights, native focus locality and disposal.
+highlights, native focus locality and disposal. The packed check also hides
+and restores real HTML hit targets, crops a mounted SVG without renderer CSS,
+and typechecks the immutable viewport API from `keyviz/geometry`.
 Core and controller load no DOM modules, importing the viewer loads no
 backend or CSS, and each renderer is independent of the controls.
 

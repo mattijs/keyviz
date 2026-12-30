@@ -22,6 +22,8 @@
     <button type="button" id="outside">Outside button</button>
   </form>
   <output>No activation</output>
+  <button type="button" id="hide">Hide all keys</button>
+  <button type="button" id="reset-camera">Reset camera</button>
   <script type="module">
     import { parseNative } from "keyviz/adapters";
     import { createKeyboard } from "keyviz/controller";
@@ -58,19 +60,18 @@
     });
     let count = 0;
     const keyboard = createKeyboard({ layout: layout.value });
-    const detach = attach(
-      keyboard,
-      new HtmlRenderer(),
-      document.querySelector("#host"),
-      {
-        interactive: true,
-        selectOnActivate: true,
-        onEvent(event) {
-          if (event.type === "activate")
-            output.textContent = `${event.elementId} · ${event.input} · ${++count}`;
-        },
+    const renderer = new HtmlRenderer();
+    const detach = attach(keyboard, renderer, document.querySelector("#host"), {
+      interactive: true,
+      selectOnActivate: true,
+      onEvent(event) {
+        if (event.type === "activate")
+          output.textContent = `${event.elementId} · ${event.input} · ${++count}`;
       },
-    );
+    });
+    document.querySelector("#hide").onclick = () => renderer.setVisibleKeys([]);
+    document.querySelector("#reset-camera").onclick = () =>
+      renderer.resetViewport();
     document.querySelector("#outside").addEventListener(
       "click",
       () => {

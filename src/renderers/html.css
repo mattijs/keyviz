@@ -110,6 +110,17 @@
     );
 }
 
+.keyviz-html .keyviz-html-highlight,
+.keyviz-html .keyviz-html-highlight > span {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.keyviz-html .keyviz-html-highlight {
+  inset: 0;
+}
+
 @media (forced-colors: active) {
   .keyviz-html {
     forced-color-adjust: none;
@@ -134,6 +145,10 @@
 
   .keyviz-html .keyviz-html-focus {
     --keyviz-html-edge-color: Highlight;
+  }
+
+  .keyviz-html .keyviz-html-highlight {
+    --keyviz-html-highlight: ButtonText !important;
   }
 
   .keyviz-html .keyviz-html-focus[data-part="focus-backing"] {

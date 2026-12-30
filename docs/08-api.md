@@ -206,9 +206,13 @@ interface Renderer extends ViewportControls {
 }
 ```
 
-Later milestones add the mounted [viewport controls](04-geometry.md#viewport-operations).
-Keep the renderer reference passed to `attach` or `createViewer`. Before mount
-and after disposal, viewport calls raise `INVALID_LIFECYCLE`.
+`SvgRenderer` and `HtmlRenderer` implement the mounted
+[viewport controls](04-geometry.md#viewport-operations) in interactive and
+static mounts. Keep the renderer reference passed to `attach` or
+`createViewer`; camera commands do not go through the controller or change the
+shared revision. Before mount and after disposal, viewport calls raise
+`INVALID_LIFECYCLE`. An invalid camera command raises `INVALID_VIEWPORT` and
+retains the previous viewport snapshot.
 
 ```ts
 // Two mounted renderers already sharing the Sonsei controller
@@ -332,8 +336,9 @@ declare function createKeyboard(options: KeyboardOptions): Keyboard;
 `attach` is available for the SVG and HTML views. Both paint [flat faces](07-renderers.md#dom-appearance)
 using the resolved appearance from each snapshot. Try [host-owned appearance controls](17-expo.md#worked-appearance-example)
 for a complete example or compose a toolbar with
-[`createViewer`](15-controls.md#1-viewer-with-controls). The viewport methods,
-Canvas backend and serializers are planned separately.
+[`createViewer`](15-controls.md#1-viewer-with-controls). The supplied DOM
+renderer owns its viewport in either integration. The Canvas backend and
+serializers are planned separately.
 
 ```ts
 import { createKeyboard } from 'keyviz/controller';
@@ -389,9 +394,11 @@ view explicitly.
 
 `setPressed` sets one programmatic owner in that view; the painted pressed IDs
 are the union of this owner and that view's active pointer IDs and keyboard
-keys. Cancellation releases only the relevant owner without activating. Hover
-comes from the view's own pointer. Only the actual DOM-focused key receives
-the focus ring; there is no managed `setFocus`. If a key disappears, focus
+keys. Cancellation releases only the relevant owner without activating. If a
+viewport hides a key, physical input owners are canceled but a programmatic
+owner stays latent until revealed or cleared. Hover comes from the view's own
+pointer. Only the actual DOM-focused key receives the focus ring; there is no
+managed `setFocus`. If a key disappears, focus
 falls back only in its owning view. Unmodified Escape clears shared selection
 only while an interactive view has focus. Encoder activation identifies its
 optional push and turn addresses; it invents neither action.

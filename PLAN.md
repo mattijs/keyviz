@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M3c — managed controller, appearance and composable controls
+**Current checkpoint** · M3v — independent viewports and highlights
 
-**Status** · [PR #7](https://github.com/mattijs/keyviz/pull/7) · Maintainer approved M3c including M3b and ADRs 0029–0030 at `6c9175b`. [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · M3v including the Expo follow-up approved at `1bc1862`; [CI passed](https://github.com/mattijs/keyviz/actions/runs/52820522556). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M3v prepared, not started. Wait for an explicit start instruction.
+**Next checkpoint** · M3d including M3s only after M3v approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -26,7 +26,7 @@ milestone checklists. E means Expo and C means catalog.
 | M2 | M2a–M2d, M2p, M2e–M2g, E2 | Do geometry, viewport math, highlights and pure state match independent examples? | Approved |
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Approved |
 | M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Approved |
-| M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Pending |
+| M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Approved |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
 | M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
@@ -267,15 +267,19 @@ Branch `m3c-controller-controls` · One review gate including M3b. Sol (high) im
 - [x] Independent retest at `eea00d0` · [Linux CI passed](https://github.com/mattijs/keyviz/actions/runs/52551947950). Clean Node 24 and 26: privacy, offline install, lint, types, build, fixtures, 5 site checks, 308 unit and 55 Chromium including packed consumer each. 66 focused Chromium/Firefox/WebKit passes. All three Expo routes above and standalone at 375/1280 passed; pixel comparisons on layer switching in both directions confirmed local focus, hold and highlight changes with identical sibling paint and unchanged revision, then shared selection on release. No hardware or assistive technology checks.
 - **Maintainer review** · Approved 2026-12-29 at `6c9175b` after both corrections, including ADR-0029 and ADR-0030. [Final technical CI](https://github.com/mattijs/keyviz/actions/runs/52552604613).
 
-## M3v handoff · prepared, not started
+## M3v handoff
 
-**Hold** · Wait for the maintainer to start M3v. No branch, PR or assignment yet.
+Branch `m3v-independent-viewports` · Astra specifies and independently reviews. Sol (high) assigned P3.7 only. Maintainer approved PR #8.
 
 - **Scope** · [P3.7 · R18/R19](docs/12-roadmap.md) only. Build on the existing viewport and highlight rules and [view-local state](docs/adr/0030-view-local-state.md). Leave F34, visual baseline approval and catalog work for later checkpoints.
-- **First step when authorized** · Verify merged main and open PRs, review the viewport and highlight contracts and F28–F32, then create one checkpoint branch and draft PR before assigning Sol.
-- [ ] Exercise SVG and HTML overview/detail views: zoom, pan, fit, crop, isolate and reset one without changing the sibling. Hidden keys must not receive Tab focus or pointer input.
-- [ ] In Expo, demonstrate independent highlights and accessible descriptions. Change layers: query matches update while physical marks and unrelated selection persist.
-- [ ] Independently verify applicable F20–F32 checks, browser behavior, packed consumer and CI; stop for [M3v review](docs/18-review-checkpoints.md).
+- [x] Verified merged main, no open PRs, and reviewed ADR-0021/0022/0030, viewport contracts and F28–F32.
+- [x] Exercise SVG and HTML overview/detail views: zoom, pan, fit, crop, isolate and reset one without changing the sibling. Hidden keys must not receive Tab focus or pointer input.
+- [x] In Expo, demonstrate independent highlights and accessible descriptions. Change layers: query matches update while physical marks and unrelated selection persist.
+- [x] Sol implementation and independent review at `337a980`: clean Node 24.24.0 and 26.15.0 with npm 11.21.3, offline ci, privacy, lint, types, build, fixtures, 5 site checks, 309 unit and 74 Chromium tests each. [Linux CI](https://github.com/mattijs/keyviz/actions/runs/52611506450) passed. 66 focused Chromium/Firefox/WebKit passes including F20–F32, packed ESM/CSS and both Sonsei orders.
+- [x] Independent [Expo walkthrough](docs/m3v.md#review-in-expo) in shell and standalone at 375/1280. `/views/overview-detail/`: rejected fit, then split, zoom, pan, isolate, fit, crop and reset both ways. Sibling screenshots identical, selection restored. `/interaction/highlights/`: descriptions, layer match, dark palette, selection, invalid style rollback and reset passed.
+- **Limitations** · Expanded renderer run: 129 passed, 12 failed. Reproduced all 12 on M3c `52ca3cb` in Firefox/WebKit: eight contour or hit assertions and four Chromium-only CDP touch cases. No threshold changes. No physical devices, screen reader checks or baseline approval.
+- [x] Sol (high) · Clarified crop and isolation controls, added restriction status, per-view group checkboxes and live palette swatches. Independent lint, types, 309 unit, 80 Chromium and 30 focused Chromium/Firefox/WebKit checks passed. In Expo and standalone at 375/1280, verified both clear orders, target changes and all 16 group combinations using Space. See the [updated walkthrough](docs/m3v.md#review-in-expo).
+- **Maintainer review** · [M3v review](docs/18-review-checkpoints.md) complete. Maintainer explicitly approved PR #8 and authorized merge. No new ADR. M3d not started.
 
 ## Handoff template
 

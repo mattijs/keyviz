@@ -1,14 +1,28 @@
 import { applyPoint } from "../geometry/affine.js";
+import type { Bounds } from "../geometry/bounds.js";
 import {
   createViewport,
   pickViewportElement,
+  reconcileViewport,
   resolveViewport,
+  updateViewport,
+  visibleViewportElements,
 } from "../geometry/viewport.js";
-import type { ResolvedViewport, Size } from "../geometry/viewport.js";
+import type {
+  ResolvedViewport,
+  Size,
+  Viewport,
+  ViewportAction,
+} from "../geometry/viewport.js";
 import { KeyvizError } from "../model/diagnostics.js";
 import type { Point } from "../model/types.js";
 import type { Scene, SceneElement } from "../scene/compile.js";
-import type { KeyEvent, MountOptions, RendererCapabilities } from "./types.js";
+import type {
+  KeyEvent,
+  MountOptions,
+  Renderer,
+  RendererCapabilities,
+} from "./types.js";
 
 const capabilities: RendererCapabilities = Object.freeze({
   interactive: true,
@@ -16,7 +30,6 @@ const capabilities: RendererCapabilities = Object.freeze({
   rasterExport: false,
   htmlExport: false,
 });
-const defaultViewport = createViewport();
 
 type Input = Pick<KeyEvent, "input" | "key" | "pointerId" | "boardPoint">;
 type Target = Pick<
@@ -27,7 +40,7 @@ type Target = Pick<
 type FocusableElement = Element & Pick<HTMLOrSVGElement, "focus" | "blur">;
 
 export interface DomKey {
-  readonly slot: Element;
+  readonly slot: Element & ElementCSSInlineStyle;
   readonly control: FocusableElement;
   element: SceneElement;
 }
@@ -38,8 +51,13 @@ export interface DomView<K extends DomKey> {
   createKey(element: SceneElement, active: boolean): K;
   drawKey(node: K): void;
   setFocus(node: K, focused: boolean): void;
-  drawScene?(scene: Scene): void;
-  fit?(projection: ResolvedViewport | null): void;
+  drawScene(scene: Scene): void;
+  drawViewport(
+    projection: ResolvedViewport | null,
+    viewport: Viewport,
+    bounds: Bounds,
+    size: Size,
+  ): void;
 }
 
 type Press<K> = { node: K; target: Target; input: Input };
@@ -74,6 +92,10 @@ class DomMount<K extends DomKey> {
   readonly #abort: AbortController;
   readonly #observer?: ResizeObserver;
   #scene: Scene;
+  #viewport = createViewport();
+  #projection: ResolvedViewport | null = null;
+  #size: Size = { width: 0, height: 0 };
+  #visible = new Set<string>();
   #nodes = new Map<string, K>();
   readonly #controls = new WeakMap<EventTarget, K>();
   readonly #presses = new Map<
@@ -83,7 +105,6 @@ class DomMount<K extends DomKey> {
   #focused: K | undefined;
   #hovered: K | undefined;
   #focusInput: KeyEvent["input"] = "programmatic";
-  #ready = false;
   #disposed = false;
 
   constructor(
@@ -102,13 +123,11 @@ class DomMount<K extends DomKey> {
     this.#root.setAttribute("role", this.#interactive ? "group" : "img");
     if (this.#interactive) this.#root.setAttribute("tabindex", "-1");
     try {
-      this.update(scene);
       if (this.#interactive) this.#listen();
-      if (this.#interactive || view.fit)
-        this.#observer = new window.ResizeObserver(this.#resize);
       container.append(this.#root);
-      this.#observer?.observe(this.#root);
-      this.#resize();
+      this.update(scene);
+      this.#observer = new window.ResizeObserver(() => this.#resize());
+      this.#observer.observe(this.#root);
     } catch (error) {
       this.dispose();
       throw error;
@@ -122,6 +141,7 @@ class DomMount<K extends DomKey> {
   #isCurrent(node: K) {
     return (
       !this.#disposed &&
+      this.#visible.has(node.element.id) &&
       node.element.interactive &&
       this.#nodes.get(node.element.id) === node
     );
@@ -139,17 +159,14 @@ class DomMount<K extends DomKey> {
 
   #pointer(event: PointerEvent) {
     const size = this.#root.getBoundingClientRect();
-    const projection = resolveViewport(
-      defaultViewport,
-      this.#scene.bounds,
-      size,
-    );
+    this.#resize(size);
+    const projection = this.#projection;
     const css = { x: event.clientX - size.left, y: event.clientY - size.top };
     const boardPoint = projection
       ? applyPoint(projection.inverse, css)
       : undefined;
     const element = pickViewportElement(
-      defaultViewport,
+      this.#viewport,
       projection,
       { size, elements: this.#scene.elements },
       css,
@@ -198,32 +215,14 @@ class DomMount<K extends DomKey> {
       this.#emit("release", press.target, press.input);
   }
 
-  #fit(size: Size) {
-    if (this.#view.fit)
-      this.#view.fit(
-        resolveViewport(defaultViewport, this.#scene.bounds, size),
-      );
+  #resize(size = this.#root.getBoundingClientRect()) {
+    if (
+      this.#disposed ||
+      (size.width === this.#size.width && size.height === this.#size.height)
+    )
+      return;
+    this.#render(this.#scene, this.#viewport, size, false);
   }
-
-  #resize = () => {
-    if (this.#disposed) return;
-    const size = this.#root.getBoundingClientRect();
-    this.#fit(size);
-    if (!this.#interactive) return;
-    const ready = size.width > 0 && size.height > 0;
-    if (ready === this.#ready) return;
-    this.#ready = ready;
-    for (const { control, element } of this.#nodes.values()) {
-      if (element.interactive)
-        control.setAttribute("tabindex", ready ? "0" : "-1");
-    }
-    if (!ready) {
-      const released = this.#takePresses(() => false);
-      this.#focused?.control.blur();
-      this.#hover(undefined);
-      this.#emitReleases(released);
-    }
-  };
 
   #listen() {
     const on = <K extends keyof GlobalEventHandlersEventMap>(
@@ -372,16 +371,56 @@ class DomMount<K extends DomKey> {
     });
   }
 
+  getViewport(): Viewport {
+    return this.#viewport;
+  }
+
+  changeViewport(action: ViewportAction) {
+    const size = this.#root.getBoundingClientRect();
+    const { bounds, elements } = this.#scene;
+    const viewport = updateViewport(this.#viewport, action, {
+      bounds,
+      elements,
+      size,
+    });
+    this.#render(this.#scene, viewport, size, false);
+  }
+
   update(scene: Scene) {
     if (scene === this.#scene && this.#nodes.size) return;
+    const viewport = reconcileViewport(
+      this.#viewport,
+      this.#scene.layout,
+      scene,
+    );
+    this.#render(scene, viewport, this.#root.getBoundingClientRect(), true);
+  }
+
+  #render(scene: Scene, viewport: Viewport, size: Size, redraw: boolean) {
+    let projection: ResolvedViewport | null;
+    try {
+      projection = resolveViewport(viewport, scene.bounds, size);
+    } catch (error) {
+      if (!(error instanceof KeyvizError) || error.code !== "INVALID_VIEWPORT")
+        throw error;
+      // A retained camera can become unrepresentable at a different size.
+      // Suspend the projection until resize or a valid camera action recovers it.
+      projection = null;
+    }
+    const visible = new Set(
+      visibleViewportElements(viewport, projection, scene.elements).map(
+        ({ id }) => id,
+      ),
+    );
     const previous = this.#scene;
     const sameLayout = scene.layout === previous.layout;
-    const next = new Map<string, K>();
     const nextElements = new Map(
       scene.elements.map((element) => [element.id, element]),
     );
     const stay = (node: K) =>
-      sameLayout && nextElements.get(node.element.id)?.interactive === true;
+      sameLayout &&
+      visible.has(node.element.id) &&
+      nextElements.get(node.element.id)?.interactive === true;
     const released = this.#takePresses(({ node }) => stay(node));
     const lostFocus =
       this.#focused && !stay(this.#focused) ? this.#focused : undefined;
@@ -389,8 +428,57 @@ class DomMount<K extends DomKey> {
       this.#hovered && !stay(this.#hovered) ? this.#hovered : undefined;
     const blur = lostFocus && target(previous.layout, lostFocus);
     const leave = lostHover && target(previous.layout, lostHover);
-    if (lostFocus) this.#focused = undefined;
+    if (lostFocus) {
+      this.#focused = undefined;
+      this.#view.setFocus(lostFocus, false);
+    }
     if (lostHover) this.#hovered = undefined;
+    this.#scene = scene;
+    this.#viewport = viewport;
+    this.#projection = projection;
+    this.#size = { width: size.width, height: size.height };
+    this.#visible = visible;
+    if (redraw) this.#draw(scene, sameLayout, nextElements);
+    for (const { slot, control, element } of this.#nodes.values()) {
+      const shown = visible.has(element.id);
+      slot.style.display = shown ? "" : "none";
+      if (this.#interactive && element.interactive) {
+        control.setAttribute("tabindex", shown ? "0" : "-1");
+        if (shown) control.removeAttribute("aria-hidden");
+        else control.setAttribute("aria-hidden", "true");
+      }
+    }
+    this.#view.drawViewport(projection, viewport, scene.bounds, size);
+    lostFocus?.control.blur();
+    const focusRoot = this.#root.getRootNode() as Document | ShadowRoot;
+    const activeBeforeEvents = focusRoot.activeElement;
+    this.#emitReleases(released);
+    if (leave) this.#emit("leave", leave, { input: "pointer" });
+    if (blur) {
+      this.#emit("blur", blur, { input: "programmatic" });
+      if (
+        this.#disposed ||
+        this.#focused ||
+        focusRoot.activeElement !== activeBeforeEvents ||
+        !hasArea(this.#root)
+      )
+        return;
+      const oldOrder = previous.elements;
+      const index = oldOrder.findIndex(({ id }) => id === blur.elementId);
+      const survivor =
+        previous.layout === this.#scene.layout &&
+        [...oldOrder.slice(index + 1), ...oldOrder.slice(0, index).reverse()]
+          .map(({ id }) => this.#nodes.get(id))
+          .find((node) => node && this.#isCurrent(node));
+      (survivor ? survivor.control : this.#root).focus({ preventScroll: true });
+    }
+  }
+
+  #draw(
+    scene: Scene,
+    sameLayout: boolean,
+    nextElements: ReadonlyMap<string, SceneElement>,
+  ) {
     const { board } = this.#view;
     for (const [id, node] of this.#nodes) {
       const element = nextElements.get(id);
@@ -401,9 +489,10 @@ class DomMount<K extends DomKey> {
       )
         node.slot.remove();
     }
-    this.#view.drawScene?.(scene);
+    this.#view.drawScene(scene);
     this.#root.setAttribute("aria-label", `Keyboard: ${scene.layout}`);
     this.#root.style.backgroundColor = scene.background ?? "";
+    const next = new Map<string, K>();
     let sibling = board.firstChild;
     for (const element of scene.elements) {
       let node = sameLayout ? this.#nodes.get(element.id) : undefined;
@@ -416,7 +505,6 @@ class DomMount<K extends DomKey> {
       }
       node.element = element;
       if (active) {
-        node.control.setAttribute("tabindex", this.#ready ? "0" : "-1");
         node.control.setAttribute("aria-label", element.accessibleName);
         node.control.setAttribute("aria-pressed", String(element.selected));
         if (element.highlightLabels.length)
@@ -444,32 +532,6 @@ class DomMount<K extends DomKey> {
       next.set(element.id, node);
     }
     this.#nodes = next;
-    this.#scene = scene;
-    if (this.#view.fit && this.#root.parentNode)
-      this.#fit(this.#root.getBoundingClientRect());
-    const focusRoot = this.#root.getRootNode() as Document | ShadowRoot;
-    const activeBeforeEvents = focusRoot.activeElement;
-    this.#emitReleases(released);
-    if (leave) this.#emit("leave", leave, { input: "pointer" });
-    if (blur) {
-      this.#emit("blur", blur, { input: "programmatic" });
-      if (
-        this.#disposed ||
-        this.#scene !== scene ||
-        this.#focused ||
-        focusRoot.activeElement !== activeBeforeEvents ||
-        !hasArea(this.#root)
-      )
-        return;
-      const oldOrder = previous.elements;
-      const index = oldOrder.findIndex(({ id }) => id === blur.elementId);
-      const survivor =
-        sameLayout &&
-        [...oldOrder.slice(index + 1), ...oldOrder.slice(0, index).reverse()]
-          .map(({ id }) => next.get(id))
-          .find((node) => node?.element.interactive);
-      (survivor ? survivor.control : this.#root).focus({ preventScroll: true });
-    }
   }
 
   dispose() {
@@ -488,7 +550,7 @@ class DomMount<K extends DomKey> {
   }
 }
 
-export class DomRenderer<K extends DomKey> {
+export class DomRenderer<K extends DomKey> implements Renderer {
   #mount: DomMount<K> | undefined;
   readonly #name: string;
   readonly #createView: (document: Document) => DomView<K>;
@@ -522,6 +584,55 @@ export class DomRenderer<K extends DomKey> {
     if (!this.#mount)
       lifecycle(`Mount the ${this.#name} renderer before updating it.`);
     this.#mount.update(scene);
+  }
+
+  #mountedViewport(): DomMount<K> {
+    if (!this.#mount)
+      lifecycle(
+        `Mount the ${this.#name} renderer before using viewport controls.`,
+      );
+    return this.#mount;
+  }
+
+  getViewport(): Viewport {
+    return this.#mountedViewport().getViewport();
+  }
+
+  setZoom(factor: number, anchor?: Readonly<Point>): void {
+    this.#mountedViewport().changeViewport({
+      type: "setZoom",
+      zoom: factor,
+      ...(anchor === undefined ? {} : { anchor }),
+    });
+  }
+
+  panBy(dx: number, dy: number): void {
+    this.#mountedViewport().changeViewport({ type: "panBy", dx, dy });
+  }
+
+  fitKeys(
+    ids: readonly string[],
+    options?: { readonly padding?: number },
+  ): void {
+    const mount = this.#mountedViewport();
+    const padding = options?.padding;
+    mount.changeViewport({
+      type: "fitKeys",
+      ids,
+      ...(padding === undefined ? {} : { padding }),
+    });
+  }
+
+  cropTo(bounds: Bounds | null): void {
+    this.#mountedViewport().changeViewport({ type: "cropTo", bounds });
+  }
+
+  setVisibleKeys(ids: readonly string[] | null): void {
+    this.#mountedViewport().changeViewport({ type: "setVisibleKeys", ids });
+  }
+
+  resetViewport(): void {
+    this.#mountedViewport().changeViewport({ type: "resetViewport" });
   }
 
   dispose(): void {
