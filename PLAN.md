@@ -2,7 +2,7 @@
 
 **Current checkpoint** · M3v — independent viewports and highlights
 
-**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · P3.7 Expo follow-up verified locally. GitHub authentication, push, CI and maintainer approval pending. [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · P3.7 Expo follow-up verified locally. See [PR checks](https://github.com/mattijs/keyviz/pull/8/checks) for CI. Maintainer approval pending. [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
 **Next checkpoint** · M3d including M3s only after M3v approval and merge.
 
