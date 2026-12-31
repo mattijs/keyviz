@@ -33,6 +33,7 @@
       <button type="button" id="invalid" disabled>Try invalid target</button>
       <button type="button" id="svg-highlights" aria-pressed="true" disabled>SVG highlight</button>
       <button type="button" id="html-highlights" aria-pressed="true" disabled>HTML highlight</button>
+      <button type="button" id="svg-hold" aria-pressed="false" disabled>Hold first key in SVG</button>
       <button type="button" id="reset" disabled>Reset</button>
     </form>
     <p id="configuration" role="status">Loading the keyboard…</p>
@@ -47,7 +48,8 @@
       </section>
     </div>
     <p>On Base, SVG marks the Enter binding in blue and HTML marks the physical spacebar in amber. Toggle either highlight: only that board changes and the shared revision stays put. In Navigation the blue mark disappears because the binding becomes End; the amber mark stays.</p>
-    <p>Choose Navigation to change the first key to Home. Change Home to Top and both visible and accessible names update, without changing selection or moving focus from the edit button. Try the invalid target to see the rejected edit, then restore the original map. Reset returns to Base, restores both highlights and clears selection and the activation count.</p>
+    <p>Toggle <strong>Hold first key in SVG</strong> to call the SVG attachment's <code>setPressed</code> from the host. Only the SVG first key's edge changes. This local hold does not select or activate the key, and it leaves the shared revision unchanged.</p>
+    <p>Choose Navigation to change the first key to Home. Change Home to Top and both visible and accessible names update, without changing selection or moving focus from the edit button. Try the invalid target to see the rejected edit, then restore the original map. Reset returns to Base, restores both highlights and clears the host hold, selection and activation count.</p>
     <p>This example uses <code>createKeyboard</code>, <code>attach</code> and ordinary host controls. The host owns the editable keymap; <code>replaceKeymap</code> only accepts valid changes. Each view has its own DOM and pointer input.</p>
     <nav class="actions" aria-label="Related resources">
       <a href="../../#topics">Topic index</a>

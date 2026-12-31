@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { once } from "node:events";
+import { readdir, readFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import compactExpected from "../fixtures/compact.native.json" with { type: "json" };
 import process from "node:process";
 import { expect, test, type Page } from "@playwright/test";
@@ -17,7 +20,12 @@ async function checkSources(page: Page, sources: string[], route: string) {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: expo.origin,
   });
-  const files = [...sources, "example.css"];
+  const sharedStyle = page.locator(
+    'link[href="../../example.css"]:not([data-expo-shell])',
+  );
+  const files = (await sharedStyle.count())
+    ? [...sources, "example.css"]
+    : sources;
   await expect(controls.getByRole("button")).toHaveCount(files.length);
   for (const name of files) {
     const source =
@@ -413,6 +421,25 @@ async function checkLayerSwitching(page: Page) {
   const htmlRing = html.locator("..").locator('[data-part="focus"]');
   const toggleSvg = page.getByRole("button", { name: "SVG highlight" });
   const toggleHtml = page.getByRole("button", { name: "HTML highlight" });
+  const holdSvg = page.getByRole("button", { name: "Hold first key in SVG" });
+  const svgEdge = svg.locator('[data-part="edge"]');
+  const htmlFace = html.locator(".keyviz-html-face");
+  const htmlEdge = await htmlFace.evaluate(
+    (face) => getComputedStyle(face).boxShadow,
+  );
+  await expect(holdSvg).toHaveAttribute("aria-pressed", "false");
+  await expect(svgEdge).toHaveAttribute("stroke-width", "0.04");
+  await holdSvg.focus();
+  await page.keyboard.press("Space");
+  await expect(holdSvg).toHaveAttribute("aria-pressed", "true");
+  await expect(svgEdge).toHaveAttribute("stroke-width", "0.09");
+  await expect(htmlFace).toHaveCSS("box-shadow", htmlEdge);
+  await expect(result).toHaveText("Base · selection: none · revision 0");
+  await expect(activation).toHaveText("No activation yet.");
+  for (const key of keys)
+    await expect(key).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(svgEdge).toHaveAttribute("stroke-width", "0.04");
   await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
   await expect(htmlSpace).toHaveAccessibleDescription(
     "Physical spacebar (HTML)",
@@ -477,9 +504,13 @@ async function checkLayerSwitching(page: Page) {
   await expect(html).toBeFocused();
   for (const key of keys)
     await expect(key).toHaveAttribute("aria-pressed", "false");
+  await holdSvg.click();
+  await expect(svgEdge).toHaveAttribute("stroke-width", "0.09");
   for (let i = 0; i < 2; i++) {
     await reset.click();
     await expect(layer).toHaveValue("base");
+    await expect(holdSvg).toHaveAttribute("aria-pressed", "false");
+    await expect(svgEdge).toHaveAttribute("stroke-width", "0.04");
     await names("Q, Ctrl", "Q");
     await expect(svgEnter).toHaveAccessibleDescription("Enter binding (SVG)");
     await expect(htmlSpace).toHaveAccessibleDescription(
@@ -492,6 +523,59 @@ async function checkLayerSwitching(page: Page) {
   await expect(activation).toHaveText("HTML · k1 · pointer · 1 activation");
   for (const key of keys)
     await expect(key).toHaveAttribute("aria-pressed", "true");
+}
+
+async function checkPlainHtmlEmbed(page: Page) {
+  const layout = page.getByLabel("Physical layout");
+  const board = page.locator("#keyboard");
+  const esc = board.getByRole("button", { name: "Esc", exact: true });
+  const enter = board.getByRole("button", { name: "Enter", exact: true });
+  const status = page.locator("#event");
+  const dispose = page.getByRole("button", { name: "Dispose keyboard" });
+  const reset = page.getByRole("button", { name: "Reset and mount" });
+  const waiting = "Activate a key to see the host event.";
+  await expect(layout).toHaveValue("row");
+  await expect(status).toHaveText(waiting);
+  await expect(board.getByRole("button")).toHaveCount(2);
+  await esc.focus();
+  await page.keyboard.down("Space");
+  await expect(status).toHaveText(waiting);
+  await page.keyboard.up("Space");
+  await expect(status).toHaveText("Activation 1 · row · esc · keyboard");
+  await expect(esc).toBeFocused();
+  await expect(esc).toHaveAttribute("aria-pressed", "true");
+
+  await layout.focus();
+  await layout.selectOption("single");
+  await expect(layout).toHaveValue("single");
+  await expect(layout).toBeFocused();
+  await expect(esc).toHaveCount(0);
+  await expect(enter).toHaveAttribute("aria-pressed", "false");
+  await enter.click();
+  await expect(status).toHaveText("Activation 2 · single · enter · pointer");
+  await expect(enter).toHaveAttribute("aria-pressed", "true");
+  const oldKey = (await enter.elementHandle())!;
+  for (let i = 0; i < 2; i++) {
+    await dispose.click();
+    await expect(board.locator("svg")).toHaveCount(0);
+    await expect(layout).toBeDisabled();
+    await expect(status).toHaveText("Keyboard disposed.");
+  }
+  await oldKey.dispatchEvent("click");
+  await expect(status).toHaveText("Keyboard disposed.");
+  for (let i = 0; i < 2; i++) {
+    await reset.focus();
+    await page.keyboard.press("Enter");
+    await expect(reset).toBeFocused();
+    await expect(layout).toBeEnabled();
+    await expect(layout).toHaveValue("row");
+    await expect(board.locator("svg")).toHaveCount(1);
+    await expect(esc).toHaveAttribute("aria-pressed", "false");
+    await expect(status).toHaveText(waiting);
+  }
+  await esc.focus();
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText("Activation 1 · row · esc · keyboard");
 }
 
 async function checkAppearanceThemes(page: Page) {
@@ -573,6 +657,45 @@ async function checkAppearanceThemes(page: Page) {
   await button("Apply theme").click();
   await expect(error).toBeEmpty();
 
+  const colors = page.getByRole("list", { name: "Live palette" });
+  const accent = colors.locator("li").filter({ hasText: "Accent fill" });
+  const quick = page.getByLabel("Accent fill (active palette)");
+  await expect(accent).toHaveText("Accent fill #642D7A");
+  await expect(accent.locator("[aria-hidden=true]")).toHaveCSS(
+    "background-color",
+    "rgb(100, 45, 122)",
+  );
+  await expect(quick).toHaveValue("#642D7A");
+  await quick.fill("#71388D");
+  await button("Apply accent fill").click();
+  await firstFill("rgb(113, 56, 141)");
+  await expect(accent).toHaveText("Accent fill #71388D");
+  await expect(main).toHaveText("Lagoon · light · Base · selection: k1");
+  await expect(comparison).toHaveText(initialOther);
+  await mode.selectOption("dark");
+  await expect(accent).toHaveText("Accent fill #91E8D6");
+  await mode.selectOption("light");
+  await expect(accent).toHaveText("Accent fill #71388D");
+
+  await quick.fill("#nope");
+  await button("Apply accent fill").click();
+  await expect(error).toContainText(
+    "INVALID_APPEARANCE at /appearance/theme/light/roles/accent/fill",
+  );
+  await expect(accent).toHaveText("Accent fill #71388D");
+  await firstFill("rgb(113, 56, 141)");
+  const applied = JSON.parse(await editor.inputValue());
+  expect(applied.light.roles.accent.fill).toBe("#71388D");
+  await editor.fill("{");
+  await button("Apply theme").click();
+  await expect(error).toContainText("Invalid JSON");
+  await expect(editor).toHaveValue("{");
+  await firstFill("rgb(113, 56, 141)");
+  await button("Restore applied JSON").click();
+  await expect(error).toBeEmpty();
+  await expect(quick).toHaveValue("#71388D");
+  expect(JSON.parse(await editor.inputValue())).toEqual(applied);
+
   await button("Use Default").click();
   await mode.selectOption("dark");
   await firstFill("rgb(150, 194, 255)");
@@ -604,6 +727,8 @@ async function checkAppearanceThemes(page: Page) {
   for (let i = 0; i < 2; i++) {
     await button("Reset").click();
     await initial();
+    await expect(accent).toHaveText("Accent fill #2455A6");
+    await expect(quick).toHaveValue("#2455A6");
     await expect(svgKey).toHaveAttribute("aria-pressed", "false");
     await expect(otherKey).toHaveAttribute("aria-pressed", "false");
   }
@@ -1036,24 +1161,208 @@ async function checkHighlights(page: Page) {
   }
 }
 
+async function checkControlledState(page: Page) {
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).press("Space");
+  const host = page.locator("#host-view");
+  const managed = page.locator("#managed-view");
+  const error = page.getByRole("alert");
+  const match = page.locator("#comparison");
+  const hostHighlight = page.getByLabel("Highlight k1 in host view");
+  const managedHighlight = page.getByLabel("Highlight k1 in managed view");
+  const body = (board: typeof host) =>
+    board.locator('[data-key-id="k1"] [data-part="body"]');
+  const one = ["k1", "k2", "space", "encoder-0"];
+  const split = ["k1", "k2", "space-left", "space-right", "encoder-0"];
+  const baseNames =
+    "Q, Ctrl · Enter · Space · Vol, Clockwise: Vol+, Counterclockwise: Vol-";
+  const splitNames = baseNames.replace(
+    "Space · Vol",
+    "Space · Backspace · Vol",
+  );
+  const navNames = "Home · End · Transparent · Delete · Vol";
+  async function shared(
+    summary: string,
+    names: string,
+    ids: string[],
+    selected: string[],
+    changes: number,
+  ) {
+    await expect(page.locator("#host-state")).toHaveText(
+      `${summary} · host changes: ${changes}`,
+    );
+    await expect(page.locator("#managed-state")).toHaveText(
+      `${summary} · revision: ${changes} · notifications: ${changes}`,
+    );
+    await expect(page.locator("#host-names")).toHaveText(names);
+    await expect(page.locator("#managed-names")).toHaveText(names);
+    await expect(match).toHaveText("Shared results match.");
+    for (const board of [host, managed]) {
+      expect(
+        await board
+          .locator("[data-key-id]")
+          .evaluateAll((keys) =>
+            keys.map((key) => key.getAttribute("data-key-id")),
+          ),
+      ).toEqual(ids);
+      expect(
+        await board
+          .locator("[data-key-id]:has([data-selected])")
+          .evaluateAll((keys) =>
+            keys.map((key) => key.getAttribute("data-key-id")),
+          ),
+      ).toEqual(selected);
+    }
+  }
+  const start = () =>
+    shared("Base · one · light · selection: none", baseNames, one, [], 0);
+  await start();
+  const hostBox = (await host.boundingBox())!;
+  const managedBox = (await managed.boundingBox())!;
+  if (page.viewportSize()?.width === 375)
+    expect(managedBox.y).toBeGreaterThanOrEqual(hostBox.y + hostBox.height);
+  else expect(managedBox.x).toBeGreaterThanOrEqual(hostBox.x + hostBox.width);
+  for (const board of [host, managed])
+    await expect(body(board)).toHaveAttribute("fill", "#FFFFFF");
+  await press("Select k1 and space");
+  await shared(
+    "Base · one · light · selection: k1, space",
+    baseNames,
+    one,
+    ["k1", "space"],
+    1,
+  );
+  await press("Split spacebar");
+  await shared(
+    "Base · split · light · selection: k1",
+    splitNames,
+    split,
+    ["k1"],
+    2,
+  );
+  for (const board of [host, managed])
+    await expect(board.locator('[data-key-id="space-right"] text')).toHaveText(
+      "Backspace",
+    );
+  await press("Set layer to nav");
+  await shared(
+    "Navigation · split · light · selection: k1",
+    navNames,
+    split,
+    ["k1"],
+    3,
+  );
+  const checkMovement = (mode: string, count: number) =>
+    shared(
+      `Movement · split · ${mode} · selection: k1`,
+      navNames,
+      split,
+      ["k1"],
+      count,
+    );
+  await press("Rename Navigation to Movement");
+  await checkMovement("light", 4);
+  for (const board of [host, managed])
+    await expect(board.locator('[data-key-id="space-right"] text')).toHaveText(
+      "Delete",
+    );
+  async function rejectAndRepeat(mode: string, count: number) {
+    await press("Try unknown layer");
+    await expect(error).toHaveText(
+      "Host: UNKNOWN_LAYER at /layer. Managed: UNKNOWN_LAYER at /layer.",
+    );
+    await checkMovement(mode, count);
+    await press("Repeat current layer");
+    await expect(error).toBeEmpty();
+    await checkMovement(mode, count);
+  }
+  await rejectAndRepeat("light", 4);
+  await hostHighlight.press("Space");
+  await expect(hostHighlight).toBeChecked();
+  await expect(body(host)).toHaveAttribute("fill", "#2563EB");
+  await expect(body(managed)).toHaveAttribute("fill", "#FFFFFF");
+  await checkMovement("light", 4);
+  await managedHighlight.press("Space");
+  await expect(managedHighlight).toBeChecked();
+  await expect(body(managed)).toHaveAttribute("fill", "#2563EB");
+  await checkMovement("light", 4);
+  await press("Switch to dark");
+  await checkMovement("dark", 5);
+  await rejectAndRepeat("dark", 5);
+  for (const board of [host, managed]) {
+    await expect(board.locator("svg").first()).toHaveCSS(
+      "background-color",
+      "rgb(21, 25, 31)",
+    );
+    await expect(body(board)).toHaveAttribute("fill", "#93C5FD");
+  }
+  await hostHighlight.press("Space");
+  await expect(body(host)).toHaveAttribute("fill", "#323A45");
+  await expect(body(managed)).toHaveAttribute("fill", "#93C5FD");
+  await checkMovement("dark", 5);
+
+  // Reset is in place; the same control keeps focus and the next click sends one change.
+  for (let i = 0; i < 2; i++) {
+    await press("Reset");
+    await expect(
+      page.getByRole("button", { name: "Reset", exact: true }),
+    ).toBeFocused();
+    await start();
+    await expect(error).toBeEmpty();
+    await expect(hostHighlight).not.toBeChecked();
+    await expect(managedHighlight).not.toBeChecked();
+  }
+  await press("Select k1 and space");
+  await shared(
+    "Base · one · light · selection: k1, space",
+    baseNames,
+    one,
+    ["k1", "space"],
+    1,
+  );
+}
+
+async function checkRendererReview(page: Page) {
+  const thumb = (backend: string) =>
+    page
+      .getByRole("region", { name: `Sonsei ${backend} scroll area` })
+      .locator('[data-key-id="k56"]');
+  const layer = page.getByLabel("Sonsei layer");
+  await expect(layer).toHaveValue("0");
+  await expect(thumb("SVG")).toHaveAccessibleName("1056");
+  await thumb("SVG").focus();
+  await page.keyboard.press("Space");
+  await layer.selectOption("1");
+  for (const backend of ["SVG", "HTML"]) {
+    await expect(thumb(backend)).toHaveAccessibleName("1116");
+    await expect(thumb(backend)).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.getByRole("button", { name: "Reset review" }).click();
+  await expect(thumb("HTML")).toHaveAccessibleName("1056");
+  await expect(thumb("HTML")).toHaveAttribute("aria-pressed", "false");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
+  "plain-html-embed": checkPlainHtmlEmbed,
   compact: checkCompact,
   "split-space": checkKeymaps,
   "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
   "renderer-keyboard": checkRendererKeyboard,
+  "renderer-review": checkRendererReview,
   "appearance-themes": checkAppearanceThemes,
   "shared-keyboard-controls": checkSharedControls,
   "overview-detail": checkOverviewDetail,
   highlights: checkHighlights,
+  controlled: checkControlledState,
 };
 
-async function observeLocalOnly(page: Page) {
+async function observeLocalOnly(page: Page, origin = expo.origin) {
   const failures: string[] = [];
   await page.route(/.*/, (route) => {
     const url = new URL(route.request().url());
     if (
-      url.origin === expo.origin ||
+      url.origin === origin ||
       url.protocol === "data:" ||
       url.protocol === "blob:"
     )
@@ -1269,25 +1578,6 @@ test("synchronized layer switching also works in the phone Expo shell and deskto
   expect(failures).toEqual([]);
 });
 
-test("appearance also works in the phone Expo shell and desktop standalone", async ({
-  page,
-}) => {
-  const route = "appearance/themes/";
-  const failures = await observeLocalOnly(page);
-  for (const [width, target] of [
-    [375, route],
-    [1280, route + "example.html"],
-  ] as const) {
-    await page.setViewportSize({ width, height: 812 });
-    await page.goto(new URL(target, expo).href);
-    await checkAppearanceThemes(page);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(width);
-  }
-  expect(failures).toEqual([]);
-});
-
 test("composable controls work in the phone Expo shell and desktop standalone", async ({
   page,
 }) => {
@@ -1308,8 +1598,11 @@ test("composable controls work in the phone Expo shell and desktop standalone", 
 });
 
 for (const [route, check] of [
+  ["integrations/plain-html/", checkPlainHtmlEmbed],
+  ["appearance/themes/", checkAppearanceThemes],
   ["views/overview-detail/", checkOverviewDetail],
   ["interaction/highlights/", checkHighlights],
+  ["interaction/controlled/", checkControlledState],
 ] as const) {
   for (const width of [375, 1280]) {
     for (const [context, target] of [
@@ -1332,6 +1625,141 @@ for (const [route, check] of [
   }
 }
 
+test("the plain HTML embed copied from Expo works at a separate local origin", async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: expo.origin,
+  });
+  await page.goto(new URL("integrations/plain-html/", expo).href);
+  const files = new Map<string, string | Buffer>();
+  const source = page.locator("#source");
+  for (const name of ["index.html", "example.js"]) {
+    await source.getByRole("button", { name, exact: true }).click();
+    await source.getByRole("button", { name: "Copy file" }).click();
+    await expect(source.getByRole("status")).toHaveText("File copied.");
+    files.set(
+      `/demo/embed/${name}`,
+      await page.evaluate(() => navigator.clipboard.readText()),
+    );
+  }
+  for (const entry of await readdir("expo/public/lib")) {
+    if (entry.endsWith(".js"))
+      files.set(`/lib/${entry}`, await readFile(`expo/public/lib/${entry}`));
+  }
+
+  // Serve only the two pasted files and staged browser ESM, not the Expo root.
+  const server = createServer((request, response) => {
+    const path = request.url ?? "";
+    const content = files.get(path);
+    if (content === undefined) return response.writeHead(404).end();
+    return response
+      .writeHead(200, {
+        "Content-Type": path.endsWith(".html")
+          ? "text/html"
+          : "text/javascript",
+      })
+      .end(content);
+  });
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw new Error("Expected local TCP server");
+    const origin = `http://127.0.0.1:${address.port}`;
+    const failures = await observeLocalOnly(page, origin);
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
+      expect((await page.goto(`${origin}/demo/embed/index.html`))?.ok()).toBe(
+        true,
+      );
+      await expect(
+        page.getByRole("link", { name: /Keyviz Expo|View source/ }),
+      ).toHaveCount(0);
+      await expect(page.locator("#source")).toHaveCount(0);
+      await checkPlainHtmlEmbed(page);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    expect(failures).toEqual([]);
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});
+
+test("the theme studio copies only applied JSON and offers manual copy on denial", async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: expo.origin,
+  });
+  const failures = await observeLocalOnly(page);
+  await page.goto(new URL("appearance/themes/", expo).href);
+  await page.getByRole("button", { name: "Use Lagoon" }).click();
+  await page.getByText("Edit the complete theme JSON", { exact: true }).click();
+  const draft = page.getByLabel("Theme JSON", { exact: true });
+  const theme = JSON.parse(await draft.inputValue());
+  theme.dark.roles.alpha.fill = "#39445D";
+  await draft.fill(JSON.stringify(theme));
+  await page.getByRole("button", { name: "Apply theme" }).click();
+  await draft.fill("{");
+  await page.getByRole("button", { name: "Apply theme" }).click();
+  const copy = page.getByRole("button", { name: "Copy applied theme JSON" });
+  const status = page.locator("#theme-copy-status");
+  await copy.click();
+  await expect(status).toHaveText("Applied theme JSON copied.");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(JSON.parse(copied)).toEqual(theme);
+  await expect(draft).toHaveValue("{");
+  await expect(page.getByRole("alert")).toContainText("Invalid JSON");
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("Denied"));
+  });
+  await copy.click();
+  await expect(status).toContainText("Text selected");
+  const applied = page.getByLabel("Applied theme JSON", { exact: true });
+  await expect(applied).toBeFocused();
+  await expect(applied).toHaveValue(copied);
+  expect(
+    await applied.evaluate((input: HTMLTextAreaElement) =>
+      input.value.slice(input.selectionStart, input.selectionEnd),
+    ),
+  ).toBe(copied);
+  await expect(draft).toHaveValue("{");
+  await draft.fill(copied);
+  await page.getByRole("button", { name: "Apply theme" }).click();
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await page.getByLabel("Keyboard mode").selectOption("dark");
+  await expect(
+    page.locator('#svg-view [data-key-id="k1"] [data-part="body"]'),
+  ).toHaveCSS("fill", "rgb(57, 68, 93)");
+  expect(failures).toEqual([]);
+});
+
+test("the plain HTML embed explains a missing module and recovers after reload", async ({
+  page,
+}) => {
+  const dependency = new URL("lib/svg.js", expo).href;
+  await page.route(dependency, (route) => route.fulfill({ status: 503 }));
+  await page.goto(new URL("integrations/plain-html/", expo).href);
+  await expect(page.getByRole("alert")).toContainText(
+    "Check example.js and the local lib/ paths",
+  );
+  await expect(page.getByLabel("Physical layout")).toBeDisabled();
+  await expect(page.getByRole("link", { name: /Keyviz Expo/ })).toBeVisible();
+  await expect(page.locator("#source pre code")).toContainText(
+    'from "keyviz/renderers/svg"',
+  );
+  await page.unroute(dependency);
+  await page.reload();
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await checkPlainHtmlEmbed(page);
+});
+
 test("the built package also resolves in Node without the browser shell", () => {
   execFileSync(process.execPath, ["tests/consumer/native.mjs"]);
   execFileSync(process.execPath, ["tests/consumer/svg.mjs"]);
@@ -1347,6 +1775,7 @@ for (const [route, fixture] of [
   ["controls/shared-keyboard/", "layout.json"],
   ["views/overview-detail/", "layout.json"],
   ["interaction/highlights/", "layout.json"],
+  ["interaction/controlled/", "keymap.json"],
 ] as const) {
   test(`Expo keeps ${route} source and navigation available when data fails to load`, async ({
     page,

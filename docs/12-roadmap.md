@@ -63,11 +63,13 @@ the built core before a renderer is available. Keep browser code in Expo.
 - [x] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
-- [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
-      resize, layers, themes, external state, events and disposal.
-      Cover viewer, standalone and host controls. Complete the layer-switching
-      walkthrough and E3 showcases. Exercise the [new examples](17-expo.md#additional-example-checks)
-      for overview/detail, shortcut highlighting and external state.
+- [x] **E3 · M3** — The [plain HTML embed](17-expo.md#copy-a-plain-html-embed)
+      runs on a blank local page and demonstrates host events, named layouts
+      and disposal/remount. The [theme studio](17-expo.md#worked-appearance-example)
+      inspects and edits live palettes, copies validated JSON and recovers
+      from rejected drafts. The [E3 audit](m3d.md#e3-expo-completion) covers
+      SVG/HTML, resize, layers, local host press, mixed controls, independent
+      views, external state and the synthetic Sonsei explorer.
 - [ ] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
       Compare QMK ISO with a native union and show boards at a common scale.
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
@@ -208,14 +210,17 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       hover, presses and highlights, shared selection, event payloads. Single-key selection and layered mapping demo.
 - [x] P3.4 Scoped appearance API, flat keys without a style option,
       no global reset; literal labels with bounded overflow.
-- [ ] P3.5 Side-by-side development harness with one keyboard controller;
+- [x] P3.5 Side-by-side development harness with one keyboard controller per pair;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
+      See the [renderer review walkthrough and evidence](m3d.md#renderer-review-in-expo-p35).
+      Independent zoom review complete; maintainer approved separate SVG and HTML visual references.
 - [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [x] P3.7 Integrate per-view controls and themed groups with both DOM
       backends. Verify F20–F32 where applicable, including keyboard access.
-- [ ] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
-      Compare controlled and managed results in F34. Test module isolation.
+- [x] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
+      Compare controlled and managed results in F34 and check packed subpath
+      isolation. See the [controlled state walkthrough](m3d.md#review-in-expo).
 - [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
       public SVG and HTML imports. Add standalone embed and layout navigation.
       Include the [Sonsei layer preview](14-catalog-example.md#sonsei-layer-preview)

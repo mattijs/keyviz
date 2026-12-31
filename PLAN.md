@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M3v — independent viewports and highlights
+**Current checkpoint** · M3d including M3s — controlled state and renderer review
 
-**Status** · [PR #8](https://github.com/mattijs/keyviz/pull/8) · M3v including the Expo follow-up approved at `1bc1862`; [CI passed](https://github.com/mattijs/keyviz/actions/runs/52820522556). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [M3d](https://github.com/mattijs/keyviz/pull/9) approved. [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M3d including M3s only after M3v approval and merge.
+**Next checkpoint** · C1 after M3d approval and merge, on a separate branch and PR.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -27,7 +27,7 @@ milestone checklists. E means Expo and C means catalog.
 | M3a | P3.1–2 | Do unstyled SVG and HTML agree on geometry and picking? | Approved |
 | M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Approved |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Approved |
-| M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Pending |
+| M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Approved |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
 | M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
 | M5 | P5.1–5, E5, C3 | Are embedded VIA/Vial rows, choices, blockers and encoders correct? | Pending |
@@ -280,6 +280,16 @@ Branch `m3v-independent-viewports` · Astra specifies and independently reviews.
 - **Limitations** · Expanded renderer run: 129 passed, 12 failed. Reproduced all 12 on M3c `52ca3cb` in Firefox/WebKit: eight contour or hit assertions and four Chromium-only CDP touch cases. No threshold changes. No physical devices, screen reader checks or baseline approval.
 - [x] Sol (high) · Clarified crop and isolation controls, added restriction status, per-view group checkboxes and live palette swatches. Independent lint, types, 309 unit, 80 Chromium and 30 focused Chromium/Firefox/WebKit checks passed. In Expo and standalone at 375/1280, verified both clear orders, target changes and all 16 group combinations using Space. See the [updated walkthrough](docs/m3v.md#review-in-expo).
 - **Maintainer review** · [M3v review](docs/18-review-checkpoints.md) complete. Maintainer explicitly approved PR #8 and authorized merge. No new ADR. M3d not started.
+
+## M3d handoff
+
+Branch `m3d-renderer-review` · Astra coordinates; Sol (high) implements one assignment at a time.
+
+- [x] M3s · P3.8 F34 and packed isolation. Independent lint, types, 310 unit tests, 18 focused cross-engine checks. `/interaction/controlled/` in shell and standalone at 375/1280: identical selection pruning, names, errors, counts, local marks, dark mode and double reset.
+- [x] P3.5 · `/renderers/review/`: independent 27 cross-engine passes, geometry within 0.5 CSS px at 375/1280. Actual 200% Chromium zoom passed both modes on Zoom65, Prophet and Sonsei, SVG and HTML; scroll, Space and k56 layer change verified.
+- [x] E3 · `268b434` · Independent shell and standalone checks at 375/1280: `/integrations/plain-html/` switched layouts, disposed and remounted twice with one event; `/appearance/themes/` rejected invalid color without replacing applied JSON and reset; `/keymaps/layer-switching/` changed only SVG paint on host hold.
+- **Independent review** · [PR #9](https://github.com/mattijs/keyviz/pull/9), M3s `89d8abe`, P3.5 `b91d50c`, E3 `268b434`. Clean Node 24.24 offline install, privacy, lint, types, 310 unit tests, build, fixtures, five site tests, 104 Chromium and 54 focused Chromium/Firefox/WebKit checks passed. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52944601210). Clipboard automation Chromium only; no physical phone or screen reader. See [walkthrough](docs/m3d.md) for limitations and review steps.
+- [x] Maintainer approved M3d at `f0ac72a`, including the SVG and HTML visual references as separate baselines. No golden images added. C1 follows in a separate PR.
 
 ## Handoff template
 

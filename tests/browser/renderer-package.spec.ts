@@ -102,22 +102,28 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
         return next(url, context);
       } });
       assert.equal(typeof document, "undefined");
-      const { KeyvizError } = await import("keyviz/core");
-      assert(files.some(url => url.endsWith("/core/index.js")));
-      assert(!files.some(url => /\\/(renderers|adapters|controller|controls|viewer)\\//.test(url)), files.join("\\n"));
-      files.length = 0;
-      const { createKeyboard } = await import("keyviz/controller");
-      assert(files.some(url => url.endsWith("/controller/index.js")));
-      assert(!files.some(url => /\\/(renderers|adapters|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
-      const keyboard = createKeyboard({ layout: {
+      const { KeyvizError, createState, reduceState, compileScene } = await import("keyviz/core");
+      const input = { layout: {
         schemaVersion: 1, units: "u", id: "test", name: "Test", defaultLayout: "main",
         layouts: [{ id: "main", elements: [
           { id: "key", kind: "key", pose: { x: 0, y: 0 }, shape: { type: "rect", w: 1, h: 1 } }
         ] }]
-      } });
+      } };
+      const initial = createState(input);
+      const selected = reduceState(initial, { type: "select", ids: ["key"] });
+      assert.equal(compileScene(initial).elements[0].selected, false);
+      assert.equal(compileScene(selected).elements[0].selected, true);
+      assert(files.some(url => url.endsWith("/core/index.js")));
+      assert(!files.some(url => /\\/(renderers|adapters|controller|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
+      files.length = 0;
+      const { createKeyboard } = await import("keyviz/controller");
+      const keyboard = createKeyboard(input);
       assert.equal(keyboard.getSnapshot().revision, 0);
       keyboard.select(["key"]);
+      assert.deepEqual(keyboard.getSnapshot().scene, compileScene(selected));
       assert.equal(keyboard.exportScene().elements[0].selected, false);
+      assert(files.some(url => url.endsWith("/controller/index.js")));
+      assert(!files.some(url => /\\/(renderers|adapters|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
       await assert.rejects(import("keyviz/controller/attached-views"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       await assert.rejects(import("keyviz/controller/disposal"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       await assert.rejects(import("keyviz/controls/options"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
@@ -182,14 +188,14 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
       "core.mts",
       "ES2022",
       `
-      import { compileScene, reduceState, type KeyboardState, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
+      import { compileScene, createState, reduceState, type KeyboardState, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
       import { fitViewport, type Viewport, type ViewportControls } from "keyviz/geometry";
       export const inspectViewport = (controls: ViewportControls): Viewport => controls.getViewport();
       import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
       export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();
       export { createKeyboard };
       export const fit = (scene: Scene) => fitViewport(scene.bounds, { width: 260, height: 160 });
-      export { compileScene };
+      export { compileScene, createState };
       export function checkStateOwnership(keyboard: Keyboard, state: KeyboardState) {
         // @ts-expect-error The shared snapshot has no transient view state.
         void keyboard.getSnapshot().state.highlights;
@@ -448,44 +454,46 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
       const { SvgRenderer } = (await import(
         svgEntry
       )) as typeof import("../../src/renderers/svg.js");
-      const { createState, compileScene } = (await import(
+      const { createState, reduceState, compileScene } = (await import(
         coreEntry
       )) as typeof import("../../src/core/index.js");
-      const renderer = new SvgRenderer();
-      renderer.mount(
-        document.querySelector<HTMLElement>("#svg")!,
-        compileScene(
-          createState({
-            layout: {
-              schemaVersion: 1,
-              id: "pair",
-              name: "Pair",
-              units: "u",
-              defaultLayout: "main",
-              layouts: [
+      const host = createState({
+        layout: {
+          schemaVersion: 1,
+          id: "pair",
+          name: "Pair",
+          units: "u",
+          defaultLayout: "main",
+          layouts: [
+            {
+              id: "main",
+              elements: [
                 {
-                  id: "main",
-                  elements: [
-                    {
-                      id: "left",
-                      kind: "key",
-                      pose: { x: 0, y: 0 },
-                      shape: { type: "rect", w: 1, h: 1 },
-                    },
-                    {
-                      id: "right",
-                      kind: "key",
-                      pose: { x: 1, y: 0 },
-                      shape: { type: "rect", w: 1, h: 1 },
-                    },
-                  ],
+                  id: "left",
+                  kind: "key",
+                  pose: { x: 0, y: 0 },
+                  shape: { type: "rect", w: 1, h: 1 },
+                },
+                {
+                  id: "right",
+                  kind: "key",
+                  pose: { x: 1, y: 0 },
+                  shape: { type: "rect", w: 1, h: 1 },
                 },
               ],
             },
-          }),
-        ),
+          ],
+        },
+      });
+      const renderer = new SvgRenderer();
+      renderer.mount(
+        document.querySelector<HTMLElement>("#svg")!,
+        compileScene(host),
         { interactive: true },
       );
+      // A host-owned transition is sufficient to update the mounted view.
+      const selected = reduceState(host, { type: "select", ids: ["left"] });
+      renderer.update(compileScene(selected));
       renderer.cropTo({ minX: 0.5, minY: 0, maxX: 1, maxY: 1 });
       const viewport = renderer.getViewport();
       return {
@@ -501,12 +509,20 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
       maxY: 1,
     });
     await expect(page.locator("#svg").getByRole("button")).toHaveCount(1);
+    await expect(page.locator('#svg [data-key-id="left"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(page.locator('#svg [data-key-id="right"]')).toBeHidden();
     expect(responses.get(imports["keyviz/renderers/svg"]!)).toBe(
       "text/javascript",
     );
-    expect(responses.has(css)).toBe(false);
-    expect(responses.has(controlsCss)).toBe(false);
+    expect(responses.get(imports["keyviz/core"]!)).toBe("text/javascript");
+    expect(
+      [...responses.keys()].filter((path) =>
+        /\/(adapters|controller|controls|viewer)\/|\.css$/.test(path),
+      ),
+    ).toEqual([]);
     expect(errors).toEqual([]);
     for (const path of [
       "/package.json",

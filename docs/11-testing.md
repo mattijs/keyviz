@@ -164,6 +164,11 @@ the public browser build. Include Canvas display and explicit output at M6.
   produce zero controller notifications. A successful visible change emits
   exactly once. Repeat with a view-local highlight and a shared color mode
   change; changing highlights alone must not advance the revision.
+  [The controller unit test](../tests/unit/controller.test.ts) compares the full
+  shared scene and state at every step against the host path; the
+  [controlled state example](m3d.md#review-in-expo) also verifies mounted
+  paint, independent highlight toggles, error recovery and reset at
+  375 and 1280 CSS px in Expo and standalone.
 
 ## Compact input checks
 
@@ -367,8 +372,11 @@ stylesheet and verifies synchronized updates, scoped styles, distinct local
 highlights, native focus locality and disposal. The packed check also hides
 and restores real HTML hit targets, crops a mounted SVG without renderer CSS,
 and typechecks the immutable viewport API from `keyviz/geometry`.
-Core and controller load no DOM modules, importing the viewer loads no
-backend or CSS, and each renderer is independent of the controls.
+The SVG host runs `createState`, `reduceState` and `compileScene` without
+requesting the controller, viewer, controls, adapters or CSS. A bare Node
+consumer also compares host and managed selection through the installed
+subpaths. Core and controller load no DOM modules, importing the viewer loads
+no backend or CSS, and each renderer is independent of the controls.
 
 - Start with the [M0a Chromium smoke test](19-development.md). For renderer
   coverage use Chromium, Firefox and WebKit Playwright projects and document
@@ -415,6 +423,10 @@ on pull requests. Include Firefox and WebKit in the existing broader matrix.
 At E7 compare documented capabilities with the inventory so missing routes
 cannot silently reduce coverage. Test optional integrations when included.
 These checks supplement the lower-level geometry, API and renderer tests.
+The [P3.5 review](m3d.md#renderer-review-in-expo-p35) measures mounted SVG and
+HTML at 375 and 1280 CSS px, tests local scrolling and inert regions, and
+can capture inspection screenshots without creating baselines. Actual
+200% browser zoom is a separate manual check.
 
 ## Catalog consumer integration (M3–M7)
 

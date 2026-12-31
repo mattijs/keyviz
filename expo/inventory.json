@@ -16,6 +16,15 @@
   ],
   "pages": [
     {
+      "id": "plain-html-embed",
+      "title": "Embed a keyboard in plain HTML",
+      "topic": "integrations",
+      "route": "integrations/plain-html/",
+      "requirements": ["R03", "R08", "R10", "R17"],
+      "sources": ["index.html", "example.js"],
+      "testId": "plain-html-embed"
+    },
+    {
       "id": "compact",
       "title": "Expand a compact layout",
       "topic": "layouts",
@@ -61,8 +70,17 @@
       "testId": "renderer-keyboard"
     },
     {
+      "id": "renderer-review",
+      "title": "Review three keyboards in SVG and HTML",
+      "topic": "renderers",
+      "route": "renderers/review/",
+      "requirements": ["R03", "R04", "R08", "R16", "R17"],
+      "sources": ["index.html", "example.js", "review.css", "zoom65.json", "prophet.json", "sonsei.json", "sonsei-keymap.json", "QMK-GPL-2.0.txt", "VIA-GPL-3.0.txt", "Bazecor-GPL-3.0.txt"],
+      "testId": "renderer-review"
+    },
+    {
       "id": "appearance-themes",
-      "title": "Theme a keyboard",
+      "title": "Theme studio: edit and inspect a keyboard palette",
       "topic": "appearance",
       "route": "appearance/themes/",
       "requirements": ["R16", "R17"],
@@ -95,6 +113,15 @@
       "requirements": ["R16", "R17", "R19"],
       "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
       "testId": "highlights"
+    },
+    {
+      "id": "controlled",
+      "title": "Compare host-owned and managed state",
+      "topic": "interaction",
+      "route": "interaction/controlled/",
+      "requirements": ["R16", "R17", "R19", "R20"],
+      "sources": ["index.html", "example.js", "layout.json", "keymap.json"],
+      "testId": "controlled"
     }
   ]
 }

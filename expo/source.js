@@ -18,8 +18,9 @@ async function start() {
   const names = [
     "example.js",
     ...sources.filter((name) => name !== "example.js"),
-    "example.css",
   ];
+  if (document.querySelector('link[href="../../example.css"]:not([data-expo-shell])'))
+    names.push("example.css");
   const contentsByFile = await Promise.allSettled(
     names.map((name) => {
       if (name === "index.html") return contents("example.html");

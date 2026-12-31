@@ -70,9 +70,15 @@ export async function stageExamples(files, pages, read) {
     if (!original.includes("<body>") || !original.includes("</body>"))
       throw new Error("Missing example body in " + route);
     files.set(route + "example.html", original);
+    const withShellStyle = original.includes('href="../../example.css"')
+      ? original
+      : original.replace(
+          "</head>",
+          '<link rel="stylesheet" href="../../example.css" data-expo-shell>\n</head>',
+        );
     files.set(
       route + "index.html",
-      original
+      withShellStyle
         .replace(
           "<body>",
           '<body><header><a href="../../">← Keyviz Expo</a><a href="#source">View source ↓</a></header>',

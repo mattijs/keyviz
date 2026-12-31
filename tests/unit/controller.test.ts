@@ -1,9 +1,16 @@
 import { expect, test } from "vitest";
+import expected from "../../docs/examples/expectations.json" with { type: "json" };
 import layout from "../../docs/examples/layout.json" with { type: "json" };
 import keymap from "../../docs/examples/keymap.json" with { type: "json" };
 import { parseKeymap, parseNative } from "../../src/adapters/index.js";
-import { createKeyboard } from "../../src/controller/index.js";
-import { themes } from "../../src/core/index.js";
+import { createKeyboard, type Snapshot } from "../../src/controller/index.js";
+import {
+  compileScene,
+  createState,
+  reduceState,
+  themes,
+  type Action,
+} from "../../src/core/index.js";
 
 function pair() {
   const physical = parseNative(layout);
@@ -18,6 +25,128 @@ const failure = (code: string, path: string) =>
     code,
     diagnostics: [expect.objectContaining({ path })],
   });
+
+test("F34 matches every host and managed shared transition without changing historical snapshots", () => {
+  const input = pair();
+  let host = createState(input);
+  const keyboard = createKeyboard(input);
+  const notices: Snapshot[] = [];
+  const unsubscribe = keyboard.subscribe((next) => {
+    expect(next).toBe(keyboard.getSnapshot());
+    notices.push(next);
+  });
+  const history: { host: typeof host; managed: Snapshot; copy: Snapshot }[] =
+    [];
+
+  function check(
+    view: number,
+    selected: string[],
+    revision: number,
+    name = "Navigation",
+    mode: "light" | "dark" = "light",
+  ) {
+    const managed = keyboard.getSnapshot();
+    const { layer, spacebar, ids, legends } = expected.views[view]!;
+    expect(managed.state).toEqual({
+      layout: "demo",
+      choices: { spacebar },
+      layer,
+      selected,
+    });
+    expect(managed.state).toEqual({
+      layout: host.state.layout,
+      choices: host.state.choices,
+      layer: host.state.layer,
+      selected: host.state.selected,
+    });
+    expect(managed.layers).toEqual([
+      { id: "base", name: "Base" },
+      { id: "nav", name },
+    ]);
+    expect(managed.layers).toEqual(
+      host.keymap?.layers.map(({ id, name }) => ({ id, name })),
+    );
+    expect(managed.appearance).toEqual(host.appearance);
+    // Full scene equality includes actions, accessible names, selection, paint and diagnostics.
+    expect(managed.scene).toEqual(compileScene(host));
+    expect(managed.scene.elements.map((element) => element.id)).toEqual(ids);
+    expect(
+      managed.scene.elements.map((element) =>
+        element.legends.map(({ text }) => text),
+      ),
+    ).toEqual(legends);
+    expect(
+      managed.scene.elements
+        .filter((element) => element.selected)
+        .map((element) => element.id),
+    ).toEqual(selected);
+    expect(managed.scene.diagnostics).toEqual([]);
+    expect(managed.scene.background).toBe(expected.scene.background[mode]);
+    if (mode === "light")
+      expect(managed.scene.elements[0]!.paint).toEqual(expected.scene.k1Paint);
+    expect(managed.revision).toBe(revision);
+    expect(notices).toHaveLength(revision);
+    if (revision) expect(notices.at(-1)).toBe(managed);
+    history.push({ host, managed, copy: structuredClone(managed) });
+  }
+
+  function change(action: Action, command: () => void) {
+    const previous = host;
+    host = reduceState(host, action);
+    expect(host).not.toBe(previous);
+    command();
+  }
+
+  check(0, [], 0);
+  const ids = ["k1", "space"];
+  change({ type: "select", ids }, () => keyboard.select(ids));
+  check(0, ids, 1);
+  change({ type: "setChoice", option: "spacebar", choice: "split" }, () =>
+    keyboard.setChoice("spacebar", "split"),
+  );
+  check(1, ["k1"], 2);
+  change({ type: "setLayer", layer: "nav" }, () => keyboard.setLayer("nav"));
+  check(2, ["k1"], 3);
+
+  const map = structuredClone(input.keymap);
+  map.layers[1]!.name = "Movement";
+  change({ type: "replaceKeymap", map }, () => keyboard.replaceKeymap(map));
+  check(2, ["k1"], 4, "Movement");
+  map.layers[1]!.name = "Caller edit";
+  map.layers[1]!.bindings[0]!.tap = "Caller edit";
+  expect(host.keymap?.layers[1]?.bindings[0]?.tap).toBe("Home");
+  check(2, ["k1"], 4, "Movement");
+
+  const before = keyboard.getSnapshot();
+  expect(() =>
+    reduceState(host, { type: "setLayer", layer: "missing" }),
+  ).toThrow(failure("UNKNOWN_LAYER", "/layer"));
+  expect(() => keyboard.setLayer("missing")).toThrow(
+    failure("UNKNOWN_LAYER", "/layer"),
+  );
+  expect(keyboard.getSnapshot()).toBe(before);
+  check(2, ["k1"], 4, "Movement");
+  expect(reduceState(host, { type: "setLayer", layer: "nav" })).toBe(host);
+  keyboard.setLayer("nav");
+  expect(keyboard.getSnapshot()).toBe(before);
+  check(2, ["k1"], 4, "Movement");
+
+  change(
+    { type: "configure", patch: { appearance: { colorMode: "dark" } } },
+    () => keyboard.setColorMode("dark"),
+  );
+  check(2, ["k1"], 5, "Movement", "dark");
+  expect(keyboard.getSnapshot().appearance.resolvedColorMode).toBe("dark");
+  for (const entry of history) {
+    expect(entry.managed).toEqual(entry.copy);
+    expect(compileScene(entry.host)).toEqual(entry.copy.scene);
+    expect(entry.host.keymap?.layers.map(({ name }) => name)).toEqual(
+      entry.copy.layers.map(({ name }) => name),
+    );
+  }
+  unsubscribe();
+  keyboard.dispose();
+});
 
 test("createKeyboard exposes immutable ordered metadata, labels and historical snapshots", () => {
   const input = pair();
