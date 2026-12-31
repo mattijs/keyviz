@@ -46,8 +46,7 @@ async function start() {
     SVG: [{ id: "enter", label: "Enter binding (SVG)", style: "shortcut", query: { tap: "Enter" } }],
     HTML: [{ id: "space", label: "Physical spacebar (HTML)", style: "secondary", keys: ["space"] }],
   };
-  const restoreHighlights = [];
-
+  const resetViews = [];
 
   for (const [name, renderer] of [["SVG", new SvgRenderer()], ["HTML", new HtmlRenderer()]]) {
     const view = attach(keyboard, renderer, document.querySelector(`#${name.toLowerCase()}-view`), {
@@ -66,8 +65,17 @@ async function start() {
       toggle.setAttribute("aria-pressed", String(enabled));
     };
     toggle.addEventListener("click", () => mark(toggle.getAttribute("aria-pressed") !== "true"), { signal });
-    restoreHighlights.push(() => mark(true));
+    resetViews.push(() => mark(true));
     mark(true);
+    if (name === "SVG") {
+      const hold = form.querySelector("#svg-hold");
+      const setHold = (enabled) => {
+        view.setPressed(enabled ? ["k1"] : []);
+        hold.setAttribute("aria-pressed", String(enabled));
+      };
+      hold.addEventListener("click", () => setHold(hold.getAttribute("aria-pressed") !== "true"), { signal });
+      resetViews.push(() => setHold(false));
+    }
   }
 
   const initial = keyboard.getSnapshot();
@@ -107,7 +115,7 @@ async function start() {
     keyboard.replaceKeymap(keymap);
     keyboard.setLayer(firstLayer);
     keyboard.select([]);
-    restoreHighlights.forEach((restore) => restore());
+    resetViews.forEach((reset) => reset());
     activations = 0;
     activation.textContent = "No activation yet.";
   });

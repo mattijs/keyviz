@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Theme a keyboard · Keyviz Expo</title>
+  <title>Theme studio · Keyviz Expo</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../example.css">
   <link rel="stylesheet" href="../../lib/html.css">
@@ -12,6 +12,10 @@
     .keyboard { width: 100%; height: clamp(210px, 32vw, 350px); border-radius: .5rem; overflow: hidden; }
     details { margin-block: 1rem; }
     form > .actions { margin-block: .75rem; }
+    #live-colors { margin-block: 1rem; }
+    #palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem 1rem; padding: 0; list-style: none; }
+    #palette li { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; overflow-wrap: anywhere; }
+    #palette .swatch { border: 1px solid #536276; border-radius: .2rem; flex: 0 0 1rem; height: 1rem; }
   </style>
   <script type="importmap">
     { "imports": {
@@ -27,7 +31,7 @@
 <body>
   <main>
     <p class="kicker">Appearance</p>
-    <h1>Theme a keyboard</h1>
+    <h1>Theme studio: edit and inspect a keyboard palette</h1>
     <p>Start with a light keyboard on Base. Switch to Dark and compare the flat keys, round knob and continuous outline of the tilted Enter. Look for Ctrl and Backspace at both widths; the fitted labels stay in their original slots.</p>
     <form id="controls" aria-label="Appearance configuration">
       <div class="actions pickers">
@@ -44,14 +48,33 @@
         <button type="button" id="both-dark" disabled>Both dark</button>
         <button type="button" id="reset" disabled>Reset</button>
       </div>
+      <div class="actions">
+        <div>
+          <label for="accent-fill">Accent fill (active palette)</label>
+          <input id="accent-fill" type="text" size="10" placeholder="#RRGGBB" spellcheck="false" disabled>
+        </div>
+        <button type="button" id="apply-accent" disabled>Apply accent fill</button>
+        <a href="#live-colors">Inspect live colors</a>
+      </div>
+      <p>Set the first key role to Accent to preview a new fill in both main views. Accent edits and presets replace the JSON draft.</p>
       <details>
         <summary>Edit the complete theme JSON</summary>
         <label for="theme-json">Theme JSON</label>
         <textarea id="theme-json" rows="12" spellcheck="false" disabled></textarea>
         <div class="actions">
           <button type="button" id="apply" disabled>Apply theme</button>
+          <button type="button" id="restore-applied" disabled>Restore applied JSON</button>
           <button type="button" id="invalid" disabled>Try incomplete dark palette</button>
         </div>
+      </details>
+      <div class="actions">
+        <button type="button" id="copy-theme" disabled>Copy applied theme JSON</button>
+        <p id="theme-copy-status" role="status"></p>
+      </div>
+      <details id="applied-theme">
+        <summary>View applied theme</summary>
+        <label for="applied-json">Applied theme JSON</label>
+        <textarea id="applied-json" rows="8" readonly disabled></textarea>
       </details>
     </form>
     <p id="error" role="alert"></p>
@@ -64,13 +87,18 @@
         <h2 id="html-title">HTML</h2><div id="html-view" class="keyboard"></div>
       </section>
     </div>
+    <section id="live-colors" class="panel" aria-labelledby="palette-title">
+      <h2 id="palette-title">Live colors</h2>
+      <p>These are the active palette tokens for the main views. Which role appears on a key depends on the layout and any role overrides.</p>
+      <ul id="palette" role="list" aria-label="Live palette"></ul>
+    </section>
     <section class="panel" aria-labelledby="comparison-title">
       <h2 id="comparison-title">Independent keyboard</h2>
       <p id="comparison-status" role="status">Loading…</p>
       <div id="comparison-view" class="keyboard"></div>
     </section>
     <p>Activate a key with Enter or Space. Both main views show selection. The focus ring and held edge appear only on the board you are using. A keyboard mode change only affects the main pair; Both light and Both dark change both keyboards while keeping their palettes and layers separate.</p>
-    <p>Choose Lagoon or edit a color without changing the theme ID. The key’s role override still applies to the new palette. Try the incomplete dark palette while in Light: expect <code>INVALID_APPEARANCE</code> and no layer or theme change. Apply valid JSON again or use Reset to recover.</p>
+    <p>Choose Lagoon or edit a color without changing the theme ID. The key’s role override still applies to the new palette. Try the incomplete dark palette while in Light: expect <code>INVALID_APPEARANCE</code> and no layer or theme change. Copy and Restore applied JSON use the last accepted theme, not a rejected draft. Reset restores the starting example.</p>
     <p>This is ordinary host UI using <code>createKeyboard</code>, <code>attach</code>, <code>configure</code>, and the appearance setters. Reset restores palettes, modes, layers and selections. This example sets explicit modes: it does not observe the system preference.</p>
     <nav class="actions" aria-label="Related resources">
       <a href="../../#topics">Topic index</a>

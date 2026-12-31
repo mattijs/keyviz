@@ -63,11 +63,13 @@ the built core before a renderer is available. Keep browser code in Expo.
 - [x] **E2 · M2** — Show geometry, pivots, bounds, picking and scene inspection.
       Compare numeric output against the paired expectations.
       Add viewport math, binding matches and pure state replay (R18–R20).
-- [ ] **E3 · M3** — Add the minimal plain HTML embed, SVG/HTML rendering,
-      resize, layers, themes, external state, events and disposal.
-      Cover viewer, standalone and host controls. Complete the layer-switching
-      walkthrough and E3 showcases. Exercise the [new examples](17-expo.md#additional-example-checks)
-      for overview/detail, shortcut highlighting and external state.
+- [x] **E3 · M3** — The [plain HTML embed](17-expo.md#copy-a-plain-html-embed)
+      runs on a blank local page and demonstrates host events, named layouts
+      and disposal/remount. The [theme studio](17-expo.md#worked-appearance-example)
+      inspects and edits live palettes, copies validated JSON and recovers
+      from rejected drafts. The [E3 audit](m3d.md#e3-expo-completion) covers
+      SVG/HTML, resize, layers, local host press, mixed controls, independent
+      views, external state and the synthetic Sonsei explorer.
 - [ ] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
       Compare QMK ISO with a native union and show boards at a common scale.
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,

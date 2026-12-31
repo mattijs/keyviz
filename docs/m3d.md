@@ -170,4 +170,50 @@ assessment.
 - [x] Independent measurements and actual 200% browser zoom walkthrough.
 - [ ] Maintainer review of separate backend baselines. No approval of baselines is implied by checks.
 
-The E3 minimal embed and theme studio and the C1 catalog are not part of P3.5.
+## E3 Expo completion
+
+The final E3 assignment adds examples and browser coverage only. It does
+not change package exports, dependencies, renderer behavior, fixtures or
+baselines. Start the [Expo preview](../expo/README.md#local-preview) and try
+these actions at 375 and 1280 CSS px, both directly and using **View source →
+Open example on its own**.
+
+| Route and E3 coverage | Action and expected result |
+| --- | --- |
+| [`/integrations/plain-html/`](17-expo.md#copy-a-plain-html-embed) — minimal embed, host event, physical layout, lifecycle | Release Space on Esc: one keyboard activation and selection. Switch from Two keys to Single key: Esc and Tab are gone; Enter starts unselected. Click Enter for one pointer activation. Dispose twice, then Reset and mount twice: one live SVG returns, with no stale selection or handlers. Copy the exact two source files to a blank local HTTP root with the built `lib/`, without the Expo shell or its styles. Block `lib/svg.js`, check the diagnostic, restore it and reload. |
+| [`/appearance/themes/`](17-expo.md#worked-appearance-example) — theme studio and host appearance | Set the first key role to Accent, apply `#71388D` in Light, and compare live swatches and both painted first keys. The independent keyboard does not change. Switch modes and back. Try invalid JSON, an invalid color and the incomplete inactive palette. They leave the last valid drawing, theme and layer intact. Copy applied JSON while the draft is invalid, restore the draft or reset the entire example. |
+| [`/keymaps/layer-switching/`](17-expo.md#worked-example-and-acceptance-test) — synchronized layers, local input and external pressed state | Toggle **Hold first key in SVG**: only its edge thickens, with no activation, selection or revision change. Then use native Space and Escape; replace and restore the map; check that invalid targets roll back. Reset twice to clear the host hold and exercise the original walkthrough again. |
+| [`/renderers/keyboard/`](m3a.md#review-in-expo) and [`/controls/shared-keyboard/`](m3c.md#review-in-expo) — SVG/HTML, resize, mixed controls and subscriptions | Compare shape hits and local resizing; verify paired selection and logical layer or spacebar changes. Switch layers from viewer, standalone and host controls; repeat a choice for no additional revision. Test system mode and an external theme change. |
+| [`/views/overview-detail/`, `/interaction/highlights/`](m3v.md#review-in-expo) and [`/interaction/controlled/`](#review-in-expo) — independent camera and paint, external state | Frame one view independently, keep physical highlights across layer changes and remove stale binding matches. Replay the host/managed actions, rejection and reset with matching state. |
+| [`/renderers/review/`](#renderer-review-in-expo-p35) — synthetic Sonsei explorer and independent boards | Select k56 and switch 0 → 1. Both backends retain selection and report the raw token **1056 → 1116**. The example and inputs are unchanged; the full P3.5 walkthrough still applies. |
+
+The [browser suite](../tests/browser/expo.spec.ts) uses a separate local
+HTTP origin for the copied embed. That server has only the files copied from
+the clipboard and the built ESM, so no Expo asset can satisfy a hidden
+runtime dependency. The theme check pastes the copied JSON back into the
+editor and applies it, and forces a clipboard denial to exercise manual copy.
+Appearance and embed checks assert both shell and standalone variants at each
+width. The index walkthrough also checks all 12 ready routes, their sources
+and local-only requests.
+
+```sh
+npm run test:browser -- --reporter=line
+npx playwright test tests/browser/expo.spec.ts tests/browser/renderer-review.spec.ts --browser=all --grep 'plain-html/ works|appearance/themes/ works|synchronized layer switching also works|P3.5' --reporter=line
+npm run lint && npm run typecheck && npm test && npm run check:privacy && npm run test:fixtures
+```
+
+The full local Chromium run passed 104 checks, including the isolated copy,
+clipboard denial, interrupted asset loads and all ready routes. Another 54
+checks passed across Chromium, Firefox and WebKit for the embed, theme
+studio, layer walkthrough and complete P3.5 review. The native clipboard
+checks ran in Chromium. Lint, typecheck, 310 unit tests, privacy, fixture
+verification and five catalog regression checks also passed.
+
+The minimal embed uses SVG and inline native data; SVG/HTML synchronization is
+covered on the separate renderer and layer pages. The theme studio edits
+one accent fill directly and accepts the entire theme in its JSON editor.
+It inspects palette tokens rather than per-key paint resolution, and does
+not persist themes. Clipboard writing depends on browser permission;
+manual copy works without it. This is not physical-device, screen-reader
+or visual baseline approval. C1 and the E7 inventory reconciliation remain
+separate.

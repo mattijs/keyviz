@@ -16,6 +16,15 @@
   ],
   "pages": [
     {
+      "id": "plain-html-embed",
+      "title": "Embed a keyboard in plain HTML",
+      "topic": "integrations",
+      "route": "integrations/plain-html/",
+      "requirements": ["R03", "R08", "R10", "R17"],
+      "sources": ["index.html", "example.js"],
+      "testId": "plain-html-embed"
+    },
+    {
       "id": "compact",
       "title": "Expand a compact layout",
       "topic": "layouts",
@@ -71,7 +80,7 @@
     },
     {
       "id": "appearance-themes",
-      "title": "Theme a keyboard",
+      "title": "Theme studio: edit and inspect a keyboard palette",
       "topic": "appearance",
       "route": "appearance/themes/",
       "requirements": ["R16", "R17"],

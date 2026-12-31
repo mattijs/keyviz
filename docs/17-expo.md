@@ -13,6 +13,8 @@ view-local highlight groups. The [controlled state example](m3d.md#review-in-exp
 replays the same transitions through a host store and the optional controller.
 The [renderer review](m3d.md#renderer-review-in-expo-p35) compares three
 boards in SVG and HTML and includes the synthetic Sonsei layer explorer.
+E3 also includes the [plain HTML embed](#copy-a-plain-html-embed) and the
+[theme studio](#worked-appearance-example).
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -112,7 +114,7 @@ example without duplicating its implementation.
 | --- | --- | --- |
 | [Keymap explorer](m3d.md#renderer-review-in-expo-p35) | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The separate [catalog plan](14-catalog-example.md#sonsei-layer-preview) uses readable legends | E3 |
 | [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
-| Theme studio | Edit a palette, inspect the live colors, copy theme JSON and reset | E3 |
+| [Theme studio](#worked-appearance-example) | Edit a palette, inspect live swatches, copy the applied theme JSON and recover from a rejected draft | E3 |
 | Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
 | Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
@@ -127,6 +129,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 
 | Route | Requirements and stage | Action and result |
 | --- | --- | --- |
+| [`/integrations/plain-html/`](#copy-a-plain-html-embed) | R03/R08/R10/R17 · E3 | Copy just the HTML and JavaScript with the local build modules. Read the host activation, switch named layouts, dispose twice and remount with a clean keyboard. |
 | `/renderers/keyboard/` | R03/R17 · P3.1–2 | In both SVG and HTML, click the rotated Enter lip (`k2`); its notch and the corners outside the knob miss. The status names the backend and counts once per click or keyboard activation. Both views select the same key without moving focus. Navigation changes Enter to End and Split reveals Delete. Resize, reset and open the standalone source. |
 | [`/renderers/review/`](m3d.md#renderer-review-in-expo-p35) | R03/R04/R08/R16/R17 · P3.5 | Compare Zoom65's knob and gap, Prophet's inert blockers and Sonsei's overlapping thumbs. Switch light/dark, scroll locally and compare selection with focus. Select Sonsei k56 and switch layer 0 → 1 while retaining selection and changing both labels from 1056 to 1116. |
 | `/layouts/scene-inspector/` | R02/R16/R18–R20 · E2 | Follow the [M2 review steps](m2.md#review-in-expo) for numeric geometry, split-space projections, group precedence and host state |
@@ -134,13 +137,35 @@ inventory. Stage real code for every step and preserve reset behavior.
 | [`/interaction/highlights/`](m3v.md#review-in-expo) | R19 · P3.7 | Use the checkbox matrix to compare physical and binding highlights in SVG and HTML. Change to Navigation to remove Enter matches without changing the checkboxes. Switch palettes and modes to update the swatches while selection and focus remain distinct. Output comparisons are deferred to E6. |
 | [`/interaction/controlled/`](m3d.md#review-in-expo) | R16/R17/R19/R20 · P3.8 | Replay F34 with host-owned and managed SVG diagrams. Compare labels, selected IDs and errors. A rejection, repeated layer and view-local highlight yield no new revision; dark mode changes both diagrams. |
 | `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
-| `/appearance/themes/` | R16/R17 · P3.4 | [Edit a complete theme](#worked-appearance-example), reject an incomplete inactive palette, and apply a page-wide mode without synchronizing layers or palettes |
+| `/appearance/themes/` | R16/R17 · P3.4, E3 | [Inspect live colors and edit a complete theme](#worked-appearance-example). Reject an incomplete inactive palette, copy the last applied theme, restore the draft, and apply a page-wide mode without synchronizing layers or palettes. |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported
 adapter exists. The E3 renderer review uses raw Sonsei tokens; readable
 catalog legends and catalog integration are separate work. Keep editor
 workflows out of the 0.1 inventory.
+
+## Copy a plain HTML embed
+
+**Route** `/integrations/plain-html/` · **Requirements** R03, R08, R10, R17 · **Stage** E3.
+The [standalone HTML](../expo/pages/integrations/plain-html/index.html) and
+[module](../expo/pages/integrations/plain-html/example.js) use only
+`keyviz/core` and `keyviz/renderers/svg`. There is no stylesheet, fetched
+fixture, controller or viewer. The module supplies two small native layouts
+and the host owns the state. Use the Expo source panel to copy `index.html`
+and `example.js` into `demo/embed/` under a new local HTTP root. Put the
+staged `expo/public/lib/` at that root as `lib/` (keep its relative module
+chunks and notices). Open `/demo/embed/index.html`. The import map points
+at `../../lib/`; adjust it if you choose a different folder depth. Do not
+copy `source.js`, `example.css`, the Expo index or the inventory.
+
+| Action | Expected result |
+| --- | --- |
+| Open the route, the standalone page or your copied page | Two keys, **Esc** and **Tab**, appear without selection. The copied page has no Expo header or source panel. |
+| Focus **Esc** and hold Space, then release | No activation until release. Esc becomes selected and the host reports `Activation 1 · row · esc · keyboard`. |
+| Use **Physical layout** to choose **Single key** | Enter replaces the row, with no selection. The picker keeps focus. Click Enter for `Activation 2 · single · enter · pointer`. Named layouts are not logical layers. |
+| Press **Dispose keyboard** twice, then **Reset and mount** twice | The SVG and its key controls disappear on dispose. Reset restores one SVG, the two starting keys and no selection. The next activation counts once. |
+| Temporarily make `lib/svg.js` unavailable | The page asks you to check the module and `lib/` paths. Restore the asset and reload. |
 
 ## Worked example and acceptance test
 
@@ -154,11 +179,12 @@ It starts on Base using the [paired layout](examples/layout.json),
 | --- | --- |
 | Open the route directly | Base shows Q/Ctrl. SVG marks Enter in blue; only HTML marks the spacebar in amber |
 | Toggle **SVG highlight** and **HTML highlight** separately | Only the targeted view changes. The shared revision stays at zero |
+| Toggle **Hold first key in SVG** on and off | The host calls `setPressed` on the SVG attachment. The first SVG key gets a held edge, not selection. HTML, the shared revision and the activation count do not change. |
 | Hover k1 and Tab to k1 in each view. Hold and release Space | The edge thickens on hover and thickens further on hold only in that view. Only the focused key has a ring. Nothing is shared until release, which selects k1 in both and reports one activation |
 | Choose Navigation | Both legends and accessible names change to Home; the select keeps focus. The SVG Enter mark disappears; the HTML physical mark stays |
 | Choose Change Home to Top | Both views show and announce Top. Selection persists and the edit button keeps focus |
 | Try invalid target, then Restore original map | `UNKNOWN_TARGET` does not alter the Top snapshot or revision; restoring changes both views back to Home |
-| Focus a key and press Escape; reset twice and try again | Escape clears selection without moving focus. Reset restores Base and both marks with no activation; the next activation counts once |
+| Focus a key and press Escape; turn on the host hold, reset twice and try again | Escape clears selection without moving focus. Reset restores Base and both marks, clears the host hold and reports no activation; the next activation counts once. |
 
 Check the staged route and standalone source at desktop and phone widths.
 For the mixed integration, see the [M3c walkthrough](m3c.md#review-in-expo).
@@ -166,7 +192,7 @@ The split example remains available in [the renderer walkthrough](m3a.md#review-
 
 ## Worked appearance example
 
-**Route** `/appearance/themes/` · **Requirements** R16, R17 · **Stage** P3.4.
+**Route** `/appearance/themes/` · **Requirements** R16, R17 · **Stage** P3.4, E3.
 The [standalone source](../expo/pages/appearance/themes/index.html) uses two
 controllers: a synchronized SVG/HTML pair and an independent SVG keyboard.
 The page owns its controls and explicit mode changes; no library toolbar or
@@ -177,8 +203,10 @@ as the layer example, with both space keys initially active.
 | --- | --- |
 | Open at 1280 and 375 CSS px, then switch **Keyboard mode** to Dark and back to Light | Rectangles and the round knob stay flat, and the tilted ISO Enter keeps its continuous edge. Ctrl and Backspace stay fitted and centered in their existing slots in both modes and views. |
 | Focus the first key and press Space | Both views show selection; only the initiating key shows the focus ring. The independent keyboard stays unselected. |
-| Set **First key role** to Accent, choose **Use Lagoon**, then edit `light.roles.accent.fill` without changing `id` and apply | Both first keys use the edited swatch without losing selection. The second keyboard's palette stays as it was. |
+| Set **First key role** to Accent and choose **Use Lagoon**. Enter `#71388D` in **Accent fill (active palette)** and apply | In Light, both first keys and the live Accent fill swatch turn purple without losing selection. The independent keyboard stays unchanged. In Dark, live colors and the edit field read the separate dark palette. |
+| Edit `light.roles.accent.fill` in the full JSON without changing `id`, then apply; next try invalid JSON or an invalid accent color | A valid edit updates both views. Invalid edits leave the applied swatches and drawings unchanged. **Restore applied JSON** reloads the last accepted theme in the editor without resetting the views. |
 | In Light try **Try incomplete dark palette** | `INVALID_APPEARANCE` at `/appearance/theme/dark/roles/encoder`; neither the theme nor the attempted layer change applies. **Apply theme** with valid JSON clears the error. |
+| With a rejected draft, choose **Copy applied theme JSON** | The clipboard gets the complete last applied theme with both palettes, not the draft or page settings. If clipboard access is blocked, the read-only applied JSON opens with its text selected for manual copy. |
 | Change **Keyboard mode**, then **Both light** or **Both dark** | Only the explicit two-keyboard command changes the comparison mode. Distinct themes, layers and selections survive it. |
 | Press **Reset** twice, then activate a key again | The pair returns to Default, Light, Base; the comparison returns to Lagoon, Dark, Navigation. Both clear selection and the next action selects normally. |
 

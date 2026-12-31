@@ -24,6 +24,11 @@ Open [Keyviz Expo](http://127.0.0.1:8001/). Activate **Browse topics**, enter
 `Keymaps` and expect one matching topic. **Clear** restores all 13 and returns
 focus to the search field. Try a word that has no matches, then clear again.
 
+- [Embed a keyboard in plain HTML](http://127.0.0.1:8001/integrations/plain-html/)
+  uses only a native data object, core and the SVG renderer. Read a host
+  activation, switch between two physical layouts and dispose/remount. Copy
+  the two source files to a blank local HTTP root with the built modules;
+  follow the [copy walkthrough](../docs/17-expo.md#copy-a-plain-html-embed).
 - [Compact authoring](http://127.0.0.1:8001/layouts/compact/) expands four keys.
   Change the space width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`.
   Restore 6.25, expand again and inspect the circular encoder.
@@ -44,18 +49,20 @@ focus to the search field. Try a word that has no matches, then clear again.
   and copying the standalone example with its stylesheet.
 - [Switch layers in synchronized views](http://127.0.0.1:8001/keymaps/layer-switching/)
   uses `createKeyboard` and `attach`. Toggle either view's highlight without
-  changing the shared revision. Hover, hold Space and check the focus ring
-  in each view; only selection is shared on release. Switch to Navigation
+  changing the shared revision. Toggle **Hold first key in SVG** to set a
+  local hold from the host without activating or selecting the key. Hover,
+  hold Space and check the focus ring in each view; only selection is
+  shared on release. Switch to Navigation
   to drop the Enter highlight but keep the physical one. Change Home to Top
   and try the invalid target. Both views keep
   Top on rejection, then show Home on restore. Try Escape from a focused key
   and reset twice. See the [expected actions](../docs/17-expo.md#worked-example-and-acceptance-test).
-- [Theme a keyboard](http://127.0.0.1:8001/appearance/themes/)
+- [Theme studio](http://127.0.0.1:8001/appearance/themes/)
   compares flat SVG and HTML keyboards in Light and Dark. Set the first key
-  role to Accent, apply a palette edit and try the incomplete dark palette while
-  in Light. The last valid theme and layer survive. Try Both dark to update
-  a separate keyboard's mode without changing its theme or layer. See the
-  [appearance walkthrough](../docs/17-expo.md#worked-appearance-example).
+  role to Accent, change the active accent fill and inspect the live swatches.
+  Try the incomplete dark palette while in Light: the last valid theme and
+  layer survive. Copy the applied theme JSON, restore the draft or reset.
+  See the [appearance walkthrough](../docs/17-expo.md#worked-appearance-example).
 - [Share a keyboard across controls](http://127.0.0.1:8001/controls/shared-keyboard/)
   mixes viewer, standalone and host UI. Pick Navigation, repeat it for zero
   extra revisions, and try the amber sidebar select, map replacement and

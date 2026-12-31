@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed a keyboard in plain HTML</title>
+  <link rel="icon" href="data:,">
+  <style>
+    main { font-family: system-ui, sans-serif; }
+    #keyboard { width: 100%; max-width: 22rem; height: 10rem; margin-block: 1rem; }
+    #error { overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid #1243ad; outline-offset: 3px; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Embed a keyboard in plain HTML</h1>
+    <p>Start with Esc and Tab. Activate a key to select it and see one event in the host page. Choose Single key to switch to a layout with just Enter.</p>
+    <p>Copy this HTML and <code>example.js</code> into a folder two levels below a blank site's root. Put the staged <code>lib/</code> folder at the root and serve over HTTP. No Expo styles, script or framework are needed.</p>
+    <p><label for="layout">Physical layout</label> <select id="layout" disabled></select></p>
+    <p>
+      <button type="button" id="dispose" disabled>Dispose keyboard</button>
+      <button type="button" id="reset" disabled>Reset and mount</button>
+    </p>
+    <div id="keyboard"></div>
+    <p id="event" role="status">Loading the keyboard…</p>
+    <p id="error" role="alert"></p>
+    <p><code>createState</code> owns the starting data, <code>reduceState</code> applies host actions, and <code>SvgRenderer</code> draws the result. Dispose removes the drawing and its listeners; Reset and mount starts with a fresh event count.</p>
+    <p><a href="https://github.com/mattijs/keyviz/blob/main/docs/08-api.md#renderer-interface">Renderer and lifecycle contract</a></p>
+  </main>
+  <script type="module">
+    import("./example.js").catch((error) => {
+      document.querySelector("#event").textContent = "Keyboard unavailable.";
+      document.querySelector("#error").textContent = `Check example.js and the local lib/ paths, then reload. ${error.message}`;
+    });
+  </script>
+</body>
+</html>
