@@ -213,7 +213,7 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 - [x] P3.5 Side-by-side development harness with one keyboard controller per pair;
       keyboard navigation, pointer interaction, resize, multi-instance tests.
       See the [renderer review walkthrough and evidence](m3d.md#renderer-review-in-expo-p35).
-      Independent zoom review and visual baseline approval remain open.
+      Independent zoom review complete; maintainer approved separate SVG and HTML visual references.
 - [x] P3.6 Ship opt-in layer, theme and color mode controls, standalone
       mounts, viewer composition and system mode bridge. Use public APIs.
 - [x] P3.7 Integrate per-view controls and themed groups with both DOM

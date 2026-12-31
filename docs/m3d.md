@@ -168,7 +168,7 @@ assessment.
   Chromium checks, 310 unit tests and 5 catalog checks passed; lint, types,
   build, privacy and fixture verification passed.
 - [x] Independent measurements and actual 200% browser zoom walkthrough.
-- [ ] Maintainer review of separate backend baselines. No approval of baselines is implied by checks.
+- [x] Maintainer approved both the SVG and HTML visual references at `f0ac72a` as separate baselines. No golden images were committed.
 
 ## E3 Expo completion
 
