@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urljoin, urlsplit
 
 from build import SITE, build
+from previews import named_sonsei_map
 
 
 class Links(HTMLParser):
@@ -43,41 +44,64 @@ class CatalogTests(unittest.TestCase):
         self.output = self.site / "public"
         shutil.copyfile(SITE / "boards.json", self.data_path)
         shutil.copyfile(SITE / "style.css", self.site / "style.css")
+        for directory in ("js", "embed"):
+            shutil.copytree(SITE / directory, self.site / directory)
         self.data = json.loads(self.data_path.read_text(encoding="utf-8"))
 
     def write_data(self):
         self.data_path.write_text(json.dumps(self.data), encoding="utf-8")
 
-    def test_build_writes_only_the_index_profiles_and_styles(self):
+    def test_build_preserves_local_navigation_and_stages_reviewed_inputs_and_notices(self):
         self.assertEqual(build(self.site), 8)
         expected = {
             "index.html", "style.css", "boards/zoom65.html", "boards/hmkb75.html",
             "boards/jules.html", "boards/prophet.html", "boards/fjell.html",
             "boards/klippe-t.html", "boards/salvation.html", "boards/sonsei.html",
         }
-        self.assertEqual(
-            {path.relative_to(self.output).as_posix() for path in self.output.rglob("*") if path.is_file()},
-            expected,
-        )
+        expected |= {
+            "layouts/index.html", "layouts/zoom65-standard.html", "layouts/prophet-wkl.html",
+            "layouts/dygma-sonsei.html", "embed.html", "embed-example.html", "js/preview.js",
+        }
+        files = {path.relative_to(self.output).as_posix() for path in self.output.rglob("*") if path.is_file()}
+        self.assertEqual({name for name in files if not name.startswith(("assets/", "lib/"))}, expected)
+        self.assertEqual({name for name in files if name.startswith("assets/")}, {
+            "assets/layouts/zoom65-standard.json", "assets/layouts/prophet-wkl.json",
+            "assets/layouts/dygma-sonsei.json", "assets/keymaps/sonsei-example.json",
+            "assets/keymaps/sonsei-raw.json", "assets/notices/index.html",
+            "assets/notices/QMK-GPL-2.0.txt", "assets/notices/VIA-GPL-3.0.txt",
+            "assets/notices/Bazecor-GPL-3.0.txt",
+        })
+        self.assertLessEqual({"lib/LICENSE", "lib/AJV-LICENSE", "lib/svg.js", "lib/html.js", "lib/viewer.js",
+                              "lib/core.js", "lib/adapters.js", "lib/html.css", "lib/controls.css"}, files)
+        fixtures = SITE.parent / "tests/fixtures/keyboards"
+        for output, source in {
+            "layouts/zoom65-standard.json": "zoom65/native-knob.json",
+            "layouts/prophet-wkl.json": "prophet/native-wkl-reference.json",
+            **{f"notices/{name}.txt": f"LICENSES/{name}.txt" for name in (
+                "QMK-GPL-2.0", "VIA-GPL-3.0", "Bazecor-GPL-3.0",
+            )},
+        }.items():
+            self.assertEqual((self.output / "assets" / output).read_bytes(),
+                             (fixtures / source).read_bytes())
 
         parsed = {}
         for path in self.output.rglob("*.html"):
             links = Links()
             links.feed(path.read_text(encoding="utf-8"))
             parsed[path.relative_to(self.output).as_posix()] = links
-            self.assertFalse(links.scripts, path)
+            if path.name in ("index.html", "hmkb75.html", "jules.html", "fjell.html", "klippe-t.html", "salvation.html"):
+                self.assertFalse(links.scripts, path)
         self.assertEqual({name for name in parsed["index.html"].anchors if name.startswith("boards/")},
                          {name for name in expected if name.startswith("boards/")})
         for path, links in parsed.items():
-            self.assertEqual(len(links.styles), 1)
-            for link in links.anchors | links.styles:
+            for link in links.anchors | links.styles | {script["src"] for script in links.scripts if "src" in script}:
                 resolved = urlsplit(urljoin(f"https://catalog.invalid/{path}", link))
                 if resolved.netloc != "catalog.invalid":
                     self.assertIn(link, links.anchors)
                     self.assertEqual(resolved.scheme, "https")
                     continue
                 target = resolved.path.lstrip("/")
-                self.assertIn(target, expected, (path, link))
+                self.assertIn(target, files, (path, link))
                 if resolved.fragment:
                     self.assertIn(resolved.fragment, parsed[target].ids, (path, link))
 
@@ -88,7 +112,7 @@ class CatalogTests(unittest.TestCase):
                 output = (self.output / "boards" / f'{profile["id"]}.html').read_text(encoding="utf-8")
                 for content in [*profile["spec"].values(), *profile["confirm"], profile["introDraft"],
                                 profile["uniqueDraft"], "Owner-provided details", "Draft specifications",
-                                "Draft for a future diagram", "Diagram pending", "Palette study · Approximate colors"]:
+                                "Palette study · Approximate colors"]:
                     self.assertIn(escape(content), output)
                 for source in profile["sourceIds"]:
                     self.assertIn(f'href="{escape(self.data["sources"][source]["url"])}"', output)
@@ -98,7 +122,56 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("LAYOUT_65_ansi_blocker</code> · 67 switch records", jules)
         sonsei = (self.output / "boards/sonsei.html").read_text(encoding="utf-8")
         self.assertIn("Ownership confirmed", sonsei)
-        self.assertIn("Planned read-only layer preview", sonsei)
+        self.assertIn("Example layers · Approximate thumb shapes", sonsei)
+        self.assertIn("Diagram pending", hmkb)
+        self.assertIn("Diagram pending", jules)
+
+    def test_named_sonsei_map_joins_addresses_and_keeps_all_raw_bindings(self):
+        build(self.site)
+        fixtures = SITE.parent / "tests/fixtures/keyboards/sonsei"
+        raw_bytes = (fixtures / "native-keymap-synthetic.json").read_bytes()
+        self.assertEqual((self.output / "assets/keymaps/sonsei-raw.json").read_bytes(), raw_bytes)
+        self.assertEqual((self.output / "assets/layouts/dygma-sonsei.json").read_bytes(),
+                         (fixtures / "native-approximate.json").read_bytes())
+        raw = json.loads(raw_bytes)
+        layout = json.loads((fixtures / "native-approximate.json").read_bytes())
+        preview = next(p["layerPreview"] for p in self.data["profiles"] if p["id"] == "sonsei")
+        staged = json.loads((self.output / "assets/keymaps/sonsei-example.json").read_bytes())
+        self.assertEqual([layer["name"] for layer in staged["layers"]], [
+            "0 · Base", "1 · Navigation", "2 · Numbers", "3 · Symbols", "4 · Function keys",
+            "5 · Media", "6 · Editing", "7 · Windows", "8 · Browser", "9 · Code",
+        ])
+        by_address = {element["address"]["index"]: element["id"] for element in layout["layouts"][0]["elements"]}
+        self.assertEqual(set(by_address), set(range(60)) - {52, 53, 54, 55})
+        for layer, original in zip(staged["layers"], raw["layers"], strict=True):
+            self.assertEqual(layer["id"], original["id"])
+            self.assertEqual(len(layer["bindings"]), 56)
+            for binding, source in zip(layer["bindings"], original["bindings"], strict=True):
+                self.assertEqual({k: v for k, v in binding.items() if k != "legends"}, source)
+                element = by_address[source["target"]["index"]]
+                label = preview["layers"][layer["id"]]["labels"].get(element, preview["layers"]["0"]["labels"][element])
+                self.assertEqual(binding["legends"], [{"anchor": "center", "text": label}])
+        raw["layers"][1]["bindings"].reverse()
+        reordered = named_sonsei_map(layout, raw, preview)["layers"][1]["bindings"]
+        thumb = next(binding for binding in reordered if binding["target"]["index"] == 56)
+        self.assertEqual(thumb["raw"], "1116")
+        self.assertEqual(thumb["legends"], [{"anchor": "center", "text": "Esc"}])
+
+    def test_named_sonsei_map_rejects_mismatched_or_repeated_position_targets(self):
+        fixtures = SITE.parent / "tests/fixtures/keyboards/sonsei"
+        raw = json.loads((fixtures / "native-keymap-synthetic.json").read_bytes())
+        layout = json.loads((fixtures / "native-approximate.json").read_bytes())
+        preview = next(p["layerPreview"] for p in self.data["profiles"] if p["id"] == "sonsei")
+        first, second = raw["layers"][0]["bindings"][:2]
+        first["target"]["layout"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "position target"):
+            named_sonsei_map(layout, raw, preview)
+        first["target"] = second["target"]
+        with self.assertRaisesRegex(ValueError, "unique"):
+            named_sonsei_map(layout, raw, preview)
+        raw["layers"][9]["id"] = "8"
+        with self.assertRaisesRegex(ValueError, "layer IDs"):
+            named_sonsei_map(layout, raw, preview)
 
     def test_escapes_edited_profile_text(self):
         label = 'A <script>alert("draft")</script> & B'
@@ -112,7 +185,13 @@ class CatalogTests(unittest.TestCase):
     def test_rejects_bad_content_and_preserves_a_previous_build(self):
         build(self.site)
         old_index = (self.output / "index.html").read_bytes()
+        old_map = (self.output / "assets/keymaps/sonsei-example.json").read_bytes()
+        sonsei = next(i for i, profile in enumerate(self.data["profiles"]) if profile["id"] == "sonsei")
         for keys, value, message in [
+            (("profiles", sonsei, "layerPreview", "layers", "0", "labels"), {"k56": "Enter"}, "Base labels"),
+            (("profiles", sonsei, "layerPreview", "layers", "1", "labels"), {"k52": "Unknown"}, "unknown key"),
+            (("profiles", sonsei, "layerPreview", "layers"), {"0": {"name": "Base", "labels": {}}}, "layer IDs"),
+            (("profiles", sonsei, "layerPreview", "layers", "1", "labels"), {"k56": " "}, "nonempty"),
             (("profiles", 0, "id"), "../escape", "board ID"),
             (("profiles", 1, "id"), "zoom65", "Duplicate board ID"),
             (("profiles", 0, "geometry", "input"), "tests/fixtures/../bad.json", "without traversal"),
@@ -136,6 +215,7 @@ class CatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     build(self.site)
                 self.assertEqual((self.output / "index.html").read_bytes(), old_index)
+                self.assertEqual((self.output / "assets/keymaps/sonsei-example.json").read_bytes(), old_map)
                 self.assertFalse(list(self.site.glob(".stage-*")))
                 record[keys[-1]] = previous
 

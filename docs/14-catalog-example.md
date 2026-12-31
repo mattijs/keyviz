@@ -1,8 +1,9 @@
 # 14 — Personal keyboard catalog example
 
-**C0** · The eight editorial pages use draft content and labeled palette
-samples. Interactive diagrams begin at C1. The sections below specify the
-full catalog through C5.
+**C1** · The eight editorial pages keep draft content and labeled palette
+studies. Zoom65, Prophet and Sonsei have native live previews and separate
+reference pages. The other layouts remain pending. See the [C1 review
+walkthrough](c1.md); the sections below also specify later catalog stages.
 The catalog lives in the repository-root [`site/`](../site/README.md) directory.
 See the [editable build profiles](../site/boards.json) and
 [board research and layout acquisition notes](examples/catalog/README.md).
@@ -210,9 +211,11 @@ and physical fixture unchanged.
    fails to load at runtime, leave the article readable, hide the picker and
    show “Example layers unavailable” without exposing fixture numbers.
 
-Keep the [Expo explorer](17-expo.md#showcases) and the reference case on
-the original numeric map. The catalog styling and sample labels live in
-`site/` only.
+Keep the [Expo explorer](17-expo.md#showcases) and the separate
+`/layouts/dygma-sonsei.html` reference case on the original numeric map.
+The styling and readable labels belong only to the build preview. If the
+named map fails, the build preview uses geometry without legends; it does
+not load the numeric map as a fallback.
 
 ## Integration examples and review
 
@@ -297,7 +300,7 @@ behavior and clean up views and object URLs.
 | Stage | When | Deliverable / evidence |
 | --- | --- | --- |
 | C0 | M0–M1 | Flag draft build facts for owner review, acquire/review additional Eon75/WT65-F layout definitions and provenance, prepare the existing `site/` directory/content schema, static editorial pages with labeled placeholders. |
-| C1 | M3 | Index + first native-layout build pages (Zoom65, Prophet, Sonsei; selected native examples), SVG and HTML integrations using public APIs, small embed recipe. Verify responsive geometry and keyboard focus. Use placeholders where native representations are not ready. |
+| C1 | M3 | Eight build profiles, three live native previews with separate reference pages, and a standalone SVG recipe. Zoom65 illustrates the symbolic knob, Prophet shows only the native WKL geometry, and Sonsei uses ten named sample layers in SVG or HTML. Other cases remain pending. See the [review steps](c1.md). |
 | C2 | M4 | Catalog pages for Eon75, WT65-F and conventional 60% builds using QMK and a format reference section. Label Klippe T as a native ISO example with a composite Enter until VIA at C3. Keep HMKB and Jules pending until their reference imports are verified. Exercise independent viewers. |
 | C3 | M5 | Add remaining VIA/Vial option examples, ISO composite geometry, Planck/Lily58/MacroPad reference pages, knob and WKL cases. Verify source-specific limitations, no misleading variants. |
 | C4 | M6 | Add raster view, generate actual Keyviz static PNG/SVG thumbnails, exports page and comparison of same geometry across differently themed builds. |

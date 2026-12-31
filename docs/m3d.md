@@ -60,8 +60,7 @@ Reproduce the focused checks with:
 
 ```sh
 npm test -- tests/unit/controller.test.ts tests/unit/keyboard-state.test.ts
-npm run stage:expo
-npx playwright test tests/browser/expo.spec.ts tests/browser/renderer-package.spec.ts --grep 'interaction/controlled/|Expo links all staged ready routes|packed viewer'
+npm run test:browser -- tests/browser/expo.spec.ts tests/browser/renderer-package.spec.ts --grep 'interaction/controlled/|Expo links all staged ready routes|packed viewer'
 ```
 
 These P3.8 checks are not physical-device or screen-reader review.
@@ -140,8 +139,7 @@ shape, so the test reads its rectangle geometry instead. Neither finding
 required a renderer or fixture change. No screenshot goldens were made.
 
 ```sh
-npm run stage:expo
-npx playwright test tests/browser/expo.spec.ts --grep 'Expo links all staged ready routes'
+npm run test:browser -- tests/browser/expo.spec.ts --grep 'Expo links all staged ready routes'
 KEYVIZ_REVIEW_SCREENSHOTS=1 npx playwright test tests/browser/renderer-review.spec.ts --browser=all
 ```
 

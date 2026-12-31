@@ -112,7 +112,7 @@ def check_layer_preview(preview, path):
         require(isinstance(layer["labels"], dict), f"{layer_path}/labels", "Expected label assignments.")
         for key, label in layer["labels"].items():
             pattern(key, r"k[0-9]+", f"{layer_path}/labels/{key}", "Use a key ID.")
-            require(isinstance(label, str), f"{layer_path}/labels/{key}", "Expected a string label.")
+            text(label, f"{layer_path}/labels/{key}")
 
 
 def check_geometry(profile, path, root, cases, staged_sources):

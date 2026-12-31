@@ -310,8 +310,7 @@ suite on Chromium; to check this focused regression on installed Chromium,
 Firefox and WebKit builds, run:
 
 ```sh
-npm run stage:expo
-npx playwright test --browser=all tests/browser/svg-legends.spec.ts
+npm run test:browser -- --browser=all tests/browser/svg-legends.spec.ts
 ```
 
 P3.3 covers the DOM-free [controller contract](../tests/unit/controller.test.ts)
@@ -430,17 +429,18 @@ can capture inspection screenshots without creating baselines. Actual
 
 ## Catalog consumer integration (M3–M7)
 
-Use the planned [personal keyboard catalog](14-catalog-example.md) to test
-local package consumption on realistic static pages, distinct from the
-technical playground and geometry fixture tests. Cover all eight fixture
-cases and the owner's sample builds, including multi-instance comparisons,
-local JSON source loading, generated thumbnail assets, accessible deep links,
-and independent SVG/PNG output. Run a local static server; block external
-network requests, assert page navigation and no broken imports, check common
-mobile/desktop viewports and a no-JS editorial fallback. Test an independent
-plain-HTML embed consuming only built ESM/CSS. See the catalog plan for its
-page-level acceptance criteria. Treat vendor reference drawings as source
-checks, not renderer screenshot goldens.
+Use the [personal keyboard catalog](14-catalog-example.md) to test local
+package consumption on realistic static pages, distinct from the playground
+and geometry fixture tests. C1 covers the first three live native previews,
+all eight editorial profiles, reference navigation and a standalone embed.
+The [catalog staging checks](../site/test_build.py) compare every named Sonsei
+binding with the original, reject bad layer or position data and check local
+links and notices. The [catalog browser suite](../tests/browser/catalog.spec.ts)
+blocks external traffic and checks desktop keyboard use, phone-width touch,
+no-JS navigation, failure and recovery, and an exact standalone copy. Both
+suites are part of the standard checks. See the [review walkthrough](c1.md)
+for commands and remaining hands-on checks. Do not treat reference drawings
+as renderer screenshot goldens.
 
 ### Sonsei catalog check
 
@@ -448,13 +448,15 @@ At C1 open `/boards/sonsei.html` in each DOM backend. Select the inner
 right thumb (`k56`) and use the dropdown by keyboard to switch from
 **0 · Base** to **1 · Navigation**. Check that Enter becomes Esc on that key
 and J becomes a left arrow on `k31`, including accessible names. Keep the
-thumb selected, focus on the picker and all 56 hit regions fixed. Switch site color mode
-and confirm the active layer and selection survive. Return to Base by
-pointer and check the original labels. Repeat with touch at phone width.
-Block the sample map and check the [fallback](14-catalog-example.md#preparing-the-example-layers).
+thumb selected, focus on the picker and all 56 hit regions fixed. Switch
+color mode and renderer and confirm the active layer and selection survive.
+Return to Base and check the original labels. Repeat with touch at phone
+width. Block the named map and check the [fallback](14-catalog-example.md#preparing-the-example-layers).
 
-Keep the raw fixture check independent. The underlying action on `k56`
-still carries `1056` then `1116`. Only the catalog supplies readable legends.
+Check the numeric map independently in both the catalog reference case and
+[Expo’s renderer review](m3d.md#renderer-review-in-expo-p35): `k56` still
+reads `1056` then `1116`. Only the Sonsei build preview supplies readable
+legends.
 
 ## Accessibility
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two-key SVG embed</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">
+    { "imports": { "keyviz/core": "./lib/core.js", "keyviz/renderers/svg": "./lib/svg.js" } }
+  </script>
+</head>
+<body>
+  <h1>Two-key SVG embed</h1>
+  <p>Activate either key to inspect it.</p>
+  <div id="keyboard" style="width: min(100%, 18rem); aspect-ratio: 2 / 1"></div>
+  <p id="selection" role="status">The drawing needs JavaScript and the local lib/ folder.</p>
+  <script type="module">
+    import { compileScene, createState, reduceState } from "keyviz/core";
+    import { SvgRenderer } from "keyviz/renderers/svg";
+
+    const elements = ["Esc", "Tab"].map((label, x) => ({
+      id: label.toLowerCase(), kind: "key", pose: { x, y: 0 },
+      shape: { type: "rect", w: 1, h: 1 },
+      legends: [{ text: label, anchor: "center" }],
+    }));
+    let state = createState({ layout: {
+      schemaVersion: 1, id: "embed", name: "Two-key embed", units: "u",
+      defaultLayout: "row", layouts: [{ id: "row", elements }],
+    } });
+    const view = new SvgRenderer();
+    const status = document.querySelector("#selection");
+    view.mount(document.querySelector("#keyboard"), compileScene(state), {
+      interactive: true,
+      onEvent({ type, elementId }) {
+        if (type !== "activate") return;
+        state = reduceState(state, { type: "select", ids: [elementId] });
+        view.update(compileScene(state));
+        status.textContent = `Selected: ${elements.find(({ id }) => id === elementId).legends[0].text}`;
+      },
+    });
+    status.textContent = "Selected: none";
+    window.addEventListener("pagehide", (event) => {
+      if (!event.persisted) view.dispose();
+    });
+  </script>
+</body>
+</html>

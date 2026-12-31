@@ -221,10 +221,11 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 - [x] P3.8 Use `keyviz/controller` as a thin wrapper over the pure core.
       Compare controlled and managed results in F34 and check packed subpath
       isolation. See the [controlled state walkthrough](m3d.md#review-in-expo).
-- [ ] C1 Build the static catalog structure in `site/` and first owned-board pages using
-      public SVG and HTML imports. Add standalone embed and layout navigation.
-      Include the [Sonsei layer preview](14-catalog-example.md#sonsei-layer-preview)
-      and pass its [catalog check](11-testing.md#sonsei-catalog-check).
+- [x] C1 Build the first Zoom65, Prophet and Sonsei previews in `site/` with
+      public SVG and HTML imports, standalone embed and layout navigation.
+      Keep the [named Sonsei preview](14-catalog-example.md#sonsei-layer-preview)
+      separate from the numeric reference and pass the [catalog checks](11-testing.md#sonsei-catalog-check).
+      See the [C1 walkthrough](c1.md) for technical evidence and maintainer checks.
 - Gate: two actual code paths, same fixture geometry within tolerance and layer/
   selection sync, full keyboard access, no one-backend leak into scene.
   Pass C01–C06, F28–F32, F34 and the first visual review.
