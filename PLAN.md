@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · M3d including M3s — controlled state and renderer review
+**Current checkpoint** · C1 — first interactive catalog pages
 
-**Status** · [M3d](https://github.com/mattijs/keyviz/pull/9) approved. [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · C1 in progress. [M3d](https://github.com/mattijs/keyviz/pull/9) approved and merged at `ee4f69b`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52996573879). [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · C1 after M3d approval and merge, on a separate branch and PR.
+**Next checkpoint** · M4 after C1 approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -28,7 +28,7 @@ milestone checklists. E means Expo and C means catalog.
 | M3c | M3b, M3c | Can built-in and external controls share configuration and selection while keeping interaction local? | Approved |
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Approved |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Approved |
-| C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Pending |
+| C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | In progress |
 | M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
 | M5 | P5.1–5, E5, C3 | Are embedded VIA/Vial rows, choices, blockers and encoders correct? | Pending |
 | M6 | P6.0–5, E6, C4 | Do real PNG and SVG files pass checks outside the viewer? Review the Node trial. | Pending |
@@ -290,6 +290,14 @@ Branch `m3d-renderer-review` · Astra coordinates; Sol (high) implements one ass
 - [x] E3 · `268b434` · Independent shell and standalone checks at 375/1280: `/integrations/plain-html/` switched layouts, disposed and remounted twice with one event; `/appearance/themes/` rejected invalid color without replacing applied JSON and reset; `/keymaps/layer-switching/` changed only SVG paint on host hold.
 - **Independent review** · [PR #9](https://github.com/mattijs/keyviz/pull/9), M3s `89d8abe`, P3.5 `b91d50c`, E3 `268b434`. Clean Node 24.24 offline install, privacy, lint, types, 310 unit tests, build, fixtures, five site tests, 104 Chromium and 54 focused Chromium/Firefox/WebKit checks passed. [CI passed](https://github.com/mattijs/keyviz/actions/runs/52944601210). Clipboard automation Chromium only; no physical phone or screen reader. See [walkthrough](docs/m3d.md) for limitations and review steps.
 - [x] Maintainer approved M3d at `f0ac72a`, including the SVG and HTML visual references as separate baselines. No golden images added. C1 follows in a separate PR.
+
+## C1 handoff
+
+Branch `c1-catalog-previews` from `ee4f69b`. Astra coordinates; Sol (high) implements C1 only.
+
+- [ ] C1 assigned · Public local modules, first Zoom65, Prophet and Sonsei previews, layout navigation and standalone embed. Preserve draft labels, source notices and raw fixture truth.
+- [ ] Independent review · Sonsei ten layers, keyboard, touch, modes, fallback and unchanged raw Expo example; check the three board pages and embed, responsive layout and clean builds.
+- [ ] Maintainer review · [C1 walkthrough](docs/18-review-checkpoints.md#sonsei-acceptance-walkthrough). Stop before merge and M4.
 
 ## Handoff template
 
