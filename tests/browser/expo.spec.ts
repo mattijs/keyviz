@@ -179,7 +179,9 @@ async function checkCompact(page: Page) {
 async function checkQmkImport(page: Page) {
   const picker = page.getByLabel("Physical layout", { exact: true });
   const requested = page.getByLabel("Default layout name or alias");
-  const input = page.getByLabel("QMK JSON");
+  const input = page.getByRole("textbox", { name: "Layout JSON", exact: true });
+  const format = page.getByLabel("Import format");
+  const warnings = page.locator("#warnings");
   const summary = page.locator("#summary");
   const grid = "LAYOUT_ortho_4x12";
   const mit = "LAYOUT_planck_1x2uC";
@@ -189,9 +191,13 @@ async function checkQmkImport(page: Page) {
   );
   const neighbor = page.locator('#keyboard [data-key-id="m7-5"]');
   const error = page.getByRole("alert");
-  const submit = page.getByRole("button", { name: "Import QMK" });
+  const submit = page.getByRole("button", { name: "Import layout" });
   await expect(picker).toHaveValue(mit);
+  await expect(format).toHaveValue("qmk");
   await expect(requested).toHaveValue("LAYOUT_planck_mit");
+  await expect(warnings.locator("summary")).toHaveText("16 import warnings");
+  await warnings.locator("summary").click();
+  await expect(warnings).toContainText("UNSUPPORTED_QMK_METADATA at /encoder");
   await expect(summary).toHaveText(
     `Planck · ${mit} · 47 keys · Widest key: 2u`,
   );
@@ -220,9 +226,10 @@ async function checkQmkImport(page: Page) {
   await expect(keys).toHaveCount(48);
 
   await requested.fill("");
+  await format.selectOption("auto");
   await submit.click();
   await expect(error).toBeEmpty();
-  await expect(page.locator("#warnings")).toContainText(
+  await expect(warnings).toContainText(
     `DEFAULT_LAYOUT at /layouts. Using first declared layout "${grid}"`,
   );
 
@@ -234,13 +241,50 @@ async function checkQmkImport(page: Page) {
     "INVALID_SHAPE at /layouts/LAYOUT_ortho_4x12/layout/0/w",
   );
   await expect(keys).toHaveCount(48);
+
+  await page.getByRole("button", { name: "Try ambiguous JSON" }).click();
+  await expect(format).toHaveValue("auto");
+  await expect(error).toContainText("AMBIGUOUS_FORMAT at /format");
+  await expect(error).toContainText("Choose a format from native, qmk.");
+  await expect(picker).toHaveValue(grid);
+  await expect(keys).toHaveCount(48);
+  await format.selectOption("qmk");
+  await submit.click();
+  await expect(error).toBeEmpty();
+  await expect(picker).toHaveValue("LAYOUT_sample");
+  await expect(keys).toHaveCount(1);
+  await expect(warnings.locator("summary")).toHaveText("3 import warnings");
+
+  await page.getByRole("button", { name: "Try native JSON" }).click();
+  await expect(format).toHaveValue("auto");
+  await expect(error).toBeEmpty();
+  await expect(picker).toHaveValue("main");
+  await expect(summary).toHaveText(
+    "Native sample · main · 2 keys · Widest key: 1u",
+  );
+  await expect(keys).toHaveCount(2);
+  await expect(keys.first().getByText("Esc", { exact: true })).toBeVisible();
+  await expect(warnings).toBeHidden();
+  const native = await input.inputValue();
+  await input.fill('[["Esc"]]');
+  await submit.click();
+  await expect(error).toContainText("Standalone KLE rows");
+  await expect(keys).toHaveCount(2);
+  await input.fill(native);
+  await format.selectOption("native");
+  await submit.click();
+  await expect(error).toBeEmpty();
+  await expect(keys).toHaveCount(2);
+
   for (let i = 0; i < 2; i++) {
     await page.getByRole("button", { name: "Reset", exact: true }).click();
     await expect(input).toHaveValue(original);
+    await expect(format).toHaveValue("qmk");
     await expect(picker).toHaveValue(mit);
     await expect(keys).toHaveCount(47);
     await expect(error).toBeEmpty();
-    await expect(page.locator("#warnings")).toBeHidden();
+    await expect(warnings.locator("summary")).toHaveText("16 import warnings");
+    await expect(warnings).not.toHaveAttribute("open");
     await expect(page.locator("#keyboard svg")).toHaveCount(1);
   }
   await picker.selectOption(grid);

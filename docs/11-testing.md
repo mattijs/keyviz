@@ -216,8 +216,12 @@ exercise pinned named Planck variants, Lily58 thumbs, unresolved placeholder
 geometry, literal labels, API provenance, an off-center rotation, and a
 repeated matrix address with working position binding. Negative cases assert
 source paths and check limits, frozen data, accessors, prototype-like names
-and malformed geometry. The [Expo walkthrough](m4.md#review-in-expo) checks
-Planck's 47/48-key change, rejection and recovery in a built consumer.
+and malformed geometry. The [registry tests](../tests/unit/layout-adapters.test.ts)
+check native by default, explicit QMK opt-in, candidate order, source paths,
+metadata warnings and rejection without a partial document. They assert that
+`match` does not outrank `possible`. The [Expo walkthrough](m4.md#review-in-expo)
+checks Planck's 47/48-key change, native auto-detection, ambiguity and invalid
+input recovery in a built consumer.
 
 Add separate VIA v2, VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
 gap, a translated pivot, unknown option and unsupported rotated choices.
@@ -378,7 +382,10 @@ plain HTML page mounts a viewer and standalone selector with the optional
 stylesheet and verifies synchronized updates, scoped styles, distinct local
 highlights, native focus locality and disposal. The packed check also hides
 and restores real HTML hit targets, crops a mounted SVG without renderer CSS,
-and typechecks the immutable viewport API from `keyviz/geometry`.
+and typechecks the immutable viewport API from `keyviz/geometry`. The same
+packed check runs and typechecks `keyviz/adapters` and the explicit QMK subpath
+without DOM types. It checks that importing the registry does not load QMK or
+compact and importing the QMK subpath does not change the default registry.
 The SVG host runs `createState`, `reduceState` and `compileScene` without
 requesting the controller, viewer, controls, adapters or CSS. A bare Node
 consumer also compares host and managed selection through the installed

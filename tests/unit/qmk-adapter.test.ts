@@ -158,7 +158,28 @@ test.each([
 test("qmkAdapter resolves Planck aliases to canonical names and does not infer legends from matrix", () => {
   const options = { defaultLayout: "LAYOUT_planck_mit" };
   const { value, diagnostics } = imported(planck, options);
-  expect(diagnostics).toEqual([]);
+  expect(
+    diagnostics.map(({ code, severity, path }) => [code, severity, path]),
+  ).toEqual(
+    [
+      "board",
+      "bootloader",
+      "community_layouts",
+      "diode_direction",
+      "dip_switch",
+      "encoder",
+      "features",
+      "maintainer",
+      "manufacturer",
+      "matrix_pins",
+      "processor",
+      "rgb_matrix",
+      "rgblight",
+      "url",
+      "usb",
+      "ws2812",
+    ].map((field) => ["UNSUPPORTED_QMK_METADATA", "warning", `/${field}`]),
+  );
   expect(value.id).toBe("Planck");
   expect(value.defaultLayout).toBe("LAYOUT_planck_1x2uC");
   expect(
@@ -186,20 +207,28 @@ test("qmkAdapter resolves Planck aliases to canonical names and does not infer l
   const fallback = imported(planck);
   expect(fallback.value.defaultLayout).toBe("LAYOUT_ortho_4x12");
   expect(fallback.diagnostics).toEqual([
+    ...diagnostics.slice(0, 7),
     expect.objectContaining({
       code: "DEFAULT_LAYOUT",
       path: "/layouts",
       severity: "warning",
       message: expect.stringContaining("LAYOUT_ortho_4x12"),
     }),
+    ...diagnostics.slice(7),
   ]);
 });
 
 test("qmkAdapter leaves Lily58 thumbs and board-level encoder metadata as sourced rectangles", () => {
   const { value, diagnostics } = imported(lily58, { defaultLayout: "LAYOUT" });
-  expect(diagnostics).toEqual([]);
+  expect(diagnostics).toContainEqual(
+    expect.objectContaining({
+      code: "UNSUPPORTED_QMK_METADATA",
+      path: "/split",
+      severity: "warning",
+    }),
+  );
   expect(imported(lily58).value.defaultLayout).toBe("LAYOUT");
-  expect(imported(lily58).diagnostics).toEqual([]);
+  expect(imported(lily58).diagnostics).toEqual(diagnostics);
   const { elements } = selected(value);
   expect(elements).toHaveLength(58);
   expect(elements[53]).toMatchObject({
@@ -218,7 +247,16 @@ test("qmkAdapter leaves Lily58 thumbs and board-level encoder metadata as source
     [zoom65, "LAYOUT_65_ansi_blocker", 14, "m0-14", 67],
     [macropad, "LAYOUT", 0, "m0-2", 13],
   ] as const) {
-    const { elements } = selected(imported(input, { defaultLayout }).value);
+    const importedBoard = imported(input, { defaultLayout });
+    expect(importedBoard.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: "UNSUPPORTED_QMK_METADATA",
+        path: "/encoder",
+        severity: "warning",
+        message: expect.stringContaining("turn"),
+      }),
+    );
+    const { elements } = selected(importedBoard.value);
     expect(elements).toHaveLength(count);
     expect(elements[index]).toMatchObject({
       id,
@@ -619,6 +657,72 @@ test("qmkAdapter rejects unsafe input without evaluating accessors", () => {
     qmkAdapter.detect(Object.defineProperty({}, "layouts", { get: accessor })),
   ).toBe("no");
   expect(reads).toBe(0);
+});
+
+test("qmkAdapter rejects logical layers even with physical layouts at the root or inside an API envelope", () => {
+  const mixed = { ...board(key), layers: [["KC_NO"]] };
+  for (const [input, path] of [
+    [
+      { keyboard: "sample", layout: "LAYOUT_demo", layers: [["KC_NO"]] },
+      "/layers",
+    ],
+    [mixed, "/layers"],
+    [{ layers: [], keyboards: { sample: board(key) } }, "/layers"],
+    [{ keyboards: { "board/~rev": mixed } }, "/keyboards/board~1~0rev/layers"],
+  ] as const) {
+    expect(qmkAdapter.detect(input)).toBe("no");
+    failure(input, path);
+  }
+});
+
+test("qmkAdapter warns once at each ignored metadata field, with escaped source pointers and a bounded count", () => {
+  const source = {
+    "outer~note": "opaque",
+    last_updated: "ignored API timestamp",
+    keyboards: {
+      "board/rev": {
+        ...board(key),
+        "z/style~default": { nested: [1, 2] },
+        encoder: { rotary: [{ pin_a: "A", pin_b: "B" }] },
+      },
+    },
+  };
+  const { value, diagnostics } = imported(deepFreeze(source));
+  expect(
+    diagnostics.map(({ code, severity, path }) => [code, severity, path]),
+  ).toEqual([
+    ["UNSUPPORTED_QMK_METADATA", "warning", "/keyboards/board~1rev/encoder"],
+    [
+      "UNSUPPORTED_QMK_METADATA",
+      "warning",
+      "/keyboards/board~1rev/z~1style~0default",
+    ],
+    ["UNSUPPORTED_QMK_METADATA", "warning", "/outer~0note"],
+  ]);
+  expect(value).not.toHaveProperty("encoder");
+  expect(value).not.toHaveProperty("outer~note");
+  const extra = Object.fromEntries(
+    Array.from({ length: 125 }, (_, i) => [
+      `extra-${String(i).padStart(3, "0")}`,
+      i,
+    ]).reverse(),
+  );
+  const bounded = imported({ ...board(key), ...extra });
+  expect(bounded.diagnostics).toHaveLength(100);
+  expect(bounded.diagnostics[0]?.path).toBe("/extra-000");
+  expect(bounded.diagnostics[99]?.path).toBe("/extra-099");
+});
+
+test("qmkAdapter parses null-prototype input using only named own data fields", () => {
+  const nullRecord = (value: object) =>
+    Object.assign(Object.create(null) as object, value);
+  const data = nullRecord({
+    layouts: nullRecord({
+      toString: nullRecord({ layout: [nullRecord(key)] }),
+    }),
+  });
+  expect(qmkAdapter.detect(data)).toBe("match");
+  expect(imported(data).value.defaultLayout).toBe("toString");
 });
 
 test("qmkAdapter detects only structural resolved or recognizable QMK candidates", () => {

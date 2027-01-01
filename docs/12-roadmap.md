@@ -242,9 +242,10 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       position identities, source order, optional aliases, strict defaults.
       See [P4.2 evidence](m4.md#p42--resolved-qmk-adapter) and the
       [Expo import and named layout example](m4.md#review-in-expo).
-- [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
+- [x] P4.3 Explicit format selection/detection, errors with locations and warnings
       for unsupported metadata. Test native vs QMK and ambiguous candidates.
-      Reject bare KLE rows and unresolved geometry. Never infer missing layouts.
+      Reject bare KLE rows, saved maps and unresolved geometry. Never infer missing
+      layouts. See [P4.3 evidence](m4.md#p43--explicit-format-selection-and-detection).
 - [ ] P4.4 Compare expected geometry, source order and hit points in SVG
       and HTML. Include Planck named variants, Lily58 and synthetic pivots.
 - Gate: cover F01–F07 with applicable native and QMK inputs. Verify that

@@ -15,7 +15,8 @@ The [renderer review](m3d.md#renderer-review-in-expo-p35) compares three
 boards in SVG and HTML and includes the synthetic Sonsei layer explorer.
 E3 also includes the [plain HTML embed](#copy-a-plain-html-embed) and the
 [theme studio](#worked-appearance-example). The [QMK import example](m4.md#review-in-expo)
-starts E4 with a resolved input and a named layout picker (P4.2).
+starts E4 with a resolved input and a named layout picker (P4.2), then shows
+explicit and automatic QMK/native selection and diagnostic recovery (P4.3).
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -139,7 +140,7 @@ inventory. Stage real code for every step and preserve reset behavior.
 | [`/interaction/controlled/`](m3d.md#review-in-expo) | R16/R17/R19/R20 · P3.8 | Replay F34 with host-owned and managed SVG diagrams. Compare labels, selected IDs and errors. A rejection, repeated layer and view-local highlight yield no new revision; dark mode changes both diagrams. |
 | `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
 | `/appearance/themes/` | R16/R17 · P3.4, E3 | [Inspect live colors and edit a complete theme](#worked-appearance-example). Reject an incomplete inactive palette, copy the last applied theme, restore the draft, and apply a page-wide mode without synchronizing layers or palettes. |
-| [`/imports/qmk/`](m4.md#review-in-expo) | R05/R10/R17 · P4.2 | Import pinned Planck with the MIT alias, switch from 47 keys to the 48-key grid, then try an unknown name or zero width. Reset restores the original import. |
+| [`/imports/qmk/`](m4.md#review-in-expo) | R01/R05/R10/R17 · P4.2–3 | Import pinned Planck with the MIT alias and switch from 47 to 48 keys. Inspect warnings, try ambiguous JSON and choose QMK to recover. Auto-detect native JSON, reject bare rows and reset to the original import. |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported

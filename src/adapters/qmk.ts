@@ -9,8 +9,16 @@ import {
 import type { SemanticLimits } from "../model/native-validation.js";
 import type { LayoutDocument } from "../model/types.js";
 import { validateDetachedLayout } from "../model/validate-layout.js";
+import { unsupportedLayoutInput } from "./layout-input.js";
 import type { AdapterOptions, LayoutAdapter } from "./types.js";
 
+const envelopeFields = new Set(["keyboards", "last_updated"]);
+const boardFields = new Set([
+  "keyboard_folder",
+  "keyboard_name",
+  "layout_aliases",
+  "layouts",
+]);
 const keyFields = new Set([
   "x",
   "y",
@@ -101,6 +109,24 @@ function unsupportedFields(
   }
 }
 
+function warnIgnoredMetadata(
+  source: JsonObject,
+  fields: ReadonlySet<string>,
+  path: Path,
+  diagnostics: Diagnostics,
+): void {
+  for (const field of Object.keys(source)) {
+    if (fields.has(field)) continue;
+    diagnostics.warning(
+      "UNSUPPORTED_QMK_METADATA",
+      [...path, field],
+      field === "encoder"
+        ? "Encoder metadata was ignored. Use a native encoder element to show a knob shape or turn address."
+        : "This metadata was not imported. Only resolved physical layout data and supported identity fields are used.",
+    );
+  }
+}
+
 function nonemptyString(
   value: unknown,
   path: Path,
@@ -134,7 +160,7 @@ function namedLayouts(
   for (const id of names) {
     const layoutPath = [...path, id];
     const source = record(layouts[id]);
-    const keys: unknown = source?.layout;
+    const keys = source && own(source, "layout");
     if (!id.length)
       diagnostics.error(
         "INVALID_INPUT",
@@ -255,7 +281,11 @@ function parseMatrix(key: JsonObject, path: Path, diagnostics: Diagnostics) {
 }
 
 function parsePose(key: JsonObject, path: Path, diagnostics: Diagnostics) {
-  const { x, y, r, rx, ry } = key;
+  const x = own(key, "x");
+  const y = own(key, "y");
+  const r = own(key, "r");
+  const rx = own(key, "rx");
+  const ry = own(key, "ry");
   const hasPair = rx !== undefined && ry !== undefined;
   for (const [field, value] of [
     ["r", r],
@@ -313,7 +343,7 @@ function expandLayout(
         `Expected a ${type}.`,
       );
   }
-  if (source.json_layout === false) {
+  if (own(source, "json_layout") === false) {
     diagnostics.error(
       "INVALID_INPUT",
       [...path, "json_layout"],
@@ -333,12 +363,8 @@ function expandLayout(
       return;
     }
     unsupportedFields(key, keyFields, keyPath, diagnostics);
-    if (
-      key.hand !== undefined &&
-      key.hand !== "L" &&
-      key.hand !== "R" &&
-      key.hand !== "*"
-    )
+    const hand = own(key, "hand");
+    if (hand !== undefined && hand !== "L" && hand !== "R" && hand !== "*")
       diagnostics.error(
         "INVALID_INPUT",
         [...keyPath, "hand"],
@@ -423,6 +449,8 @@ function parse(
   if (!resolved.ok) return resolved;
   const prepared = readInput(input, limits);
   if (!prepared.ok) return prepared;
+  const unsupported = unsupportedLayoutInput(prepared.value);
+  if (unsupported) return { ok: false, diagnostics: [unsupported] };
   const root = record(prepared.value);
   if (!root) return invalid([], "Supply a resolved QMK board object.");
   let board = root;
@@ -446,10 +474,12 @@ function parse(
     const wrapped = record(keyboards[boardId]);
     if (!wrapped)
       return invalid(path, "Expected a resolved QMK keyboard object.");
+    const unsupported = unsupportedLayoutInput(wrapped, path);
+    if (unsupported) return { ok: false, diagnostics: [unsupported] };
     board = wrapped;
   }
   const layoutsPath = [...path, "layouts"];
-  const declared = record(board.layouts);
+  const declared = record(own(board, "layouts"));
   const names = Object.keys(declared ?? {});
   if (!declared || !names.length)
     return invalid(
@@ -496,6 +526,9 @@ function parse(
     path,
     diagnostics,
   );
+  if (board !== root)
+    warnIgnoredMetadata(root, envelopeFields, [], diagnostics);
+  warnIgnoredMetadata(board, boardFields, path, diagnostics);
   const expanded = diagnostics.result({
     schemaVersion: 1,
     units: "u",

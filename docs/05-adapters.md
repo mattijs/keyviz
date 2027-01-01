@@ -27,15 +27,12 @@ interface AdapterOptions {
   sourceName?: string;
   layoutId?: string; // override document identity, not selected variant
   defaultLayout?: string; // explicit QMK name or known alias
+  limits?: Partial<ValidationLimits>;
 }
 ```
 
-Separate JSON text decoding from adapter parsing. Accept strict JSON only in 0.1.
-Use the explicit compact helper for shorthand. Exclude it from detection.
-Detection uses structure, not just extension. Explicit adapter errors cleanly
-if wrong shape. Return candidate IDs instead of choosing arbitrary adapter
-when multiple possible/match. VIA and Vial definitions overlap structurally.
-If both match, require explicit selection of a dialect. Do not treat a keymap save as a physical layout.
+Adapters receive decoded data. Use the explicit compact helper for shorthand;
+it is not a format in the layout registry.
 
 Adapters construct native model then pass through one core validator. They
 must not create DOM, perform network requests, mutate input, execute code, infer
@@ -43,6 +40,44 @@ key labels from physical coordinates, or silently drop semantically important
 fields. Unknown decorative details are warnings, unsupported physical details
 prevent a misleading result. Keep diagnostics ordered and paths reproducible.
 Partial imports are explicit opt-in in a later release; no fatal result mounts.
+
+## Registry and format selection
+
+**M4 · P4.3.** From `keyviz/adapters`, use `parseLayout(input, options?)`
+with strict JSON text or plain JSON data. The default registry and
+`createRegistry()` contain only `nativeAdapter`. Import QMK independently
+and opt in using an ordered registry; importing the QMK subpath does not change
+anything globally. Passing an adapter list replaces the default list.
+
+```ts
+import { createRegistry, nativeAdapter, parseLayout } from 'keyviz/adapters';
+import { qmkAdapter } from 'keyviz/adapters/qmk';
+
+const registry = createRegistry([nativeAdapter, qmkAdapter]);
+const result = parseLayout(text, { registry, format: 'auto' });
+// On ambiguity, ask the user to pick a result.candidates ID, then pass it
+// as format. If the caller already knows the format, use 'native' or 'qmk'.
+```
+
+- Omit `format` or use `'auto'` to check the bounded, detached input using the
+  registered detectors. One `match` or `possible` selects that adapter for
+  validation. If more than one qualifies, return `AMBIGUOUS_FORMAT` at
+  `/format` and `candidates` in registry order; `match` does not outrank
+  `possible`. Do not run any parser or guess from the filename. This also
+  applies to overlapping dialects such as future VIA and Vial adapters.
+- An explicit ID bypasses detection, not validation. An unregistered ID
+  returns `INVALID_INPUT` at `/format`. No detected format is an error,
+  not a fallback to compact, standalone KLE or keymap decoding. Built-in
+  layout imports reject bare KLE rows and saves, including QMK objects with
+  both `layers` and `layouts`. Use a separate resolved physical definition.
+- Successful parses return a native `LayoutDocument` with any import warnings.
+  Failed parses have no `value`. Report the diagnostic codes, JSON Pointers
+  and messages; format selection and adapter option errors point to the option.
+  Adapter-specific diagnostics refer to the source. The registry also checks
+  normalized output from non-native adapters; output-validation errors refer
+  to that native document. Supplied limits apply to the source and to registry
+  output validation, so a tight byte, depth or node limit can reject an expanded
+  document even if the source fit. See [resource limits](11-testing.md#security-and-resource-limits).
 
 ## Priority and expected output
 
@@ -159,8 +194,13 @@ returns no partial document. An unsupported per-key field (including an
 explicit `encoder` index) or layout-level field can change physical or address
 semantics, so it fails with `UNSUPPORTED_QMK_FIELD`. Board-level firmware
 metadata is not used to infer geometry: no turn addresses, knob shapes, ISO
-lip, blockers or display outlines are added. Board metadata warnings and
-registry-level selection/detection are P4.3 work.
+lip, blockers or display outlines are added. Each ignored board or API envelope
+field produces an `UNSUPPORTED_QMK_METADATA` warning at its source path, within
+the diagnostic cap. The known API timestamp (`last_updated`) is recognized and
+ignored without a warning. Board-level `encoder` metadata warns with guidance
+for using a native encoder element instead. An own `layers` field on the root
+or wrapped board fails with `INVALID_INPUT` at that field, even when the
+record also has valid `layouts` and the adapter is called directly.
 
 `qmkAdapter.detect(decoded)` is a shallow structural hint, not validation.
 It returns `match` for a named layout object containing a `layout` array in

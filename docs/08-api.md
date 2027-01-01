@@ -25,13 +25,17 @@ const scene = compileScene({ layout, state, appearance: { theme: themes.default 
 The [resolved QMK adapter](05-adapters.md#qmk-board-definition) takes a decoded
 object. `defaultLayout` is a QMK layout name or a declared alias, independent
 of the document ID override `layoutId`. Preserve and surface successful import
-warnings, too. The [M4 walkthrough](m4.md#review-in-expo) uses this explicit
-adapter without registering formats.
+warnings, too.
 
-`parseLayout` decodes JSON if input is text, or accepts parsed data. It uses
-an adapter registry with `format: 'auto'` or an explicit format. P4.2 does not
-change that registry or the default native detection. Detection and parse
-errors use the [Result union](05-adapters.md#adapter-contract). Use
+Use `parseLayout` from `keyviz/adapters` for strict JSON text or plain JSON
+objects. Its default registry recognizes native JSON only. To opt into QMK,
+pass `registry: createRegistry([nativeAdapter, qmkAdapter])` and use
+`format: 'qmk'` for an explicit import or `format: 'auto'` for structural
+selection. If several candidates qualify, a failure at `/format` lists their IDs
+in registry order; ask the user to choose one, then retry explicitly. See the
+[registry contract](05-adapters.md#registry-and-format-selection) and the
+[Expo walkthrough](m4.md#review-in-expo). Detection and parse errors use the
+[Result union](05-adapters.md#adapter-contract). Use
 `parseNative(input)` and `parseKeymap(input, layout)` for
 native documents. Structural and semantic input failures return a failed
 Result. compileScene takes layout, state and optional keymap, appearance and

@@ -3,6 +3,7 @@ import type { Path } from "../model/diagnostics.js";
 import { deepFreeze } from "../model/immutable.js";
 import { readInput } from "../model/input.js";
 import { validateLayout } from "../model/validate-layout.js";
+import { unsupportedLayoutInput } from "./layout-input.js";
 import { nativeAdapter } from "./native.js";
 import type {
   AdapterRegistry,
@@ -139,13 +140,20 @@ export function parseLayout(
       };
     }
     chosen = matches[0];
-    if (!chosen)
-      return invalid([], "No registered adapter recognizes these layout data.");
   } else {
     chosen = registry.adapters.find(({ id }) => id === format);
     if (!chosen)
       return invalid(["format"], "Choose a registered layout format.");
   }
+  if (!chosen || chosen === nativeAdapter) {
+    const unsupported = unsupportedLayoutInput(data);
+    if (unsupported) return { ok: false, diagnostics: [unsupported] };
+  }
+  if (!chosen)
+    return invalid(
+      [],
+      "No registered adapter recognizes these layout data. Supply a supported physical layout or register its adapter.",
+    );
 
   try {
     const parsed = chosen.parse(data, adapterOptions);
