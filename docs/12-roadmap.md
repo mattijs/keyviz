@@ -254,9 +254,10 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
   both renderers agree for the same scene. Explain cross-source
   differences, including ISO, and document supported QMK inputs (R05).
   No KLE parser dependency, export or automatic detection.
-- [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to reviewed
-      QMK inputs or label them pending. Use an explicitly labeled native
-      ISO example for Klippe T until VIA at C3. Keep owner verification visible.
+- [x] C2 Use reviewed WT60-D ANSI, Eon75 ANSI and fixed WT65-F QMK inputs
+      in the catalog, with a separate native ISO union for Klippe T. Exercise
+      independent viewers and synthetic Jules layers. See the [C2 walkthrough
+      and limitations](m4.md#c2--catalog-pcb-and-format-references).
 
 ## M5 — VIA/Vial physical layout choices
 

@@ -109,9 +109,10 @@ than modifying the fixture to include personal data.
 The [catalog manifest](../../../tests/fixtures/keyboards/catalog/sources.json)
 records four verbatim inputs. Run `npm run test:fixtures` to verify their
 Git blob IDs, SHA-256 checksums, source links, license paths, unique switches
-in the named QMK layouts and raw VIA row and option counts. These checks
-establish reference data for later imports. WT65-FX remains a research
-lead only. Jules uses the fixed WT65-F reference.
+in the named QMK layouts and raw VIA row and option counts. The [C2 catalog walkthrough](../../m4.md#c2--catalog-pcb-and-format-references)
+verifies the named QMK imports, not the installed boards. VIA remains staged
+only in the fixture corpus for these PCBs. WT65-FX remains a research lead
+only; Jules uses the fixed WT65-F reference.
 
 | Source | Pinned path / recorded layout facts |
 | --- | --- |

@@ -297,3 +297,19 @@ dt { color: var(--subtle); font-size: .86rem; font-weight: 600; }
   padding-top: .6rem;
   border-top: 1px solid var(--line);
 }
+
+.layer-buttons { margin-bottom: .8rem; }
+.layer-buttons button {
+  min-height: 44px;
+  padding-inline: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+.layer-buttons button[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 650;
+}

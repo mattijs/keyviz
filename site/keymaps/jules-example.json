@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "layoutId": "WT65-F",
+  "layers": [
+    {
+      "id": "base",
+      "name": "Base",
+      "bindings": [
+        { "target": { "kind": "matrix", "row": 1, "col": 1 }, "tap": "Q" },
+        { "target": { "kind": "matrix", "row": 1, "col": 2 }, "tap": "W" }
+      ]
+    },
+    {
+      "id": "navigation",
+      "name": "Navigation",
+      "bindings": [
+        { "target": { "kind": "matrix", "row": 1, "col": 1 }, "tap": "Home", "legends": [{ "text": "Home", "anchor": "center" }] },
+        { "target": { "kind": "matrix", "row": 1, "col": 2 }, "tap": "End", "legends": [{ "text": "End", "anchor": "center" }] }
+      ]
+    }
+  ]
+}

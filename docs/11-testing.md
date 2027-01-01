@@ -480,9 +480,11 @@ binding with the original, reject bad layer or position data and check local
 links and notices. The [catalog browser suite](../tests/browser/catalog.spec.ts)
 blocks external traffic and checks desktop keyboard use, phone-width touch,
 no-JS navigation, failure and recovery, and an exact standalone copy. Both
-suites are part of the standard checks. See the [review walkthrough](c1.md)
-for commands and remaining hands-on checks. Do not treat reference drawings
-as renderer screenshot goldens.
+suites are part of the standard checks. See the [C1 walkthrough](c1.md)
+for commands and remaining hands-on checks. [C2](m4.md#c2--catalog-pcb-and-format-references)
+adds verbatim QMK and native ISO staging checks, independent 60% viewers,
+Jules’s host layer controls and import failure recovery at 375/1280 CSS px.
+Do not treat reference drawings as renderer screenshot goldens.
 
 ### Sonsei catalog check
 

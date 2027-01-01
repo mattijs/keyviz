@@ -342,7 +342,7 @@ test("C1 layout library keeps the raw example separate and the embed runs by its
 test.describe("C1 without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 760 } });
 
-  test("all eight articles and the first three references remain directly navigable", async ({
+  test("all eight articles and native references remain directly navigable", async ({
     page,
   }) => {
     await page.goto(origin);
@@ -380,4 +380,248 @@ test.describe("C1 without JavaScript", () => {
       page.getByRole("link", { name: "Raw synthetic map" }),
     ).toBeVisible();
   });
+
+  test("C2 format notes, inputs and source notices remain navigable", async ({
+    page,
+  }) => {
+    const failures = await offline(page);
+    await page.goto(origin + "/compare.html");
+    await expect(
+      page.getByRole("heading", { name: "Three 60% studies" }),
+    ).toBeVisible();
+    await expect(mode(page)).toBeHidden();
+    await page
+      .getByRole("link", { name: "Layout references", exact: true })
+      .click();
+    const format = page.getByRole("region", { name: "Format reference" });
+    await expect(format).toContainText(
+      "QMK board definitions supply switch geometry",
+    );
+    for (const [name, path, input] of [
+      ["WT60-D ANSI", "wt60-ansi", "QMK board JSON"],
+      ["WT60-D ISO", "wt60-iso", "Native layout JSON"],
+      ["Eon75 ANSI", "eon75", "QMK board JSON"],
+      ["fixed WT65-F ANSI", "wt65-f", "QMK board JSON"],
+    ] as const) {
+      await format.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(`${origin}/layouts/${path}.html`);
+      await expect(
+        page.getByRole("link", { name: input, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText(/requires JavaScript/)).toBeVisible();
+      await noPageOverflow(page);
+      await page
+        .getByRole("link", { name: "Layout references", exact: true })
+        .click();
+    }
+    await format
+      .getByRole("link", { name: "Layout provenance and licenses" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Source notices" }),
+    ).toBeVisible();
+    expect(failures).toEqual([]);
+  });
+});
+
+for (const width of [375, 1280]) {
+  test(`C2 compatible 60% drawings are independent at ${width}px`, async ({
+    page,
+  }) => {
+    const failures = await offline(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin + "/compare.html");
+    const fjell = page.getByRole("region", { name: "Fjell keyboard diagram" });
+    const salvation = page.getByRole("region", {
+      name: "Salvation keyboard diagram",
+    });
+    const klippe = page.getByRole("region", {
+      name: "Klippe T keyboard diagram",
+    });
+    const buttons = (area: typeof fjell) => area.getByRole("button");
+    await expect(buttons(fjell)).toHaveCount(61);
+    await expect(buttons(salvation)).toHaveCount(61);
+    await expect(buttons(klippe)).toHaveCount(62);
+    expect(
+      await buttons(fjell).evaluateAll((keys) =>
+        keys.map((key) => key.getAttribute("data-key-id")),
+      ),
+    ).toEqual(
+      await buttons(salvation).evaluateAll((keys) =>
+        keys.map((key) => key.getAttribute("data-key-id")),
+      ),
+    );
+    const first = buttons(fjell).first();
+    const otherFirst = buttons(salvation).first();
+    await expect(first).toHaveAccessibleName("`");
+    const paint = (target: typeof first) =>
+      target
+        .locator('[data-part="body"]')
+        .evaluate((node) => getComputedStyle(node).fill);
+    await mode(page).selectOption("light");
+    expect(await paint(first)).not.toBe(await paint(otherFirst));
+    const qFjell = fjell.getByRole("button", { name: "Q", exact: true });
+    const fjellAlpha = await paint(qFjell);
+    const salvationAlpha = await paint(
+      salvation.getByRole("button", { name: "Q", exact: true }),
+    );
+    expect(fjellAlpha).not.toBe(salvationAlpha);
+    await first.press("Enter");
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect(otherFirst).toHaveAttribute("aria-pressed", "false");
+    const q = salvation.getByRole("button", { name: "Q", exact: true });
+    await q.click();
+    await expect(q).toHaveAttribute("aria-pressed", "true");
+    await mode(page).selectOption("dark");
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect(q).toHaveAttribute("aria-pressed", "true");
+    await expect(qFjell).toHaveAttribute("aria-pressed", "false");
+    expect(await paint(qFjell)).toBe(fjellAlpha);
+
+    const enter = klippe.getByRole("button", { name: "Enter", exact: true });
+    if (width === 375) {
+      await klippe.press("ArrowRight");
+      expect(await klippe.evaluate((node) => node.scrollLeft)).toBeGreaterThan(
+        0,
+      );
+      expect(await fjell.evaluate((node) => node.scrollLeft)).toBe(0);
+    }
+    await enter.scrollIntoViewIfNeeded();
+    const box = (await enter.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 12, box.y + box.height / 4);
+    await expect(enter).toHaveAttribute("aria-pressed", "true");
+    await page.mouse.click(
+      box.x + box.width / 12,
+      box.y + (3 * box.height) / 4,
+    );
+    await expect(
+      klippe.getByRole("button", { name: "#", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await noPageOverflow(page);
+    expect(failures).toEqual([]);
+  });
+
+  test(`C2 named QMK build references and Jules host layer controls at ${width}px`, async ({
+    page,
+  }) => {
+    const failures = await offline(page);
+    await page.setViewportSize({ width, height: 900 });
+    for (const [id, count, name] of [
+      ["fjell", 61, "LAYOUT_60_ansi"],
+      ["salvation", 61, "LAYOUT_60_ansi"],
+      ["klippe-t", 62, "Native ISO"],
+      ["hmkb75", 83, "LAYOUT_ansi"],
+      ["jules", 67, "LAYOUT_65_ansi_blocker"],
+    ] as const) {
+      await page.goto(origin + `/boards/${id}.html`);
+      await expect(region(page).getByRole("button")).toHaveCount(count);
+      await expect(
+        page.locator("figcaption").filter({ hasText: name }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Pending owner review" }),
+      ).toBeVisible();
+      await noPageOverflow(page);
+      if (id === "hmkb75") {
+        await expect(key(page, "m1-7")).toHaveText("");
+        await expect(key(page, "m1-7")).toHaveAccessibleName("key m1-7");
+      }
+    }
+    const controls = page.getByRole("group", { name: "Example layer" });
+    const base = controls.getByRole("button", { name: "Base", exact: true });
+    const navigation = controls.getByRole("button", {
+      name: "Navigation",
+      exact: true,
+    });
+    const reset = controls.getByRole("button", { name: "Reset to Base" });
+    const q = key(page, "m1-1");
+    await expect(q).toHaveAccessibleName("Q");
+    await expect(base).toHaveAttribute("aria-pressed", "true");
+    await q.press("Enter");
+    await navigation.press("Space");
+    await expect(navigation).toBeFocused();
+    await expect(navigation).toHaveAttribute("aria-pressed", "true");
+    await expect(base).toHaveAttribute("aria-pressed", "false");
+    await expect(q).toHaveAccessibleName("Home");
+    await expect(q).toHaveAttribute("aria-pressed", "true");
+    await mode(page).selectOption("dark");
+    await expect(navigation).toHaveAttribute("aria-pressed", "true");
+    await expect(q).toHaveAttribute("aria-pressed", "true");
+    await reset.press("Enter");
+    await reset.press("Enter");
+    await expect(reset).toBeFocused();
+    await expect(base).toHaveAttribute("aria-pressed", "true");
+    await expect(q).toHaveAccessibleName("Q");
+    await navigation.click();
+    await expect(selection(page)).toHaveText("Selected: Home (m1-1)");
+    await expect(layer(page)).toHaveCount(0);
+    expect(failures).toEqual([]);
+  });
+}
+
+test("C2 rejects invalid QMK geometry and recovers; an unavailable Jules map leaves reference labels", async ({
+  page,
+}) => {
+  const failures = await offline(page);
+  await page.setViewportSize({ width: 375, height: 760 });
+  const board = "**/assets/layouts/wt65-f.json";
+  const map = "**/assets/keymaps/jules-example.json";
+  await page.route(board, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.layouts.LAYOUT_65_ansi_blocker.layout[0].w = 0;
+    await route.fulfill({ json });
+  });
+  await page.goto(origin + "/boards/jules.html");
+  await expect(
+    page.getByRole("status").filter({ hasText: /Layout preview unavailable/ }),
+  ).toContainText(
+    "INVALID_SHAPE at /layouts/LAYOUT_65_ansi_blocker/layout/0/w",
+  );
+  await expect(region(page)).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Draft specifications" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Layout case: WT65-F/ }),
+  ).toBeVisible();
+  await page.unroute(board);
+  await page.route(map, (route) => route.abort());
+  await page.reload();
+  await expect(
+    page.getByText("Example layers unavailable", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("group", { name: "Example layer" })).toBeHidden();
+  await expect(region(page).getByRole("button")).toHaveCount(67);
+  await expect(key(page, "m1-1")).toHaveAccessibleName("Q");
+  await page.unroute(map);
+  await page.reload();
+  await expect(
+    page.getByRole("group", { name: "Example layer" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Example layers unavailable", { exact: true }),
+  ).toBeHidden();
+  const nativeIso = "**/assets/layouts/wt60-iso.json";
+  await page.route(nativeIso, (route) => route.abort());
+  await page.goto(origin + "/compare.html");
+  await expect(
+    page.getByText(/Layout preview unavailable.*wt60-iso/),
+  ).toBeVisible();
+  const fjell = page.getByRole("region", { name: "Fjell keyboard diagram" });
+  await expect(fjell.getByRole("button")).toHaveCount(61);
+  await fjell.getByRole("button", { name: "Q", exact: true }).press("Enter");
+  await expect(
+    fjell.getByRole("button", { name: "Q", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.unroute(nativeIso);
+  await page.reload();
+  await expect(
+    page
+      .getByRole("region", { name: "Klippe T keyboard diagram" })
+      .getByRole("button"),
+  ).toHaveCount(62);
+  await noPageOverflow(page);
+  expect(failures).toEqual([]);
 });
