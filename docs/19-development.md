@@ -91,15 +91,18 @@ Vite. On the playground at `/`, activate **Check package privacy** to see
 over local HTTP and checks that interaction and its starting state in Chromium.
 
 `npm run stage:expo` prepares the [Expo topic index](../expo/README.md#local-preview).
-The browser suite stages Expo and starts separate local servers for the
-playground (4173) and Expo (4174). The manual Expo preview uses port 8001.
+The browser suite stages Expo and the catalog, then starts local servers
+for the playground (4173), Expo (4174) and the catalog (4175). The manual
+Expo preview uses port 8001.
 The packed browser smoke starts its own loopback server to exercise the
 unbundled renderer, viewer and controls from a temporary offline tarball
 install. Run `npx playwright test tests/browser/renderer-package.spec.ts`
-after staging to repeat the packed HTML, JavaScript, CSS and declaration
-checks. Follow the [M3c walkthrough](m3c.md#review-in-expo) for manual checks.
+after staging both Expo and the catalog to repeat the packed HTML,
+JavaScript, CSS and declaration checks. Follow the [M3c walkthrough](m3c.md#review-in-expo) for manual checks.
 
-Run `python3 site/build.py` for the [catalog preview](../site/README.md#local-preview) on port 8000.
+Run `npm run stage:site` and serve the [catalog preview](../site/README.md#local-preview)
+on port 8000. To restage with the existing package build, run
+`python3 site/build.py`. The [C1 walkthrough](c1.md) covers browser checks.
 
 ## Package and tooling boundaries
 

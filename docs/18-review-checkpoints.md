@@ -117,7 +117,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 - [ ] **M3s · P3.8** Follow the [controlled state walkthrough](m3d.md#review-in-expo) with host-owned state and the controller. Look for identical IDs, labels, selection, paint and rejection behavior. Try local highlights and shared dark mode, then reset twice. Verify that the packed core pulls in no controller or UI.
 - [ ] **M3d · P3.5** Follow the [renderer review walkthrough](m3d.md#renderer-review-in-expo-p35). Compare Zoom65, Prophet and Sonsei at 375 and 1280 CSS px, both modes and 200% browser zoom. Check legends, clipped rings, gaps, scrolling and selected versus focused states. Ask for measurements within 0.5 CSS px. Approve visual baselines separately per backend after reviewing them.
 - [ ] **E3** Try the [layer walkthrough](17-expo.md#worked-example-and-acceptance-test) and the [additional examples](17-expo.md#additional-example-checks). Copy the minimal embed to a blank page. It must work without the Expo shell.
-- [ ] **C1** Review the first Zoom65, Prophet and Sonsei pages. The catalog should feel like your collection. Keep uncertain build details and geometry visibly provisional.
+- [ ] **C1** Follow the [catalog walkthrough](c1.md). Review Zoom65’s symbolic knob, Prophet’s WKL blockers, Sonsei’s named layers, the separate layout references and the standalone embed. Check the catalog at desktop and phone widths. The catalog should feel like your collection without treating uncertain build details or geometry as confirmed.
 
 ### Sonsei acceptance walkthrough
 
@@ -125,7 +125,7 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 2. Select the inner right thumb, k56. Use the keyboard to switch **0 · Base → 1 · Navigation**. Enter becomes Esc, J becomes ← and k56 stays selected. Focus remains on the picker.
 3. Switch light/dark mode. The layer and thumb selection survive. Go back to Base with touch or pointer. The original legends return. Try all ten sample layers.
 4. Repeat in SVG and HTML. Check the two angled groups and eight thumb keys. Confirm all 56 keys can be reached and no device connection or editing controls are needed.
-5. Ask Sol to block the sample map. Expect a readable article, a hidden picker and “Example layers unavailable”. In the separate Expo fixture, k56 should still show the raw 1056 → 1116 transition.
+5. Block the named example map. Expect a readable article, a hidden picker and “Example layers unavailable”. In the separate layout reference case and Expo fixture, k56 should still show the raw 1056 → 1116 transition.
 
 **Approval points** · Review M3a, M3c, M3v, M3d and C1 separately. Include M3b evidence at M3c and M3s evidence at M3d.
 
