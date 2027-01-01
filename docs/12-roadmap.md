@@ -70,8 +70,9 @@ the built core before a renderer is available. Keep browser code in Expo.
       from rejected drafts. The [E3 audit](m3d.md#e3-expo-completion) covers
       SVG/HTML, resize, layers, local host press, mixed controls, independent
       views, external state and the synthetic Sonsei explorer.
-- [ ] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
-      Compare QMK ISO with a native union and show boards at a common scale.
+- [x] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
+      [Inspect QMK ISO and the independent native union, then compare independently
+      selectable boards at a common scale](m4.md#e4--keyboard-anatomy-and-common-scale-comparison).
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
       encoder turn/push identities, ambiguous definitions and the configurator.
 - [ ] **E6 · M6** — Add Canvas to the renderer comparison, show static versus

@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import compactExpected from "../fixtures/compact.native.json" with { type: "json" };
+import { wt60NativeReference } from "../fixtures/keyboards/wt60-d/native-reference.js";
 import process from "node:process";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -1457,10 +1458,201 @@ async function checkRendererReview(page: Page) {
   await expect(thumb("HTML")).toHaveAttribute("aria-pressed", "false");
 }
 
+async function checkKeyboardAnatomy(page: Page) {
+  const native = page.getByRole("region", { name: "Native ISO" });
+  const qmk = page.getByRole("region", { name: "QMK ISO" });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  const lip = page.getByRole("button", { name: "Lip", exact: true });
+  const notch = page.getByRole("button", { name: "Notch / #", exact: true });
+  const boardHit = (side: typeof native) =>
+    side.locator('[data-readout="board-hit"]');
+  const enterHit = (side: typeof native) =>
+    side.locator('[data-readout="enter-hit"]');
+  await expect(reset).toBeEnabled();
+  for (const side of [native, qmk]) {
+    await expect(side.locator('[data-readout="board-bounds"]')).toHaveText(
+      "(0, 0) to (15, 5) u · 62 keys",
+    );
+    await expect(side.locator('[data-readout="pivot"]')).toHaveText(
+      "(13.75, 1) u · 0° (default pivot)",
+    );
+    await expect(side.locator('[data-readout="matrix"]')).toHaveText("(1, 13)");
+    await expect(
+      side.getByRole("button", { name: "Enter", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(native.locator('[data-readout="key-bounds"]')).toHaveText(
+    "(13.5, 1) to (15, 3) u",
+  );
+  await expect(qmk.locator('[data-readout="key-bounds"]')).toHaveText(
+    "(13.75, 1) to (15, 3) u",
+  );
+  // The contour has a real cutout; the dashed bounds deliberately enclose it.
+  await expect(native.locator('[data-contour="enter"]')).toHaveAttribute(
+    "points",
+    "-0.25,0 1.25,0 1.25,2 0,2 0,1 -0.25,1",
+  );
+  await expect(qmk.locator('[data-contour="enter"]')).toHaveAttribute(
+    "width",
+    "1.25",
+  );
+  await expect(lip).toHaveAttribute("aria-pressed", "true");
+  await expect(enterHit(native)).toHaveText("Hit");
+  await expect(boardHit(native)).toHaveText("Enter");
+  await expect(enterHit(qmk)).toHaveText("Miss");
+  await expect(boardHit(qmk)).toHaveText("No hit");
+
+  await notch.focus();
+  await page.keyboard.press("Space");
+  await expect(notch).toBeFocused();
+  await expect(notch).toHaveAttribute("aria-pressed", "true");
+  for (const side of [native, qmk]) {
+    await expect(enterHit(side)).toHaveText("Miss");
+    await expect(boardHit(side)).toHaveText("#");
+    await expect(side.locator("[data-probe-marker]")).toHaveAttribute(
+      "cy",
+      "2.5",
+    );
+  }
+  const hash = qmk.getByRole("button", { name: "#", exact: true });
+  await hash.focus();
+  await page.keyboard.press("Enter");
+  await expect(hash).toBeFocused();
+  await expect(qmk.locator('[data-readout="matrix"]')).toHaveText("(2, 12)");
+  await expect(native.locator('[data-readout="matrix"]')).toHaveText("(1, 13)");
+
+  await page.getByRole("button", { name: "Stem", exact: true }).click();
+  await expect(boardHit(native)).toHaveText("Enter");
+  await expect(boardHit(qmk)).toHaveText("Enter");
+  const x = page.getByLabel("Probe X (u)");
+  const y = page.getByLabel("Probe Y (u)");
+  await x.fill("");
+  await page.getByRole("button", { name: "Probe point" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Enter a finite number for both coordinates",
+  );
+  await expect(x).toBeFocused();
+  await expect(boardHit(native)).toHaveText("Enter");
+  await expect(boardHit(qmk)).toHaveText("Enter");
+  await x.fill("15.125");
+  await y.fill("1.5");
+  await page.getByRole("button", { name: "Probe point" }).click();
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await expect(boardHit(native)).toHaveText("No hit");
+  await expect(boardHit(qmk)).toHaveText("No hit");
+  await reset.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(reset).toBeFocused();
+  await expect(lip).toHaveAttribute("aria-pressed", "true");
+  await expect(x).toHaveValue("13.625");
+  await expect(qmk.locator('[data-readout="matrix"]')).toHaveText("(1, 13)");
+  await notch.click();
+  await expect(boardHit(qmk)).toHaveText("#");
+}
+
+async function checkKeyboardComparison(page: Page) {
+  const wt = page.getByRole("region", { name: "WT60-D" });
+  const planck = page.getByRole("region", { name: "Planck rev6" });
+  const wtLayout = page.getByLabel("WT60-D layout");
+  const planckLayout = page.getByLabel("Planck layout");
+  const scale = page.getByLabel("Shared scale");
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  const wtKey = wt.getByRole("button", { name: "`", exact: true });
+  const planckKey = planck.getByRole("button", {
+    name: "key m0-0",
+    exact: true,
+  });
+  await expect(reset).toBeEnabled();
+  await expect(wt.getByRole("button")).toHaveCount(61);
+  await expect(planck.getByRole("button")).toHaveCount(47);
+  await expect(wt.locator('[data-readout="size"]')).toHaveText(
+    "61 keys · 15 × 5 u",
+  );
+  await expect(planck.locator('[data-readout="size"]')).toHaveText(
+    "47 keys · 12 × 4 u",
+  );
+
+  async function checkScale(expected: number) {
+    const pitch = (key: typeof wtKey) =>
+      key
+        .locator('[data-part="hit"]')
+        .evaluate((hit) => hit.getBoundingClientRect().width);
+    await expect.poll(() => pitch(wtKey)).toBeCloseTo(expected, 1);
+    await expect.poll(() => pitch(planckKey)).toBeCloseTo(expected, 1);
+    const wtWidth = (await wt.locator("svg").boundingBox())!.width;
+    const planckWidth = (await planck.locator("svg").boundingBox())!.width;
+    expect(wtWidth).toBeGreaterThan(planckWidth);
+  }
+
+  await checkScale(40);
+  if (page.viewportSize()!.width === 375) {
+    const rail = wt.getByRole("region", { name: "WT60-D keyboard viewport" });
+    expect(await rail.evaluate((node) => node.scrollWidth)).toBeGreaterThan(
+      375,
+    );
+    await rail.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(rail).toBeFocused();
+    await expect
+      .poll(() => rail.evaluate((node) => node.scrollLeft))
+      .toBeGreaterThan(0);
+  }
+  await wtKey.focus();
+  await page.keyboard.press("Space");
+  await expect(wtKey).toBeFocused();
+  await expect(wtKey).toHaveAttribute("aria-pressed", "true");
+  await expect(planckKey).toHaveAttribute("aria-pressed", "false");
+  await planckKey.locator('[data-part="hit"]').click();
+  await expect(planckKey).toHaveAttribute("aria-pressed", "true");
+  await expect(wtKey).toHaveAttribute("aria-pressed", "true");
+  await expect(wt.locator('[data-readout="selection"]')).toContainText(
+    "(0, 0)",
+  );
+  await expect(planck.locator('[data-readout="selection"]')).toContainText(
+    "(0, 0)",
+  );
+  await planckLayout.focus();
+  await planckLayout.selectOption("LAYOUT_ortho_4x12");
+  await expect(planckLayout).toBeFocused();
+  await expect(planck.getByRole("button")).toHaveCount(48);
+  await expect(planckKey).toHaveAttribute("aria-pressed", "false");
+  await expect(wtKey).toHaveAttribute("aria-pressed", "true");
+  await scale.selectOption("18");
+  await checkScale(18);
+  for (const viewport of [wt, planck].map((board) =>
+    board.getByRole("region", { name: /keyboard viewport/ }),
+  )) {
+    expect(
+      await viewport.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    ).toBe(true);
+  }
+  await scale.selectOption("56");
+  await checkScale(56);
+  await wtLayout.selectOption("LAYOUT_60_iso");
+  await expect(wt.getByRole("button")).toHaveCount(62);
+  await expect(planck.getByRole("button")).toHaveCount(48);
+  await reset.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(reset).toBeFocused();
+  await expect(wtLayout).toHaveValue("LAYOUT_60_ansi");
+  await expect(planckLayout).toHaveValue("LAYOUT_planck_1x2uC");
+  await expect(wt.getByRole("button", { pressed: true })).toHaveCount(0);
+  await expect(planck.getByRole("button", { pressed: true })).toHaveCount(0);
+  await checkScale(40);
+  await wtKey.focus();
+  await page.keyboard.press("Enter");
+  await expect(wtKey).toHaveAttribute("aria-pressed", "true");
+  await expect(planckKey).toHaveAttribute("aria-pressed", "false");
+}
+
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   "plain-html-embed": checkPlainHtmlEmbed,
   compact: checkCompact,
   "qmk-import": checkQmkImport,
+  "keyboard-anatomy": checkKeyboardAnatomy,
+  "keyboard-comparison": checkKeyboardComparison,
   "split-space": checkKeymaps,
   "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
@@ -1645,6 +1837,96 @@ test("the QMK named layout import works in the Expo shell and standalone at both
   }
   expect(failures).toEqual([]);
 });
+
+for (const [route, check, fixture] of [
+  ["layouts/anatomy/", checkKeyboardAnatomy, "wt60-d-native-iso.json"],
+  ["layouts/comparison/", checkKeyboardComparison, "planck.json"],
+] as const) {
+  test(`E4 ${route} works in the shell and standalone at both widths`, async ({
+    page,
+    request,
+  }) => {
+    const failures = await observeLocalOnly(page);
+    const staged = await request.get(new URL(route + "wt60-d.json", expo).href);
+    expect(staged.ok()).toBe(true);
+    expect(await staged.body()).toEqual(
+      await readFile("tests/fixtures/keyboards/wt60-d/qmk-keyboard.json"),
+    );
+    const notice = await request.get(
+      new URL(route + "QMK-GPL-2.0.txt", expo).href,
+    );
+    expect(await notice.body()).toEqual(
+      await readFile("tests/fixtures/keyboards/LICENSES/QMK-GPL-2.0.txt"),
+    );
+    const second = await request.get(new URL(route + fixture, expo).href);
+    expect(second.ok()).toBe(true);
+    if (fixture === "wt60-d-native-iso.json") {
+      expect(await second.json()).toEqual(wt60NativeReference("iso"));
+    } else {
+      expect(await second.body()).toEqual(
+        await readFile(
+          "tests/fixtures/keyboards/planck-rev6/qmk-keyboard.json",
+        ),
+      );
+    }
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
+      for (const file of ["", "example.html"]) {
+        expect((await page.goto(new URL(route + file, expo).href))?.ok()).toBe(
+          true,
+        );
+        await check(page);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  test(`E4 ${route} retains navigation and recovers after a missing input`, async ({
+    page,
+  }) => {
+    const asset = new URL(route + fixture, expo).href;
+    for (const [width, file] of [
+      [375, ""],
+      [375, "example.html"],
+      [1280, ""],
+      [1280, "example.html"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.route(asset, (request) => request.fulfill({ status: 503 }));
+      const response = await page.goto(new URL(route + file, expo).href);
+      expect(response?.ok()).toBe(true);
+      await expect(page.getByRole("alert")).toContainText(
+        `Could not load ${fixture}`,
+      );
+      await expect(page.getByRole("alert")).toContainText("reload");
+      await expect(
+        page.getByRole("button", { name: "Reset", exact: true }),
+      ).toBeDisabled();
+      await expect(
+        page.getByRole("link", { name: "Topic index", exact: true }),
+      ).toBeVisible();
+      if (!file) {
+        await expect(page.locator("#source pre code")).toContainText("import");
+        await page
+          .locator("#source")
+          .getByRole("button", { name: fixture, exact: true })
+          .click();
+        await expect(page.locator("#source").getByRole("status")).toContainText(
+          "Could not load",
+        );
+      }
+      await page.unroute(asset);
+      await page.reload();
+      await expect(
+        page.getByRole("button", { name: "Reset", exact: true }),
+      ).toBeEnabled();
+      await expect(page.getByRole("alert")).toBeEmpty();
+    }
+  });
+}
 
 test("the renderer example works in the Expo shell and as a standalone page on desktop and mobile", async ({
   page,

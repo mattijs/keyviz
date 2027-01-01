@@ -460,6 +460,15 @@ HTML at 375 and 1280 CSS px, tests local scrolling and inert regions, and
 can capture inspection screenshots without creating baselines. Actual
 200% browser zoom is a separate manual check.
 
+The [E4 checks](../tests/browser/expo.spec.ts) run the
+[anatomy and comparison walkthroughs](m4.md#e4--keyboard-anatomy-and-common-scale-comparison)
+in the shell and standalone at 375 and 1280 CSS px. The anatomy test checks
+reference coordinates and both the Enter-only and full-board picks. The
+comparison measures the browser's rendered 1u targets across boards instead
+of trusting their scale labels. Both test keyboard input, double reset,
+missing-data recovery and the staged source inputs. The ready-route check
+also verifies the copyable source bytes and local-only requests.
+
 ## Catalog consumer integration (M3–M7)
 
 Use the [personal keyboard catalog](14-catalog-example.md) to test local

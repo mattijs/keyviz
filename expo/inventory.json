@@ -25,6 +25,24 @@
       "testId": "qmk-import"
     },
     {
+      "id": "keyboard-anatomy",
+      "title": "Keyboard anatomy: inspect ISO Enter",
+      "topic": "layouts",
+      "route": "layouts/anatomy/",
+      "requirements": ["R02", "R03", "R05", "R08", "R17"],
+      "sources": ["index.html", "example.js", "wt60-d-native-iso.json", "wt60-d.json", "QMK-GPL-2.0.txt"],
+      "testId": "keyboard-anatomy"
+    },
+    {
+      "id": "keyboard-comparison",
+      "title": "Compare keyboards at one scale",
+      "topic": "layouts",
+      "route": "layouts/comparison/",
+      "requirements": ["R02", "R03", "R05", "R08", "R17"],
+      "sources": ["index.html", "example.js", "wt60-d.json", "planck.json", "QMK-GPL-2.0.txt"],
+      "testId": "keyboard-comparison"
+    },
+    {
       "id": "plain-html-embed",
       "title": "Embed a keyboard in plain HTML",
       "topic": "integrations",

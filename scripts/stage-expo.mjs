@@ -164,6 +164,15 @@ if (!process.argv[2]) {
       "planck.json": "planck-rev6/qmk-keyboard.json",
       "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
     },
+    "layouts/anatomy/": {
+      "wt60-d.json": "wt60-d/qmk-keyboard.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    },
+    "layouts/comparison/": {
+      "wt60-d.json": "wt60-d/qmk-keyboard.json",
+      "planck.json": "planck-rev6/qmk-keyboard.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    },
   };
   for (const [route, inputs] of Object.entries(reviewedInputs)) {
     if (!routes.has(route)) continue;
@@ -181,6 +190,22 @@ if (!process.argv[2]) {
       );
       files.set(destination, readFileSync(url));
     }
+  }
+  if (routes.has("layouts/anatomy/")) {
+    // Serialize the independent P4.1 reference without shipping its test code.
+    const destination = "layouts/anatomy/wt60-d-native-iso.json";
+    check(sources.has(destination), `Unlisted fixture source ${destination}`);
+    check(!files.has(destination), `Duplicate fixture source ${destination}`);
+    const reference = new URL(
+      "../tests/fixtures/keyboards/wt60-d/native-reference.ts",
+      import.meta.url,
+    );
+    const { runnerImport } = await import("vite");
+    const { module } = await runnerImport(fileURLToPath(reference), {
+      configFile: false,
+    });
+    const nativeIso = module.wt60NativeReference("iso");
+    files.set(destination, JSON.stringify(nativeIso, null, 2) + "\n");
   }
 }
 for (const source of sources)
