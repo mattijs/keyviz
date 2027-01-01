@@ -304,8 +304,8 @@ Branch `c1-catalog-previews` from `ee4f69b`. Astra coordinates; Sol (high) imple
 
 Branch `m4-qmk-import` from `e2c22ed`. Astra coordinates; Sol (high) implements one assignment at a time.
 
-- [ ] P4.1 assigned · Independent F01, WT60-D ANSI and native ISO lip comparisons before adapter implementation.
-- [ ] P4.2 · Resolved named QMK layouts, identity, order and strict defaults.
+- [x] P4.1 · Independent F01 and WT60-D native row/matrix comparisons. Only native Enter hits (13.625, 1.5); both hit # at (13.625, 2.5). Lint, types, 314 unit tests, fixture verification and seven site checks passed before implementation.
+- [ ] P4.2 assigned · Resolved named QMK layouts, identity, order and strict defaults.
 - [ ] P4.3 · Explicit selection, detection and diagnostics; no KLE parser or inferred geometry.
 - [ ] P4.4 · Compare both DOM renderers, order, pivots and hit points.
 - [ ] E4 · Runnable imports, anatomy and common-scale examples.

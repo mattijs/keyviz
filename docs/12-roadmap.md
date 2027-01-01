@@ -233,10 +233,11 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M4 — QMK board geometry and detection
 
-- [ ] P4.1 Establish independent [QMK comparisons](11-testing.md#source-comparisons)
+- [x] P4.1 Establish independent [QMK comparisons](11-testing.md#source-comparisons)
       before implementation. Reuse F01 and prepare native counterparts for
       WT60-D ANSI and ISO. Distinguish the ISO lip from QMK's rectangular Enter.
       Keep F03/F04/F06/F12 native geometry and legend tests in the suite.
+      See [P4.1 evidence](m4.md#p41--independent-source-comparisons).
 - [ ] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
       position identities, source order, optional aliases, strict defaults.
 - [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
