@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · C1 — first interactive catalog pages
+**Current checkpoint** · M4 — resolved QMK board geometry and detection
 
-**Status** · [C1](https://github.com/mattijs/keyviz/pull/10) approved. [M3d](https://github.com/mattijs/keyviz/pull/9) approved and merged at `ee4f69b`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52996573879). [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · M4 in progress. [C1](https://github.com/mattijs/keyviz/pull/10) approved and merged at `e2c22ed`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/53146307445). [M3d](https://github.com/mattijs/keyviz/pull/9) approved and merged at `ee4f69b`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52996573879). [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M4 after C1 approval and merge.
+**Next checkpoint** · M5 after M4 approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -29,7 +29,7 @@ milestone checklists. E means Expo and C means catalog.
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Approved |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Approved |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Approved |
-| M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
+| M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | In progress |
 | M5 | P5.1–5, E5, C3 | Are embedded VIA/Vial rows, choices, blockers and encoders correct? | Pending |
 | M6 | P6.0–5, E6, C4 | Do real PNG and SVG files pass checks outside the viewer? Review the Node trial. | Pending |
 | M7 | P7.1–4, E7, C5 | Can a clean consumer use the private package and reproduce the docs? | Pending |
@@ -299,6 +299,18 @@ Branch `c1-catalog-previews` from `ee4f69b`. Astra coordinates; Sol (high) imple
 - [x] Independent review · 375/1280 Chromium: inspected all three previews and exercised both Sonsei drawings with touch emulation, picker keyboard input, all ten layers, mode change and blocked sample map. k56 retained selection (Enter → Esc), k31 changed J → ←. Numeric Expo case still passes. Physical phone and screen reader not tested.
 - [x] Clean Node 24.24 checkout · Offline install, privacy, lint, types, 310 unit tests, build, fixture verification, seven site tests, 110 Chromium and 18 focused Chromium/Firefox/WebKit checks passed. The first local run omitted the prerequisite build and failed site staging; reran in documented order. [CI passed](https://github.com/mattijs/keyviz/actions/runs/53003846998).
 - [x] Maintainer approved C1 at `21a55b6` and authorized merge. Sonsei vertical scrolling showed no horizontal drift across 56 keys in SVG or HTML at 375/1280 in Chromium, Firefox and WebKit. No rendering change requested. M4 not started.
+
+## M4 handoff
+
+Branch `m4-qmk-import` from `e2c22ed`. Astra coordinates; Sol (high) implements one assignment at a time.
+
+- [ ] P4.1 assigned · Independent F01, WT60-D ANSI and native ISO lip comparisons before adapter implementation.
+- [ ] P4.2 · Resolved named QMK layouts, identity, order and strict defaults.
+- [ ] P4.3 · Explicit selection, detection and diagnostics; no KLE parser or inferred geometry.
+- [ ] P4.4 · Compare both DOM renderers, order, pivots and hit points.
+- [ ] E4 · Runnable imports, anatomy and common-scale examples.
+- [ ] C2 · Catalog references, provenance and pending build details.
+- [ ] Independent final checks and [maintainer review](docs/18-review-checkpoints.md#m4--can-the-library-import-resolved-qmk-board-layouts). Stop before merge and M5.
 
 ## Handoff template
 
