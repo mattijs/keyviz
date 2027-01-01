@@ -238,8 +238,10 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       WT60-D ANSI and ISO. Distinguish the ISO lip from QMK's rectangular Enter.
       Keep F03/F04/F06/F12 native geometry and legend tests in the suite.
       See [P4.1 evidence](m4.md#p41--independent-source-comparisons).
-- [ ] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
+- [x] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
       position identities, source order, optional aliases, strict defaults.
+      See [P4.2 evidence](m4.md#p42--resolved-qmk-adapter) and the
+      [Expo import and named layout example](m4.md#review-in-expo).
 - [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
       for unsupported metadata. Test native vs QMK and ambiguous candidates.
       Reject bare KLE rows and unresolved geometry. Never infer missing layouts.

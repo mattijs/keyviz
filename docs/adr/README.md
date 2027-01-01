@@ -111,6 +111,7 @@ validation steps remain on the [roadmap](../12-roadmap.md).
 | ADR-0028 | [Trace rectangle union contours with the model's edge grid](0028-rectangle-union-tracing.md) | accepted |
 | ADR-0029 | [Ship flat keys without a style selector](0029-flat-appearance.md) | accepted |
 | ADR-0030 | [Keep interaction and highlights local to each view](0030-view-local-state.md) | accepted |
+| ADR-0031 | [Import one resolved QMK board and preserve both address systems](0031-resolved-qmk.md) | proposed |
 
 The maintainer accepted ADR-0029 and ADR-0030 in [PR #7](https://github.com/mattijs/keyviz/pull/7) on 2026-12-29. ADR-0029 replaces ADR-0016, retaining its palette and color mode rules.
 

@@ -10,11 +10,20 @@
     { "id": "highlights", "title": "Highlights", "description": "Compare physical and binding highlights with per-view checkboxes and live swatches in the Interaction example." },
     { "id": "controlled-use", "title": "Controlled use", "description": "Manage snapshots in a host app and compare controller behavior." },
     { "id": "interaction", "title": "Interaction", "description": "Share selection while keeping focus, hover and held keys local to each view." },
-    { "id": "imports", "title": "Imports", "description": "Import QMK, VIA and Vial definitions and inspect diagnostics." },
+    { "id": "imports", "title": "Imports", "description": "Import resolved QMK definitions, switch named layouts and inspect diagnostics. VIA and Vial examples follow." },
     { "id": "exports", "title": "Exports", "description": "Save a standalone SVG or a transparent PNG at a chosen scale." },
     { "id": "integrations", "title": "Integrations", "description": "Embed a keyboard in plain HTML or a TypeScript app." }
   ],
   "pages": [
+    {
+      "id": "qmk-import",
+      "title": "Import a named QMK layout",
+      "topic": "imports",
+      "route": "imports/qmk/",
+      "requirements": ["R05", "R10", "R17"],
+      "sources": ["index.html", "example.js", "planck.json", "QMK-GPL-2.0.txt"],
+      "testId": "qmk-import"
+    },
     {
       "id": "plain-html-embed",
       "title": "Embed a keyboard in plain HTML",

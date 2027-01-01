@@ -1,7 +1,8 @@
 # 05 — Input format adapters
 
-The [M1 guide](m1.md) describes the native and compact APIs available today.
-External adapters below are planned for later milestones.
+The [M1 guide](m1.md) describes native and compact APIs. The [M4 guide](m4.md)
+covers the resolved QMK adapter. VIA, Vial and other external adapters below
+are planned for later milestones.
 
 ## Adapter contract
 
@@ -125,10 +126,14 @@ matrix coordinates. Review raw editor syntax separately from strict files.
 
 ## QMK board definition
 
-Accept resolved `info.json`, `keyboard.json` and QMK API objects containing
-named layouts; support wrappers explicitly rather than arbitrary recursive search.
-QMK source trees may use inherited/chained metadata; do not attempt full QMK
-build logic. Ask for merged API/resolved definition when layout data missing.
+**M4 · P4.2 · R05.** Import `qmkAdapter` from `keyviz/adapters/qmk` and
+call `qmkAdapter.parse(decoded, options)` on plain, decoded JSON. The adapter
+does not decode text, fetch data or change the registry. It accepts a resolved
+`info.json` or `keyboard.json` with a top-level `layouts` map, or the QMK v1
+API envelope `{ "keyboards": { "vendor/board": { "layouts": … } } }` with
+exactly one board and no top-level `layouts`. There is no recursive search or
+automatic board selection. Extract one board from a bulk response first.
+Resolve inherited/chained definitions with QMK tools before importing.
 
 ```json
 {"layouts":{"LAYOUT_demo":{"layout":[
@@ -137,24 +142,37 @@ build logic. Ask for merged API/resolved definition when layout data missing.
 ]}}}
 ```
 
-Each layout contains an ordered array. Map x/y/w/h and optional r/rx/ry to pose
-and rect; width/height default 1 only if absent, not when zero. Establish
-rotation defaults against real QMK fixtures and schema; report missing required
-origin if ambiguous. Preserve list order for positional keymap matching.
-Use matrix address when present; otherwise position address scoped to layout
-name. Source label is a default legend, not a binding. For matrix-bearing keys,
-also preserve source.index and set the explicit position alias from that index.
-Named complete layouts remain separate PhysicalLayout entries.
-Resolve an explicit name or known alias first. A sole layout is automatic.
-For multiple names without a requested default, select the first declared
-layout with a DEFAULT_LAYOUT warning naming it. Reject unknown names or aliases.
-Fixture cases always pass their selected name explicitly. Never assume the
-first layout is the owner's configuration.
+| Source | Normalization |
+| --- | --- |
+| Named layouts and nonempty `layout` arrays | Keep each declared name as a `PhysicalLayout.id`; preserve declaration order and the unsorted key order. An explicit `json_layout: false` marks unresolved QMK C-macro placeholder geometry and fails. Recognize `filename`, `c_macro` and `json_layout` as API metadata, not geometry. |
+| `x`, `y`, `w`, `h` | Use finite absolute u coordinates and positive rectangular dimensions. `w` and `h` each default to 1u only when absent. |
+| `r`, `rx`, `ry` | Rotation is stateless, in clockwise degrees on the x-right/y-down plane. A nonzero `r` requires both absolute board-space pivot coordinates. Omit all three for an unrotated key; `r: 0` is allowed with or without a complete pivot. Reject a partial pivot or a pivot without `r` rather than guessing or inheriting. |
+| `matrix` | If present, require exactly two nonnegative safe integers `[row, column]`. Assign a matrix press address, `m<row>-<col>` ID and a separate `{ kind: "position", layout, index }` alias. Repeats within a layout receive distinct `-<index>` suffixes for **all** occurrences and `DUPLICATE_ADDRESS` warnings at the repeats. Geometry is usable; a matrix binding matching multiple active keys fails. Repeats across different named layouts are allowed. |
+| No `matrix` | Assign `p<index>` and a position press address scoped to the canonical layout name. `index` is the zero-based source array index. |
+| `label` | Emit a single literal center legend, including an explicitly empty string. Do not infer text, keycodes or bindings. `hand` is recognized QMK metadata and does not move or label the key. |
+| Provenance and document identity | Each key stores `source.path` as the original JSON Pointer (including any API wrapper), and `source.index`. Document ID uses `layoutId`, the wrapper board key, `keyboard_folder`, `keyboard_name`, then `qmk` in that order. Display name uses `keyboard_name`, wrapper board key, `keyboard_folder`, `sourceName`, then `QMK keyboard`; a supplied `sourceName` is also copied to `meta.source`. Supply a stable explicit `layoutId` when the fallback is not unique enough for associated keymaps. |
+| `defaultLayout` option and `layout_aliases` | Resolve a requested exact name or a direct alias to its canonical name. Reject unknown names, shadowing aliases and targets that are missing or are only aliases. Without a request, use a sole layout automatically, or use the first declared layout with a `DEFAULT_LAYOUT` warning naming it. That is not a claim about the owner's configuration. |
 
-Official references: [QMK info.json](https://docs.qmk.fm/reference_info_json),
-[QMK API docs](https://github.com/qmk/qmk_api/blob/master/docs/keyboard_api.md),
-[firmware keyboards](https://github.com/qmk/qmk_firmware/tree/master/keyboards).
-Confirm currently supported fields with the versioned QMK schema at spike time.
+The adapter enforces [input and native resource limits](11-testing.md#security-and-resource-limits),
+returns source pointers (or an options pointer such as `/defaultLayout`) and
+returns no partial document. An unsupported per-key field (including an
+explicit `encoder` index) or layout-level field can change physical or address
+semantics, so it fails with `UNSUPPORTED_QMK_FIELD`. Board-level firmware
+metadata is not used to infer geometry: no turn addresses, knob shapes, ISO
+lip, blockers or display outlines are added. Board metadata warnings and
+registry-level selection/detection are P4.3 work.
+
+`qmkAdapter.detect(decoded)` is a shallow structural hint, not validation.
+It returns `match` for a named layout object containing a `layout` array in
+a supported shape, `possible` for recognizable QMK markers or an unresolved
+QMK-shaped board/envelope, and `no` for unrelated shapes, such as native layout
+arrays, VIA `layouts.keymap` rows, bare KLE and logical QMK saves. It does not
+read accessors to detect a format. Always handle a failed `parse` result.
+
+References: [QMK info.json](https://docs.qmk.fm/reference_info_json),
+[QMK API](https://github.com/qmk/qmk_api/blob/master/docs/keyboard_api.md),
+[pinned QMK schema](https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/data/schemas/keyboard.jsonschema#L420-L467),
+and [P4.2 evidence](m4.md#p42--resolved-qmk-adapter).
 
 ## VIA definitions
 

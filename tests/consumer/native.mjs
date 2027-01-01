@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { parseNative, parseKeymap } from "keyviz/adapters";
 import { parseCompact } from "keyviz/adapters/compact";
+import { qmkAdapter } from "keyviz/adapters/qmk";
 import {
   compileScene,
   createState,
@@ -76,6 +77,16 @@ assert.deepEqual(
 );
 assert.deepEqual(parseNative(JSON.stringify(compact.value)), compact);
 assert.equal(parseNative("[]").ok, false);
+const qmk = qmkAdapter.parse(
+  JSON.parse(text("tests/fixtures/keyboards/planck-rev6/qmk-keyboard.json")),
+  { defaultLayout: "LAYOUT_planck_mit" },
+);
+assert(qmk.ok);
+assert.equal(qmk.value.defaultLayout, "LAYOUT_planck_1x2uC");
+assert.equal(
+  compileScene(createState({ layout: qmk.value })).elements.length,
+  47,
+);
 await assert.rejects(import("keyviz/adapters/kle"), {
   code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
 });

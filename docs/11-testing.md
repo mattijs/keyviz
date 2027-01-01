@@ -210,8 +210,16 @@ viewport fit. Do not globally rebase the model or sort by coordinates.
 | Zoom65 | Explicit QMK blocker 67 vs first layout 71 vs legacy VIA default 69. Only the native enhancement supplies a circle and turn index with push (0,14) |
 | MacroPad | Explicit VIA e0 plus matrix (0,2). Native adds a display. Thirteen interactive bodies, display inert |
 
-Add synthetic QMK off-center rotation, matrix and position alias, VIA v2,
-VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
+The [QMK adapter tests](../tests/unit/qmk-adapter.test.ts) replay F01 and the
+independent WT60-D rows and picks through normalized documents. They also
+exercise pinned named Planck variants, Lily58 thumbs, unresolved placeholder
+geometry, literal labels, API provenance, an off-center rotation, and a
+repeated matrix address with working position binding. Negative cases assert
+source paths and check limits, frozen data, accessors, prototype-like names
+and malformed geometry. The [Expo walkthrough](m4.md#review-in-expo) checks
+Planck's 47/48-key change, rejection and recovery in a built consumer.
+
+Add separate VIA v2, VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
 gap, a translated pivot, unknown option and unsupported rotated choices.
 Document the subset proven per dialect and an explicit diagnostic for the rest.
 

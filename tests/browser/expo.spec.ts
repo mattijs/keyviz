@@ -176,6 +176,77 @@ async function checkCompact(page: Page) {
   ).toBe(7);
 }
 
+async function checkQmkImport(page: Page) {
+  const picker = page.getByLabel("Physical layout", { exact: true });
+  const requested = page.getByLabel("Default layout name or alias");
+  const input = page.getByLabel("QMK JSON");
+  const summary = page.locator("#summary");
+  const grid = "LAYOUT_ortho_4x12";
+  const mit = "LAYOUT_planck_1x2uC";
+  const keys = page.locator("#keyboard [data-key-id]");
+  const center = page.locator(
+    '#keyboard [data-key-id="m7-0"] [data-part="body"]',
+  );
+  const neighbor = page.locator('#keyboard [data-key-id="m7-5"]');
+  const error = page.getByRole("alert");
+  const submit = page.getByRole("button", { name: "Import QMK" });
+  await expect(picker).toHaveValue(mit);
+  await expect(requested).toHaveValue("LAYOUT_planck_mit");
+  await expect(summary).toHaveText(
+    `Planck · ${mit} · 47 keys · Widest key: 2u`,
+  );
+  await expect(keys).toHaveCount(47);
+  await expect(neighbor).toHaveCount(0);
+  const wide = await center.getAttribute("width");
+
+  await picker.focus();
+  await picker.selectOption(grid);
+  await expect(picker).toBeFocused();
+  await expect(picker).toHaveValue(grid);
+  await expect(summary).toHaveText(
+    `Planck · ${grid} · 48 keys · Widest key: 1u`,
+  );
+  await expect(keys).toHaveCount(48);
+  await expect(neighbor).toBeVisible();
+  expect(Number(await center.getAttribute("width"))).toBeLessThan(Number(wide));
+
+  const original = await input.inputValue();
+  await requested.fill("LAYOUT_missing");
+  await requested.press("Enter");
+  await expect(requested).toBeFocused();
+  await expect(error).toContainText("UNKNOWN_LAYOUT at /defaultLayout");
+  await expect(error).toContainText("The last valid preview is unchanged.");
+  await expect(picker).toHaveValue(grid);
+  await expect(keys).toHaveCount(48);
+
+  await requested.fill("");
+  await submit.click();
+  await expect(error).toBeEmpty();
+  await expect(page.locator("#warnings")).toContainText(
+    `DEFAULT_LAYOUT at /layouts. Using first declared layout "${grid}"`,
+  );
+
+  const bad = JSON.parse(original);
+  bad.layouts.LAYOUT_ortho_4x12.layout[0].w = 0;
+  await input.fill(JSON.stringify(bad));
+  await submit.click();
+  await expect(error).toContainText(
+    "INVALID_SHAPE at /layouts/LAYOUT_ortho_4x12/layout/0/w",
+  );
+  await expect(keys).toHaveCount(48);
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(input).toHaveValue(original);
+    await expect(picker).toHaveValue(mit);
+    await expect(keys).toHaveCount(47);
+    await expect(error).toBeEmpty();
+    await expect(page.locator("#warnings")).toBeHidden();
+    await expect(page.locator("#keyboard svg")).toHaveCount(1);
+  }
+  await picker.selectOption(grid);
+  await expect(keys).toHaveCount(48);
+}
+
 async function checkSceneInspector(page: Page) {
   const press = async (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
@@ -1345,6 +1416,7 @@ async function checkRendererReview(page: Page) {
 const readyChecks: Record<string, (page: Page) => Promise<void>> = {
   "plain-html-embed": checkPlainHtmlEmbed,
   compact: checkCompact,
+  "qmk-import": checkQmkImport,
   "split-space": checkKeymaps,
   "layer-switching": checkLayerSwitching,
   "scene-inspector": checkSceneInspector,
@@ -1504,6 +1576,30 @@ test("Expo links all staged ready routes and serves just the staged site", async
       404,
     );
   }
+});
+
+test("the QMK named layout import works in the Expo shell and standalone at both widths", async ({
+  page,
+  request,
+}) => {
+  const route = "imports/qmk/";
+  const failures = await observeLocalOnly(page);
+  const fixture = await request.get(new URL(route + "planck.json", expo).href);
+  expect(await fixture.body()).toEqual(
+    await readFile("tests/fixtures/keyboards/planck-rev6/qmk-keyboard.json"),
+  );
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    for (const file of ["", "example.html"]) {
+      const url = new URL(route + file, expo);
+      expect((await page.goto(url.href))?.ok()).toBe(true);
+      await checkQmkImport(page);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+  expect(failures).toEqual([]);
 });
 
 test("the renderer example works in the Expo shell and as a standalone page on desktop and mobile", async ({
@@ -1767,6 +1863,7 @@ test("the built package also resolves in Node without the browser shell", () => 
 
 for (const [route, fixture] of [
   ["layouts/compact/", "compact.json"],
+  ["imports/qmk/", "planck.json"],
   ["keymaps/split-space/", "layout.json"],
   ["keymaps/layer-switching/", "layout.json"],
   ["layouts/scene-inspector/", "layout.json"],
@@ -1815,6 +1912,8 @@ test("the staged Expo is excluded from the private package", () => {
   const [pack]: { files: { path: string }[] }[] = JSON.parse(output);
   const paths = pack?.files.map(({ path }) => path);
   expect(paths).toContain("dist/index.js");
+  expect(paths).toContain("dist/adapters/qmk.js");
+  expect(paths).toContain("dist/adapters/qmk.d.ts");
   expect(paths).toContain("dist/renderers/svg.js");
   expect(paths).toContain("dist/renderers/svg.d.ts");
   expect(paths).toContain("dist/controls/index.js");

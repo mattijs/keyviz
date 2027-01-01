@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import a named QMK layout · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    #keyboard { width: 100%; height: clamp(7rem, 32vw, 13rem); }
+    #summary { overflow-wrap: anywhere; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters/qmk": "../../lib/qmk.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Imports</p>
+    <h1>Import a named QMK layout</h1>
+    <p>Import the resolved Planck rev6 definition with the alias <code>LAYOUT_planck_mit</code>. Start with 47 keys and a wide center key. Choose <code>LAYOUT_ortho_4x12</code> in the preview for a 48-key grid with separate center keys.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Resolved board JSON</h2>
+        <form id="import-form">
+          <p id="error" role="alert"></p>
+          <label for="qmk-input">QMK JSON</label>
+          <textarea id="qmk-input" rows="12" spellcheck="false" disabled></textarea>
+          <p><label for="default-layout">Default layout name or alias</label>
+            <input id="default-layout" type="text" autocomplete="off" spellcheck="false" aria-describedby="default-hint" disabled>
+          </p>
+          <p id="default-hint">Leave blank to use the first declared layout. Try an unknown name to see the error without changing the preview.</p>
+          <div class="actions">
+            <button type="submit" class="primary" disabled>Import QMK</button>
+            <button type="button" id="reset" disabled>Reset</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="preview-title">
+        <h2 id="preview-title">Physical layout preview</h2>
+        <div><label for="layout">Physical layout</label> <select id="layout" disabled></select></div>
+        <p id="summary" role="status">Loading the resolved Planck definition…</p>
+        <p id="warnings" role="status" hidden></p>
+        <div id="keyboard"></div>
+        <details>
+          <summary>Current configuration</summary>
+          <pre tabindex="0" aria-label="Current layout configuration"><code id="configuration"></code></pre>
+        </details>
+      </section>
+    </div>
+    <p>This is physical geometry, not firmware or a logical keymap. Only source labels become legends; this Planck definition does not supply them. The raw reference is from <a href="https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/planck/rev6/keyboard.json">QMK firmware</a> and retains its <a href="./QMK-GPL-2.0.txt">license notice</a>. For standalone use, copy the files shown below into a folder two levels under a local HTTP root and place the staged <code>lib/</code> folder at that root.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../layouts/compact/">Compact authoring</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/05-adapters.md#qmk-board-definition">QMK adapter contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

@@ -29,6 +29,9 @@ focus to the search field. Try a word that has no matches, then clear again.
   activation, switch between two physical layouts and dispose/remount. Copy
   the two source files to a blank local HTTP root with the built modules;
   follow the [copy walkthrough](../docs/17-expo.md#copy-a-plain-html-embed).
+- [Import a named QMK layout](http://127.0.0.1:8001/imports/qmk/) starts with
+  the pinned Planck at 47 keys and a 2u center key. Choose the 48-key grid,
+  try an unknown default name and reset. See the [P4.2 walkthrough](../docs/m4.md#review-in-expo).
 - [Compact authoring](http://127.0.0.1:8001/layouts/compact/) expands four keys.
   Change the space width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`.
   Restore 6.25, expand again and inspect the circular encoder.

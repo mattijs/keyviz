@@ -305,8 +305,8 @@ Branch `c1-catalog-previews` from `ee4f69b`. Astra coordinates; Sol (high) imple
 Branch `m4-qmk-import` from `e2c22ed`. Astra coordinates; Sol (high) implements one assignment at a time.
 
 - [x] P4.1 · Independent F01 and WT60-D native row/matrix comparisons. Only native Enter hits (13.625, 1.5); both hit # at (13.625, 2.5). Lint, types, 314 unit tests, fixture verification and seven site checks passed before implementation.
-- [ ] P4.2 assigned · Resolved named QMK layouts, identity, order and strict defaults.
-- [ ] P4.3 · Explicit selection, detection and diagnostics; no KLE parser or inferred geometry.
+- [x] P4.2 · Resolved QMK import. Proposed [ADR-0031](docs/adr/0031-resolved-qmk.md). Lint, types, 343 unit and six focused cross-engine checks passed: `/imports/qmk/` at 375/1280 shell and standalone, 47 ↔ 48 keys, invalid import recovery and blocked fixture.
+- [ ] P4.3 assigned · Explicit selection, detection and diagnostics; no KLE parser or inferred geometry.
 - [ ] P4.4 · Compare both DOM renderers, order, pivots and hit points.
 - [ ] E4 · Runnable imports, anatomy and common-scale examples.
 - [ ] C2 · Catalog references, provenance and pending build details.
