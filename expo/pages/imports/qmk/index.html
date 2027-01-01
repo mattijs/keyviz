@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import native and QMK layouts · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    #keyboard { width: 100%; height: clamp(7rem, 32vw, 13rem); }
+    #summary, #warnings, #error { overflow-wrap: anywhere; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/adapters/qmk": "../../lib/qmk.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Imports</p>
+    <h1>Import native and QMK layouts</h1>
+    <p>Start with the resolved Planck rev6 definition: <code>LAYOUT_planck_mit</code> selects 47 keys and a wide center key. Choose <code>LAYOUT_ortho_4x12</code> for a 48-key grid. Try automatic detection with native JSON or load an ambiguous sample, then choose QMK explicitly to recover.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Physical layout JSON</h2>
+        <form id="import-form">
+          <p id="error" role="alert"></p>
+          <p><label for="format">Import format</label>
+            <select id="format" disabled>
+              <option value="auto">Automatic detection</option>
+              <option value="native">Native</option>
+              <option value="qmk">QMK</option>
+            </select>
+          </p>
+          <label for="layout-input">Layout JSON</label>
+          <textarea id="layout-input" rows="12" spellcheck="false" disabled></textarea>
+          <p><label for="default-layout">Default layout name or alias</label>
+            <input id="default-layout" type="text" autocomplete="off" spellcheck="false" aria-describedby="default-hint" disabled>
+          </p>
+          <p id="default-hint">QMK only. Leave blank to use the first declared layout. An unknown name leaves the preview unchanged.</p>
+          <div class="actions">
+            <button type="submit" class="primary" disabled>Import layout</button>
+            <button type="button" id="try-native" disabled>Try native JSON</button>
+            <button type="button" id="try-ambiguous" disabled>Try ambiguous JSON</button>
+            <button type="button" id="reset" disabled>Reset</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="preview-title">
+        <h2 id="preview-title">Physical layout preview</h2>
+        <div><label for="layout">Physical layout</label> <select id="layout" disabled></select></div>
+        <p id="summary" role="status">Loading the resolved Planck definition…</p>
+        <details id="warnings" hidden>
+          <summary><span id="warning-count" role="status"></span></summary>
+          <ul id="warning-list"></ul>
+        </details>
+        <div id="keyboard"></div>
+        <details>
+          <summary>Current configuration</summary>
+          <pre tabindex="0" aria-label="Current layout configuration"><code id="configuration"></code></pre>
+        </details>
+      </section>
+    </div>
+    <p>This is physical geometry, not firmware or a logical keymap. Only source labels become legends; this Planck definition does not supply them. The raw reference is from <a href="https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/planck/rev6/keyboard.json">QMK firmware</a> and retains its <a href="./QMK-GPL-2.0.txt">license notice</a>. For standalone use, copy the files shown below into a folder two levels under a local HTTP root and place the staged <code>lib/</code> folder at that root.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../../layouts/compact/">Compact authoring</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/05-adapters.md#registry-and-format-selection">Layout import contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

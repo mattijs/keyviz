@@ -146,6 +146,7 @@ for the internal 0.1 milestone.
 | `keyviz/renderers/html.css` | Scoped HTML renderer styles |
 | `keyviz/adapters` and `keyviz/adapters/*` | Registry, native parsing and supported individual format adapters |
 | `keyviz/adapters/compact` | Explicit compact authoring into a native layout |
+| `keyviz/adapters/qmk` | Explicit import of one resolved QMK board into named native layouts |
 
 Keep core, geometry and controller safe for Node and declarations without DOM
 types. Core never imports the controller. State types live in core. Geometry

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare keyboards at one scale · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    #comparison { --unit: 40px }
+    .toolbar { align-items: end; margin-top: 1.5rem }
+    .scale-readout { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: .75rem 1rem }
+    .ruler { display: inline-block; width: var(--unit); height: .65rem; border: solid currentColor; border-width: 0 1px 2px }
+    .board-stack { display: grid; gap: 1rem; margin-block: 1rem 1.5rem }
+    .rail { overflow-x: auto; padding: .45rem; background: #eff3ef; border: 1px solid var(--line); border-radius: .5rem }
+    .board { width: calc(var(--unit) * var(--board-width)); height: calc(var(--unit) * var(--board-height)) }
+    .readouts { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem }
+    .readouts p { margin: 0 }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters/qmk": "../../lib/qmk.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main id="comparison">
+    <p class="kicker">Layouts · Comparison</p>
+    <h1>Compare keyboards at one scale</h1>
+    <p>The WT60-D ANSI starts at 15 × 5 u and the Planck center layout at 12 × 4 u. One unit is 40 CSS pixels in both drawings, so the shorter Planck really draws narrower. Select a key on either board; the other keeps its own selection.</p>
+    <div class="actions toolbar">
+      <div><label for="scale">Shared scale</label>
+        <select id="scale" disabled>
+          <option value="18">18 CSS px/u · Compact</option>
+          <option value="40" selected>40 CSS px/u · Standard</option>
+          <option value="56">56 CSS px/u · Detail</option>
+        </select>
+      </div>
+      <button type="button" id="reset" disabled>Reset</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <p class="scale-readout"><span class="ruler" aria-hidden="true"></span><span id="scale-readout" role="status">Loading both reference layouts…</span></p>
+    <p id="scroll-hint">On a narrow screen, choose Compact for an overview, or scroll each keyboard sideways at larger scales. Focus a keyboard viewport and use the arrow keys to scroll it. Tab to keys and press Enter or Space to select.</p>
+    <div class="board-stack" id="boards" hidden>
+      <section class="panel" aria-labelledby="wt-title" data-side="wt">
+        <h2 id="wt-title">WT60-D</h2>
+        <div><label for="wt-layout">WT60-D layout</label>
+          <select id="wt-layout">
+            <option value="LAYOUT_60_ansi">ANSI</option>
+            <option value="LAYOUT_60_iso">ISO · QMK rectangle</option>
+          </select>
+        </div>
+        <div class="readouts" aria-live="polite">
+          <p data-readout="size"></p>
+          <p data-readout="selection"></p>
+        </div>
+        <div class="rail" role="region" tabindex="0" aria-label="WT60-D keyboard viewport" aria-describedby="scroll-hint"><div class="board"></div></div>
+      </section>
+      <section class="panel" aria-labelledby="planck-title" data-side="planck">
+        <h2 id="planck-title">Planck rev6</h2>
+        <div><label for="planck-layout">Planck layout</label>
+          <select id="planck-layout">
+            <option value="LAYOUT_planck_1x2uC">2u center (MIT)</option>
+            <option value="LAYOUT_ortho_4x12">4 × 12 grid</option>
+          </select>
+        </div>
+        <div class="readouts" aria-live="polite">
+          <p data-readout="size"></p>
+          <p data-readout="selection"></p>
+        </div>
+        <div class="rail" role="region" tabindex="0" aria-label="Planck keyboard viewport" aria-describedby="scroll-hint"><div class="board"></div></div>
+        <p>The Planck reference supplies geometry and matrix addresses, but no physical legends. Select a key to see its address.</p>
+      </section>
+    </div>
+    <p>Each board uses its own <code>createState</code> snapshot and <code>SvgRenderer</code>. The example sizes each host from its padded <code>compileScene</code> bounds and the one shared scale; it does not stretch each board to fill its panel. CSS pixels show relative size, not a measurement in millimeters.</p>
+    <p>The resolved <a href="https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt60_d/keyboard.json">WT60-D</a> and <a href="https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/planck/rev6/keyboard.json">Planck</a> inputs come from the pinned QMK revision with its <a href="./QMK-GPL-2.0.txt">license notice</a>. These are layout references, not installed hardware or firmware keymaps.</p>
+    <p>To run outside Expo, copy the source files for this page into a folder two levels under a local HTTP root. Place the staged <code>lib/</code> folder and shared <code>example.css</code> at that root.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../anatomy/">ISO keyboard anatomy</a>
+      <a href="../../imports/qmk/">QMK import walkthrough</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/04-geometry.md#fit-and-render-scale">Fit and render scale</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

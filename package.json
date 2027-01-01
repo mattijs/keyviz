@@ -42,6 +42,10 @@
     "./adapters/compact": {
       "types": "./dist/adapters/compact.d.ts",
       "import": "./dist/adapters/compact.js"
+    },
+    "./adapters/qmk": {
+      "types": "./dist/adapters/qmk.d.ts",
+      "import": "./dist/adapters/qmk.js"
     }
   },
   "sideEffects": [

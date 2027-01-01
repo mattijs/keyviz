@@ -29,6 +29,17 @@ focus to the search field. Try a word that has no matches, then clear again.
   activation, switch between two physical layouts and dispose/remount. Copy
   the two source files to a blank local HTTP root with the built modules;
   follow the [copy walkthrough](../docs/17-expo.md#copy-a-plain-html-embed).
+- [Import a named QMK layout](http://127.0.0.1:8001/imports/qmk/) starts with
+  the pinned Planck at 47 keys and a 2u center key. Choose the 48-key grid,
+  try an unknown default name and reset. See the [P4.2 walkthrough](../docs/m4.md#review-in-expo).
+- [Keyboard anatomy](http://127.0.0.1:8001/layouts/anatomy/) examines the
+  WT60-D ISO Enter lip, notch and stem on both the independently authored
+  native layout and the QMK import. Select a key to inspect its bounds,
+  pivot and matrix, or enter your own probe point.
+- [Compare keyboards at one scale](http://127.0.0.1:8001/layouts/comparison/)
+  shows WT60-D and Planck at the same CSS pixels per u. Switch named layouts,
+  select keys independently and choose Compact or scroll the drawings on a
+  phone. See the [E4 walkthroughs](../docs/m4.md#e4--keyboard-anatomy-and-common-scale-comparison).
 - [Compact authoring](http://127.0.0.1:8001/layouts/compact/) expands four keys.
   Change the space width to zero. Expect `INVALID_SHAPE` at `/keys/2/w`.
   Restore 6.25, expand again and inspect the circular encoder.

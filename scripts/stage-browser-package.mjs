@@ -12,6 +12,7 @@ const entries = {
   html: "keyviz/renderers/html",
   adapters: "keyviz/adapters",
   compact: "keyviz/adapters/compact",
+  qmk: "keyviz/adapters/qmk",
 };
 
 // Resolve through public exports just as a browser consumer would.

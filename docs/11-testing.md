@@ -201,7 +201,7 @@ viewport fit. Do not globally rebase the model or sort by coordinates.
 
 | Case | Expected assertions |
 | --- | --- |
-| WT60-D ANSI | All 61 matrix matches at +2.5u x, same y and sizes, 15 × 5u content |
+| WT60-D ANSI | All 61 matrix matches, 15 × 5u content. Native and QMK match at zero offset; VIA is +2.5u x with the same y and sizes |
 | WT60-D ISO | Compare QMK rectangular Enter with a native union in M4, then VIA in M5. The derived KLE reference shows the same lip. At (13.625,1.5) only the union hits Enter. At (13.625,2.5) both boards hit #, QMK matrix (2,12). Order differs |
 | Lily58 | 58 matches at +0.5u x for VIA and Vial. Equal parsed layouts exercise ambiguous detection. Add a distinct synthetic Vial option and encoder |
 | Planck | Explicit QMK LAYOUT_planck_1x2uC gives 47, first name gives 48. VIA choices give 47/48/46/44. Do not equate matrix and geometry dimensions |
@@ -210,8 +210,38 @@ viewport fit. Do not globally rebase the model or sort by coordinates.
 | Zoom65 | Explicit QMK blocker 67 vs first layout 71 vs legacy VIA default 69. Only the native enhancement supplies a circle and turn index with push (0,14) |
 | MacroPad | Explicit VIA e0 plus matrix (0,2). Native adds a display. Thirteen interactive bodies, display inert |
 
-Add synthetic QMK off-center rotation, matrix and position alias, VIA v2,
-VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
+The [QMK adapter tests](../tests/unit/qmk-adapter.test.ts) replay F01 and the
+independent WT60-D rows and picks through normalized documents. They also
+exercise pinned named Planck variants, Lily58 thumbs, unresolved placeholder
+geometry, literal labels, API provenance, an off-center rotation, and a
+repeated matrix address with working position binding. Negative cases assert
+source paths and check limits, frozen data, accessors, prototype-like names
+and malformed geometry. The [registry tests](../tests/unit/layout-adapters.test.ts)
+check native by default, explicit QMK opt-in, candidate order, source paths,
+metadata warnings and rejection without a partial document. They assert that
+`match` does not outrank `possible`. The [Expo walkthrough](m4.md#review-in-expo)
+checks Planck's 47/48-key change, native auto-detection, ambiguity and invalid
+input recovery in a built consumer.
+
+### M4 DOM geometry parity
+
+The [P4.4 browser contract](../tests/browser/qmk-renderers.spec.ts) mounts the
+same scene into both DOM backends through staged public entries. Independently
+project the F01 expectations and native WT60-D rows, pinned Planck and Lily58
+rectangle positions, and hand-calculated synthetic rotation corners. Check
+scene and DOM order, key geometry and labels, and each board-space probe against
+both the browser hit target and actual activation. Test the same hosts after
+resize, at 530 × 180 and 320 × 230 CSS px, with the existing 0.5 CSS px
+position tolerance. Measure the rotation corners rather than the screen bounding
+box alone. Confirm the ISO notch using hit tests, not its bounding box.
+
+Run `npm run test:browser -- --browser=all tests/browser/qmk-renderers.spec.ts tests/browser/dom-renderers.spec.ts -g 'P4.4'`.
+The [native DOM tests](../tests/browser/dom-renderers.spec.ts) also run F03/F04/F06/F07:
+the concave notch, full stepped-key hit target and inert decal, negative rotated
+clusters, and off-center oblique pivot. This does not imply QMK imports those
+native features. See [P4.4 results and limitations](m4.md#p44--svg-and-html-geometry-parity).
+
+Add separate VIA v2, VIA v3 and Vial cases. For S05 test equal bounding boxes hiding a different
 gap, a translated pivot, unknown option and unsupported rotated choices.
 Document the subset proven per dialect and an explicit diagnostic for the rest.
 
@@ -370,7 +400,10 @@ plain HTML page mounts a viewer and standalone selector with the optional
 stylesheet and verifies synchronized updates, scoped styles, distinct local
 highlights, native focus locality and disposal. The packed check also hides
 and restores real HTML hit targets, crops a mounted SVG without renderer CSS,
-and typechecks the immutable viewport API from `keyviz/geometry`.
+and typechecks the immutable viewport API from `keyviz/geometry`. The same
+packed check runs and typechecks `keyviz/adapters` and the explicit QMK subpath
+without DOM types. It checks that importing the registry does not load QMK or
+compact and importing the QMK subpath does not change the default registry.
 The SVG host runs `createState`, `reduceState` and `compileScene` without
 requesting the controller, viewer, controls, adapters or CSS. A bare Node
 consumer also compares host and managed selection through the installed
@@ -427,6 +460,15 @@ HTML at 375 and 1280 CSS px, tests local scrolling and inert regions, and
 can capture inspection screenshots without creating baselines. Actual
 200% browser zoom is a separate manual check.
 
+The [E4 checks](../tests/browser/expo.spec.ts) run the
+[anatomy and comparison walkthroughs](m4.md#e4--keyboard-anatomy-and-common-scale-comparison)
+in the shell and standalone at 375 and 1280 CSS px. The anatomy test checks
+reference coordinates and both the Enter-only and full-board picks. The
+comparison measures the browser's rendered 1u targets across boards instead
+of trusting their scale labels. Both test keyboard input, double reset,
+missing-data recovery and the staged source inputs. The ready-route check
+also verifies the copyable source bytes and local-only requests.
+
 ## Catalog consumer integration (M3–M7)
 
 Use the [personal keyboard catalog](14-catalog-example.md) to test local
@@ -438,9 +480,11 @@ binding with the original, reject bad layer or position data and check local
 links and notices. The [catalog browser suite](../tests/browser/catalog.spec.ts)
 blocks external traffic and checks desktop keyboard use, phone-width touch,
 no-JS navigation, failure and recovery, and an exact standalone copy. Both
-suites are part of the standard checks. See the [review walkthrough](c1.md)
-for commands and remaining hands-on checks. Do not treat reference drawings
-as renderer screenshot goldens.
+suites are part of the standard checks. See the [C1 walkthrough](c1.md)
+for commands and remaining hands-on checks. [C2](m4.md#c2--catalog-pcb-and-format-references)
+adds verbatim QMK and native ISO staging checks, independent 60% viewers,
+Jules’s host layer controls and import failure recovery at 375/1280 CSS px.
+Do not treat reference drawings as renderer screenshot goldens.
 
 ### Sonsei catalog check
 

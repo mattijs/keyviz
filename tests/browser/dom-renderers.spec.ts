@@ -11,6 +11,7 @@ import pairedMap from "../../docs/examples/keymap.json" with { type: "json" };
 import paired from "../../docs/examples/expectations.json" with { type: "json" };
 import matrix from "../fixtures/synthetic/expectations.json" with { type: "json" };
 import iso from "../fixtures/synthetic/f03/iso.native.json" with { type: "json" };
+import stepped from "../fixtures/synthetic/f04/stepped.native.json" with { type: "json" };
 import split from "../fixtures/synthetic/f06/split.native.json" with { type: "json" };
 import pivot from "../fixtures/synthetic/f07/pivot.native.json" with { type: "json" };
 import literal from "../fixtures/synthetic/f12/literal.native.json" with { type: "json" };
@@ -864,7 +865,35 @@ for (const backend of backends)
       await pickCss(page, [115, 315], "space-right", [0.5, 3]);
     });
 
-    test("matches isolated concavity, orthogonal and oblique pivots, overlap and empty scenes", async ({
+    test("P4.4 native F04 keeps the full stepped hit target and an inert decal", async ({
+      page,
+    }) => {
+      await open(page, backend);
+      await mount(page, stepped);
+      const root = page.locator(board);
+      await expect(root.getByRole("button")).toHaveCount(3);
+      const decal = root.locator('[data-key-id="decal"]');
+      await expect(decal).toHaveAttribute("aria-hidden", "true");
+      await expect(decal).not.toHaveAttribute("tabindex");
+      const bounds = padded([0, 0, 4.75, 1]);
+      await worldPicks(page, bounds, pairedSize, matrix.f04.picks);
+      const width = matrix.f04.entries[0]!.physicalWidth;
+      await landmarks(
+        page,
+        "caps",
+        [
+          [0, 0],
+          [width, 1],
+        ],
+        [
+          [0, 0],
+          [width, 1],
+        ].map((point) => project(bounds, pairedSize, point)),
+        width,
+      );
+    });
+
+    test("P4.4 native F03/F06/F07 match isolated concavity and off-center rotations", async ({
       page,
     }) => {
       await open(page, backend);
@@ -909,6 +938,31 @@ for (const backend of backends)
         2,
       );
       await worldPicks(page, pivotBounds, pairedSize, matrix.f07.picks);
+      await mount(page, split);
+      const bounds = padded(matrix.f06.contentBounds);
+      const first = matrix.f06.entries[0]!;
+      await landmarks(
+        page,
+        first.id,
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+        ],
+        [
+          [-2.25, -1.5],
+          [-2.25, -0.5],
+          [-3.25, -0.5],
+        ].map((world) => project(bounds, pairedSize, world)),
+      );
+      await worldPicks(page, bounds, pairedSize, [
+        ...matrix.f06.entries.map(({ id, center }) => ({ world: center, id })),
+        matrix.f06.gapPick,
+      ]);
+    });
+
+    test("matches overlap and empty scenes", async ({ page }) => {
+      await open(page, backend);
       await mount(page, overlap, undefined, [660, 410]);
       await landmarks(
         page,
@@ -946,27 +1000,6 @@ for (const backend of backends)
         await expect(inert).toHaveAttribute("aria-hidden", "true");
         await expect(inert).not.toHaveAttribute("tabindex", /.+/);
       }
-      await mount(page, split);
-      const bounds = padded(matrix.f06.contentBounds);
-      const first = matrix.f06.entries[0]!;
-      await landmarks(
-        page,
-        first.id,
-        [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-        ],
-        [
-          [-2.25, -1.5],
-          [-2.25, -0.5],
-          [-3.25, -0.5],
-        ].map((world) => project(bounds, pairedSize, world)),
-      );
-      await worldPicks(page, bounds, pairedSize, [
-        ...matrix.f06.entries.map(({ id, center }) => ({ world: center, id })),
-        matrix.f06.gapPick,
-      ]);
       const viewportSize = [360, 160];
       await mount(page, viewport, undefined, viewportSize);
       for (const fixture of matrix.f15.views) {

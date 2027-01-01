@@ -116,6 +116,24 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
       assert(files.some(url => url.endsWith("/core/index.js")));
       assert(!files.some(url => /\\/(renderers|adapters|controller|controls|viewer)\\//.test(url) || url.endsWith(".css")), files.join("\\n"));
       files.length = 0;
+      const { createRegistry, nativeAdapter, parseLayout } = await import("keyviz/adapters");
+      assert(files.some(url => url.endsWith("/adapters/index.js")));
+      assert(!files.some(url => /\\/(qmk\\.js|compact\\.js|renderers\\/|controller\\/|controls\\/|viewer\\/)/.test(url) || url.endsWith(".css")), files.join("\\n"));
+      const source = { layouts: { LAYOUT_test: { layout: [{ x: 0, y: 0 }] } } };
+      assert.deepEqual(createRegistry().adapters.map(({ id }) => id), ["native"]);
+      assert.equal(parseLayout(JSON.stringify(input.layout)).ok, true);
+      assert.equal(parseLayout(source).ok, false);
+      files.length = 0;
+      const { qmkAdapter } = await import("keyviz/adapters/qmk");
+      assert(files.some(url => url.endsWith("/adapters/qmk.js")));
+      assert.equal(parseLayout(source).ok, false);
+      const registry = createRegistry([nativeAdapter, qmkAdapter]);
+      const parsed = parseLayout(JSON.stringify(source), { registry, format: "qmk" });
+      assert.equal(parsed.ok, true);
+      assert.equal(parsed.value.defaultLayout, "LAYOUT_test");
+      assert.equal(parsed.value.layouts[0].elements[0].source.path, "/layouts/LAYOUT_test/layout/0");
+      assert.deepEqual(parseLayout(source, { registry }), parsed);
+      files.length = 0;
       const { createKeyboard } = await import("keyviz/controller");
       const keyboard = createKeyboard(input);
       assert.equal(keyboard.getSnapshot().revision, 0);
@@ -190,6 +208,10 @@ test("packed viewer, controls and both viewport-capable renderers work unbundled
       `
       import { compileScene, createState, reduceState, type KeyboardState, type AppearanceInput, type Metrics, type Paint, type Scene } from "keyviz/core";
       import { fitViewport, type Viewport, type ViewportControls } from "keyviz/geometry";
+      import { createRegistry, nativeAdapter, parseLayout, type AdapterRegistry, type LayoutParseResult } from "keyviz/adapters";
+      import { qmkAdapter } from "keyviz/adapters/qmk";
+      const registry: AdapterRegistry = createRegistry([nativeAdapter, qmkAdapter]);
+      export const importLayout = (source: unknown): LayoutParseResult => parseLayout(source, { registry });
       export const inspectViewport = (controls: ViewportControls): Viewport => controls.getViewport();
       import { createKeyboard, type Keyboard, type Snapshot } from "keyviz/controller";
       export const inspect = (keyboard: Keyboard): Snapshot => keyboard.getSnapshot();

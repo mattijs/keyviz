@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard anatomy: inspect ISO Enter · Keyviz Expo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../example.css">
+  <style>
+    .workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem 2rem }
+    #probe-form { margin-top: 1.5rem }
+    fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0 }
+    legend { margin-bottom: .5rem; font-weight: 650 }
+    .coordinates { align-items: end; margin-top: .8rem }
+    .coordinates input { width: 8rem; padding-inline: .6rem }
+    .iso-detail { display: block; width: 100%; height: auto; max-height: 16rem; background: #f3f6f2; border-radius: .6rem }
+    .outline { fill: #cee9df; stroke: #006963; stroke-width: .025 }
+    .outline[data-contour="hash"] { fill: #e3eae8; stroke: #486262 }
+    .enter-bounds { fill: none; stroke: #172f32; stroke-width: .025; stroke-dasharray: .05 .04 }
+    .pivot { fill: white; stroke: #172f32; stroke-width: .025 }
+    .probe { fill: #b14218; stroke: white; stroke-width: .02 }
+    .board { width: 100%; aspect-ratio: 15.3 / 5.3 }
+    dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: .2rem .85rem; font-size: .9rem }
+    dt { font-weight: 650 }
+    dd { margin: 0; overflow-wrap: anywhere }
+    .caption { font-size: .9rem }
+    @media (max-width: 780px) { .workspace { grid-template-columns: minmax(0, 1fr) } }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "keyviz/adapters": "../../lib/adapters.js",
+      "keyviz/adapters/qmk": "../../lib/qmk.js",
+      "keyviz/core": "../../lib/core.js",
+      "keyviz/geometry": "../../lib/geometry.js",
+      "keyviz/renderers/svg": "../../lib/svg.js"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <p class="kicker">Layouts · Anatomy</p>
+    <h1>Keyboard anatomy: inspect ISO Enter</h1>
+    <p>Probe the same point on two WT60-D ISO references. Start at the lip: the independently authored native union hits Enter, while the imported QMK rectangle misses. Try the notch next: Enter misses on both, but the full boards hit <kbd>#</kbd>.</p>
+    <form id="probe-form" novalidate>
+      <fieldset id="controls" disabled>
+        <legend>Board-space probe</legend>
+        <div class="actions" role="group" aria-label="Point presets">
+          <button type="button" data-probe="lip" aria-pressed="true">Lip</button>
+          <button type="button" data-probe="notch" aria-pressed="false">Notch / #</button>
+          <button type="button" data-probe="stem" aria-pressed="false">Stem</button>
+        </div>
+        <div class="actions coordinates">
+          <div><label for="probe-x">Probe X (u)</label><input type="number" id="probe-x" step="any" required value="13.625" aria-describedby="error"></div>
+          <div><label for="probe-y">Probe Y (u)</label><input type="number" id="probe-y" step="any" required value="1.5" aria-describedby="error"></div>
+          <button type="submit">Probe point</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="error" role="alert"></p>
+    <p id="probe-position" role="status">Loading the two WT60-D references…</p>
+    <p class="caption">In each close-up, the Enter outline is solid, its bounds are dashed, the hollow ring marks its pivot and the filled dot marks the probe. The outlined neighbor at lower left is <kbd>#</kbd>. The board itself uses the same coordinates: x right, y down.</p>
+    <div class="workspace" id="boards" hidden>
+      <section class="panel" aria-labelledby="native-title" data-side="native">
+        <h2 id="native-title">Native ISO</h2>
+        <p>Enter is the union of two rectangles.</p>
+        <svg class="iso-detail" viewBox="12.55 0.8 2.65 2.4" aria-hidden="true"></svg>
+        <dl aria-live="polite">
+          <dt>Enter alone</dt><dd data-readout="enter-hit"></dd>
+          <dt>Full-board pick</dt><dd data-readout="board-hit"></dd>
+          <dt>Content bounds</dt><dd data-readout="board-bounds"></dd>
+        </dl>
+        <p class="caption">Select a key to inspect it.</p>
+        <div class="board"></div>
+        <dl aria-live="polite" aria-label="Native key details">
+          <dt>Inspected key</dt><dd data-readout="key"></dd>
+          <dt>Key bounds</dt><dd data-readout="key-bounds"></dd>
+          <dt>Pivot / angle</dt><dd data-readout="pivot"></dd>
+          <dt>Matrix row, col</dt><dd data-readout="matrix"></dd>
+        </dl>
+      </section>
+      <section class="panel" aria-labelledby="qmk-title" data-side="qmk">
+        <h2 id="qmk-title">QMK ISO</h2>
+        <p>Enter is the single rectangle supplied by QMK.</p>
+        <svg class="iso-detail" viewBox="12.55 0.8 2.65 2.4" aria-hidden="true"></svg>
+        <dl aria-live="polite">
+          <dt>Enter alone</dt><dd data-readout="enter-hit"></dd>
+          <dt>Full-board pick</dt><dd data-readout="board-hit"></dd>
+          <dt>Content bounds</dt><dd data-readout="board-bounds"></dd>
+        </dl>
+        <p class="caption">Select a key to inspect it.</p>
+        <div class="board"></div>
+        <dl aria-live="polite" aria-label="QMK key details">
+          <dt>Inspected key</dt><dd data-readout="key"></dd>
+          <dt>Key bounds</dt><dd data-readout="key-bounds"></dd>
+          <dt>Pivot / angle</dt><dd data-readout="pivot"></dd>
+          <dt>Matrix row, col</dt><dd data-readout="matrix"></dd>
+        </dl>
+      </section>
+    </div>
+    <p><code>compileScene</code> supplies each outline and bound, <code>pickElement</code> checks its physical coverage, and <code>SvgRenderer</code> mounts the full board. The close-ups are example graphics, not keyboard overlays from the library. Neither source rotates these keys; see the <a href="../scene-inspector/">scene inspector</a> for an off-center rotation.</p>
+    <p>The native layout is serialized from the <a href="https://github.com/mattijs/keyviz/blob/4dee079/tests/fixtures/keyboards/wt60-d/native-reference.ts">independent WT60-D reference</a>, not derived from the import. The other uses the <a href="https://github.com/qmk/qmk_firmware/blob/aae819773be7a98e53e99aaa4a5fcb878fab2c43/keyboards/wilba_tech/wt60_d/keyboard.json">pinned resolved QMK definition</a> with its <a href="./QMK-GPL-2.0.txt">license notice</a>. Neither is a measurement of an installed keyboard.</p>
+    <p>To run outside Expo, copy the source files for this page into a folder two levels under a local HTTP root. Place the staged <code>lib/</code> folder and shared <code>example.css</code> at that root.</p>
+    <nav class="actions" aria-label="Related resources">
+      <a href="../../#topics">Topic index</a>
+      <a href="../comparison/">Common-scale comparison</a>
+      <a href="../../imports/qmk/">QMK import walkthrough</a>
+      <a href="https://github.com/mattijs/keyviz/blob/main/docs/04-geometry.md">Geometry contract</a>
+    </nav>
+  </main>
+  <script type="module" src="./example.js"></script>
+</body>
+</html>

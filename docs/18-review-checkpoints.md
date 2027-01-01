@@ -137,8 +137,8 @@ Review the [numeric examples](examples/expectations.json) and Expo inspector. So
 - [ ] **P4.2** Choose QMK named layouts explicitly. The paired Planck example has 47 keys for the 2u center and 48 in the first layout. Check that the selected layout visibly changes.
 - [ ] **P4.3** Try explicit and automatic format selection. Submit ambiguous or incomplete input and look for a diagnostic that explains the next step. Bare KLE rows must fail cleanly. No invented geometry.
 - [ ] **P4.4** Compare the same imported scene across SVG and HTML. The WT60-D ANSI reference has 61 keys and 15 × 5 units of content. The QMK rectangular ISO Enter and native union differ at (13.625, 1.5). Only the union hits Enter. Review [known source differences](11-testing.md#source-comparisons).
-- [ ] **E4** Use the anatomy and common-scale comparison pages to inspect the ISO notch and compare two boards at the same physical scale.
-- [ ] **C2** Review Fjell, Klippe T, Salvation, HMKB 75 and Jules. Verify the labels for compatible reference layouts, unconfirmed installed PCBs and staged Eon75/WT65-F inputs.
+- [ ] **E4** Follow the [Expo walkthroughs](m4.md#e4--keyboard-anatomy-and-common-scale-comparison). Inspect Enter alone and the full-board pick at the ISO lip and notch; check the selected key's pivot and matrix. Compare a 1u key on each board at the same CSS scale, switch layouts and confirm selections stay independent. Test the phone layout and reset twice.
+- [ ] **C2** Follow the [catalog walkthrough](m4.md#c2--catalog-pcb-and-format-references). Verify the labels for compatible references, unconfirmed installed PCBs and pinned Eon75/WT65-F inputs. Inspect the native ISO lip, independent selections on the comparison page and Jules’s synthetic layer controls. Check format notes and notices without JavaScript.
 
 **Pass when** the supported subsets are documented and every unexplained geometry difference has been investigated. Logical firmware saves remain future work.
 

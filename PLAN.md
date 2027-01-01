@@ -1,10 +1,10 @@
 # Keyviz implementation plan
 
-**Current checkpoint** · C1 — first interactive catalog pages
+**Current checkpoint** · M4 — resolved QMK board geometry and detection
 
-**Status** · [C1](https://github.com/mattijs/keyviz/pull/10) approved. [M3d](https://github.com/mattijs/keyviz/pull/9) approved and merged at `ee4f69b`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52996573879). [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
+**Status** · [M4 PR #11](https://github.com/mattijs/keyviz/pull/11) awaiting maintainer review. [C1](https://github.com/mattijs/keyviz/pull/10) approved and merged at `e2c22ed`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/53146307445). [M3d](https://github.com/mattijs/keyviz/pull/9) approved and merged at `ee4f69b`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52996573879). [M3v](https://github.com/mattijs/keyviz/pull/8) approved and merged at `2e15055`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52821324056). [M3c including M3b](https://github.com/mattijs/keyviz/pull/7) approved with ADRs 0029–0030 and merged at `52ca3cb`; [main CI passed](https://github.com/mattijs/keyviz/actions/runs/52604272508). [M3a](https://github.com/mattijs/keyviz/pull/6) approved and merged at `d7c74ec`. [M2](https://github.com/mattijs/keyviz/pull/5) approved and merged at `5467413`.
 
-**Next checkpoint** · M4 after C1 approval and merge.
+**Next checkpoint** · M5 after M4 approval and merge.
 
 The [roadmap](docs/12-roadmap.md) defines scope, dependencies and technical
 completion. This file records assignments, review status and handoffs.
@@ -29,7 +29,7 @@ milestone checklists. E means Expo and C means catalog.
 | M3v | P3.7 | Can we zoom, crop, isolate and highlight independently across views? | Approved |
 | M3d | M3s, M3d, finish E3 | Do host and managed results agree, and are visual baselines ready? | Approved |
 | C1 | First catalog pages, finish M3 | Does the Sonsei read-only preview feel familiar? Review Zoom65 and Prophet too. | Approved |
-| M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Pending |
+| M4 | P4.1–4, E4, C2 | Do QMK detection, named layouts and ISO differences match the sources? | Awaiting maintainer review |
 | M5 | P5.1–5, E5, C3 | Are embedded VIA/Vial rows, choices, blockers and encoders correct? | Pending |
 | M6 | P6.0–5, E6, C4 | Do real PNG and SVG files pass checks outside the viewer? Review the Node trial. | Pending |
 | M7 | P7.1–4, E7, C5 | Can a clean consumer use the private package and reproduce the docs? | Pending |
@@ -299,6 +299,19 @@ Branch `c1-catalog-previews` from `ee4f69b`. Astra coordinates; Sol (high) imple
 - [x] Independent review · 375/1280 Chromium: inspected all three previews and exercised both Sonsei drawings with touch emulation, picker keyboard input, all ten layers, mode change and blocked sample map. k56 retained selection (Enter → Esc), k31 changed J → ←. Numeric Expo case still passes. Physical phone and screen reader not tested.
 - [x] Clean Node 24.24 checkout · Offline install, privacy, lint, types, 310 unit tests, build, fixture verification, seven site tests, 110 Chromium and 18 focused Chromium/Firefox/WebKit checks passed. The first local run omitted the prerequisite build and failed site staging; reran in documented order. [CI passed](https://github.com/mattijs/keyviz/actions/runs/53003846998).
 - [x] Maintainer approved C1 at `21a55b6` and authorized merge. Sonsei vertical scrolling showed no horizontal drift across 56 keys in SVG or HTML at 375/1280 in Chromium, Firefox and WebKit. No rendering change requested. M4 not started.
+
+## M4 handoff
+
+Branch `m4-qmk-import` from `e2c22ed`. Astra coordinates; Sol (high) implements one assignment at a time.
+
+- [x] P4.1 · Independent F01 and WT60-D native row/matrix comparisons. Only native Enter hits (13.625, 1.5); both hit # at (13.625, 2.5). Lint, types, 314 unit tests, fixture verification and seven site checks passed before implementation.
+- [x] P4.2 · Resolved QMK import. Proposed [ADR-0031](docs/adr/0031-resolved-qmk.md). Lint, types, 343 unit and six focused cross-engine checks passed: `/imports/qmk/` at 375/1280 shell and standalone, 47 ↔ 48 keys, invalid import recovery and blocked fixture.
+- [x] P4.3 · Explicit selection, detection and actionable diagnostics, including ambiguous candidates and unsupported inputs. Lint, types, 352 unit tests and six cross-engine import and offline package checks passed. Registry limits still cover both source and normalized output.
+- [x] P4.4 · Lint, types and 42 focused Chromium/Firefox/WebKit checks passed: source order, rendered landmarks within 0.5 CSS px before/after resize, pivots and hit points. Separate pre-existing WebKit F17 shared-edge discrepancy retained, see [evidence](docs/m4.md).
+- [x] E4 · `/imports/qmk/`, `/layouts/anatomy/`, `/layouts/comparison/`: lint and 15 cross-engine checks passed at 375/1280, shell and standalone. Verified ISO lip/notch picks, matching 18/40/56 CSS px/u, independent selection, errors and recovery.
+- [x] C2 · [Catalog references and walkthrough](docs/m4.md#c2--catalog-pcb-and-format-references): independent WT60-D ANSI viewers, native ISO, Eon75 and WT65-F references, Jules synthetic controls, local notices and failure recovery. Installed parts remain unconfirmed.
+- [x] Independent final checks on `104d99a` from clean index exports: Node 24.24.0 and 26.15.0 each passed offline npm ci, privacy, lint, types, build, fixture verification, eight site tests, 352 unit and 136 Chromium tests. Node 26 also passed 78 focused Chromium/Firefox/WebKit checks including E4 and C2 at 375/1280 and the packed consumer. Not a full Firefox/WebKit run; no physical device, screen reader or actual browser zoom checks.
+- [ ] [Maintainer review](docs/18-review-checkpoints.md#m4--can-the-library-import-resolved-qmk-board-layouts), including proposed ADR-0031. Stop before merge and M5.
 
 ## Handoff template
 

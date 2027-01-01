@@ -10,11 +10,38 @@
     { "id": "highlights", "title": "Highlights", "description": "Compare physical and binding highlights with per-view checkboxes and live swatches in the Interaction example." },
     { "id": "controlled-use", "title": "Controlled use", "description": "Manage snapshots in a host app and compare controller behavior." },
     { "id": "interaction", "title": "Interaction", "description": "Share selection while keeping focus, hover and held keys local to each view." },
-    { "id": "imports", "title": "Imports", "description": "Import QMK, VIA and Vial definitions and inspect diagnostics." },
+    { "id": "imports", "title": "Imports", "description": "Detect native or resolved QMK layouts, switch named layouts and recover from format errors. VIA and Vial examples follow." },
     { "id": "exports", "title": "Exports", "description": "Save a standalone SVG or a transparent PNG at a chosen scale." },
     { "id": "integrations", "title": "Integrations", "description": "Embed a keyboard in plain HTML or a TypeScript app." }
   ],
   "pages": [
+    {
+      "id": "qmk-import",
+      "title": "Import native and QMK layouts",
+      "topic": "imports",
+      "route": "imports/qmk/",
+      "requirements": ["R01", "R05", "R10", "R17"],
+      "sources": ["index.html", "example.js", "planck.json", "QMK-GPL-2.0.txt"],
+      "testId": "qmk-import"
+    },
+    {
+      "id": "keyboard-anatomy",
+      "title": "Keyboard anatomy: inspect ISO Enter",
+      "topic": "layouts",
+      "route": "layouts/anatomy/",
+      "requirements": ["R02", "R03", "R05", "R08", "R17"],
+      "sources": ["index.html", "example.js", "wt60-d-native-iso.json", "wt60-d.json", "QMK-GPL-2.0.txt"],
+      "testId": "keyboard-anatomy"
+    },
+    {
+      "id": "keyboard-comparison",
+      "title": "Compare keyboards at one scale",
+      "topic": "layouts",
+      "route": "layouts/comparison/",
+      "requirements": ["R02", "R03", "R05", "R08", "R17"],
+      "sources": ["index.html", "example.js", "wt60-d.json", "planck.json", "QMK-GPL-2.0.txt"],
+      "testId": "keyboard-comparison"
+    },
     {
       "id": "plain-html-embed",
       "title": "Embed a keyboard in plain HTML",

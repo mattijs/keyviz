@@ -148,28 +148,64 @@ if (pagesDirectory) {
   readPages("");
 }
 
-// Only these reviewed native inputs and their notices belong in the review.
-// Stage the originals rather than keeping another copy of fixture truth.
-if (!process.argv[2] && routes.has("renderers/review/")) {
-  const reviewInputs = {
-    "zoom65.json": "zoom65/native-knob.json",
-    "prophet.json": "prophet/native-wkl-reference.json",
-    "sonsei.json": "sonsei/native-approximate.json",
-    "sonsei-keymap.json": "sonsei/native-keymap-synthetic.json",
-    "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
-    "VIA-GPL-3.0.txt": "LICENSES/VIA-GPL-3.0.txt",
-    "Bazecor-GPL-3.0.txt": "LICENSES/Bazecor-GPL-3.0.txt",
+// Stage reviewed originals and their notices, not a second copy of fixture truth.
+if (!process.argv[2]) {
+  const reviewedInputs = {
+    "renderers/review/": {
+      "zoom65.json": "zoom65/native-knob.json",
+      "prophet.json": "prophet/native-wkl-reference.json",
+      "sonsei.json": "sonsei/native-approximate.json",
+      "sonsei-keymap.json": "sonsei/native-keymap-synthetic.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+      "VIA-GPL-3.0.txt": "LICENSES/VIA-GPL-3.0.txt",
+      "Bazecor-GPL-3.0.txt": "LICENSES/Bazecor-GPL-3.0.txt",
+    },
+    "imports/qmk/": {
+      "planck.json": "planck-rev6/qmk-keyboard.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    },
+    "layouts/anatomy/": {
+      "wt60-d.json": "wt60-d/qmk-keyboard.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    },
+    "layouts/comparison/": {
+      "wt60-d.json": "wt60-d/qmk-keyboard.json",
+      "planck.json": "planck-rev6/qmk-keyboard.json",
+      "QMK-GPL-2.0.txt": "LICENSES/QMK-GPL-2.0.txt",
+    },
   };
-  for (const [name, fixture] of Object.entries(reviewInputs)) {
-    const destination = "renderers/review/" + name;
-    check(sources.has(destination), `Unlisted review source ${destination}`);
-    check(!files.has(destination), `Duplicate review source ${destination}`);
-    const url = new URL(
-      `../tests/fixtures/keyboards/${fixture}`,
+  for (const [route, inputs] of Object.entries(reviewedInputs)) {
+    if (!routes.has(route)) continue;
+    for (const [name, fixture] of Object.entries(inputs)) {
+      const destination = route + name;
+      check(sources.has(destination), `Unlisted fixture source ${destination}`);
+      check(!files.has(destination), `Duplicate fixture source ${destination}`);
+      const url = new URL(
+        `../tests/fixtures/keyboards/${fixture}`,
+        import.meta.url,
+      );
+      check(
+        lstatSync(url).isFile(),
+        `Expected a regular fixture at ${fixture}`,
+      );
+      files.set(destination, readFileSync(url));
+    }
+  }
+  if (routes.has("layouts/anatomy/")) {
+    // Serialize the independent P4.1 reference without shipping its test code.
+    const destination = "layouts/anatomy/wt60-d-native-iso.json";
+    check(sources.has(destination), `Unlisted fixture source ${destination}`);
+    check(!files.has(destination), `Duplicate fixture source ${destination}`);
+    const reference = new URL(
+      "../tests/fixtures/keyboards/wt60-d/native-reference.ts",
       import.meta.url,
     );
-    check(lstatSync(url).isFile(), `Expected a regular fixture at ${fixture}`);
-    files.set(destination, readFileSync(url));
+    const { runnerImport } = await import("vite");
+    const { module } = await runnerImport(fileURLToPath(reference), {
+      configFile: false,
+    });
+    const nativeIso = module.wt60NativeReference("iso");
+    files.set(destination, JSON.stringify(nativeIso, null, 2) + "\n");
   }
 }
 for (const source of sources)

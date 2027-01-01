@@ -44,7 +44,7 @@ class CatalogTests(unittest.TestCase):
         self.output = self.site / "public"
         shutil.copyfile(SITE / "boards.json", self.data_path)
         shutil.copyfile(SITE / "style.css", self.site / "style.css")
-        for directory in ("js", "embed"):
+        for directory in ("js", "embed", "keymaps"):
             shutil.copytree(SITE / directory, self.site / directory)
         self.data = json.loads(self.data_path.read_text(encoding="utf-8"))
 
@@ -60,23 +60,30 @@ class CatalogTests(unittest.TestCase):
         }
         expected |= {
             "layouts/index.html", "layouts/zoom65-standard.html", "layouts/prophet-wkl.html",
-            "layouts/dygma-sonsei.html", "embed.html", "embed-example.html", "js/preview.js",
+            "layouts/dygma-sonsei.html", "layouts/wt60-ansi.html", "layouts/wt60-iso.html",
+            "layouts/eon75.html", "layouts/wt65-f.html", "compare.html",
+            "embed.html", "embed-example.html", "js/preview.js",
         }
         files = {path.relative_to(self.output).as_posix() for path in self.output.rglob("*") if path.is_file()}
         self.assertEqual({name for name in files if not name.startswith(("assets/", "lib/"))}, expected)
         self.assertEqual({name for name in files if name.startswith("assets/")}, {
             "assets/layouts/zoom65-standard.json", "assets/layouts/prophet-wkl.json",
-            "assets/layouts/dygma-sonsei.json", "assets/keymaps/sonsei-example.json",
+            "assets/layouts/dygma-sonsei.json", "assets/layouts/wt60-ansi.json", "assets/layouts/wt60-iso.json",
+            "assets/layouts/eon75.json", "assets/layouts/wt65-f.json", "assets/keymaps/jules-example.json",
+            "assets/keymaps/sonsei-example.json",
             "assets/keymaps/sonsei-raw.json", "assets/notices/index.html",
             "assets/notices/QMK-GPL-2.0.txt", "assets/notices/VIA-GPL-3.0.txt",
             "assets/notices/Bazecor-GPL-3.0.txt",
         })
         self.assertLessEqual({"lib/LICENSE", "lib/AJV-LICENSE", "lib/svg.js", "lib/html.js", "lib/viewer.js",
-                              "lib/core.js", "lib/adapters.js", "lib/html.css", "lib/controls.css"}, files)
+                              "lib/core.js", "lib/adapters.js", "lib/qmk.js", "lib/html.css", "lib/controls.css"}, files)
         fixtures = SITE.parent / "tests/fixtures/keyboards"
         for output, source in {
             "layouts/zoom65-standard.json": "zoom65/native-knob.json",
             "layouts/prophet-wkl.json": "prophet/native-wkl-reference.json",
+            "layouts/wt60-ansi.json": "wt60-d/qmk-keyboard.json",
+            "layouts/eon75.json": "catalog/eon75-qmk.json",
+            "layouts/wt65-f.json": "catalog/wt65-f-qmk.json",
             **{f"notices/{name}.txt": f"LICENSES/{name}.txt" for name in (
                 "QMK-GPL-2.0", "VIA-GPL-3.0", "Bazecor-GPL-3.0",
             )},
@@ -89,7 +96,7 @@ class CatalogTests(unittest.TestCase):
             links = Links()
             links.feed(path.read_text(encoding="utf-8"))
             parsed[path.relative_to(self.output).as_posix()] = links
-            if path.name in ("index.html", "hmkb75.html", "jules.html", "fjell.html", "klippe-t.html", "salvation.html"):
+            if path.name == "index.html":
                 self.assertFalse(links.scripts, path)
         self.assertEqual({name for name in parsed["index.html"].anchors if name.startswith("boards/")},
                          {name for name in expected if name.startswith("boards/")})
@@ -118,13 +125,33 @@ class CatalogTests(unittest.TestCase):
                     self.assertIn(f'href="{escape(self.data["sources"][source]["url"])}"', output)
         hmkb = (self.output / "boards/hmkb75.html").read_text(encoding="utf-8")
         jules = (self.output / "boards/jules.html").read_text(encoding="utf-8")
-        self.assertIn("LAYOUT_ansi</code> · 83 switch records", hmkb)
-        self.assertIn("LAYOUT_65_ansi_blocker</code> · 67 switch records", jules)
+        self.assertIn("Eon75 PCB reference · QMK LAYOUT_ansi · 83 switches", hmkb)
+        self.assertIn("Fixed WT65-F PCB reference · QMK LAYOUT_65_ansi_blocker · 67 switches", jules)
         sonsei = (self.output / "boards/sonsei.html").read_text(encoding="utf-8")
         self.assertIn("Ownership confirmed", sonsei)
         self.assertIn("Example layers · Approximate thumb shapes", sonsei)
-        self.assertIn("Diagram pending", hmkb)
-        self.assertIn("Diagram pending", jules)
+        self.assertNotIn("Diagram pending", hmkb)
+        self.assertNotIn("Diagram pending", jules)
+
+    def test_c2_iso_stages_a_native_union_and_notices_distinguish_it_from_verbatim_qmk(self):
+        build(self.site)
+        layout = json.loads((self.output / "assets/layouts/wt60-iso.json").read_bytes())
+        self.assertEqual(layout["id"], "wt60-d-native-iso")
+        keys = layout["layouts"][0]["elements"]
+        self.assertEqual(len(keys), 62)
+        enter = next(key for key in keys if key["id"] == "enter")
+        self.assertEqual(enter["pose"], {"x": 13.75, "y": 1})
+        self.assertEqual(enter["shape"], {"type": "rect-union", "rects": [
+            {"x": 0, "y": 0, "w": 1.25, "h": 2}, {"x": -.25, "y": 0, "w": 1.5, "h": 1},
+        ]})
+        notices = (self.output / "assets/notices/index.html").read_text(encoding="utf-8")
+        sources = SITE.parent / "tests/fixtures/keyboards"
+        wt60 = json.loads((sources / "sources.json").read_bytes())
+        catalog = json.loads((sources / "catalog/sources.json").read_bytes())
+        for source in [s for s in wt60 if s["file"].startswith("wt60-d/")] + [s for s in catalog if "qmkLayout" in s["reference"]]:
+            self.assertIn(escape(source["sourceUrl"]), notices)
+        self.assertIn("WT60-D ISO: independent P4.1 native ISO reference", notices)
+        self.assertIn("Eon75 ANSI: verbatim QMK board definition", notices)
 
     def test_named_sonsei_map_joins_addresses_and_keeps_all_raw_bindings(self):
         build(self.site)
@@ -176,11 +203,17 @@ class CatalogTests(unittest.TestCase):
     def test_escapes_edited_profile_text(self):
         label = 'A <script>alert("draft")</script> & B'
         self.data["profiles"][0]["introDraft"] = label
+        fjell = next(profile for profile in self.data["profiles"] if profile["id"] == "fjell")
+        fjell["name"] = label
         self.write_data()
         build(self.site)
         output = (self.output / "boards/zoom65.html").read_text(encoding="utf-8")
         self.assertIn(escape(label), output)
         self.assertNotIn(label, output)
+        comparison = (self.output / "compare.html").read_text(encoding="utf-8")
+        self.assertIn(f'aria-label="{escape(label)} keyboard diagram"', comparison)
+        self.assertIn('id="fjell-preview"', comparison)
+        self.assertNotIn(label, comparison)
 
     def test_rejects_bad_content_and_preserves_a_previous_build(self):
         build(self.site)

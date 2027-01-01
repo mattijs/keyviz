@@ -76,12 +76,12 @@
         "extras": "EPDM plate foam; adjustable mono-foot"
       },
       "geometry": {
-        "status": "source-staged-import-pending",
+        "status": "staged-qmk-reference",
         "qmkSourceId": "qmk-eon75",
         "viaSourceId": "via-eon75",
         "qmkLayout": "LAYOUT_ansi",
         "expectedRecords": 83,
-        "notes": "FRC sample with full right column. Confirm plate, right-column arrangement and keycap coverage against vendor diagram; HRC not interchangeable without selected geometry."
+        "notes": "Confirm the owner’s FRC/HRC case, plate, right-column arrangement and keycap coverage against the vendor diagram. The Eon75 import does not verify case fit."
       },
       "theme": {
         "case": "#a5a8ab",
@@ -133,12 +133,12 @@
         "extras": "USB-C extension PCB"
       },
       "geometry": {
-        "status": "source-staged-import-pending",
+        "status": "staged-qmk-reference",
         "qmkSourceId": "qmk-wt65-f",
         "viaSourceId": "via-wt65-f",
         "qmkLayout": "LAYOUT_65_ansi_blocker",
         "expectedRecords": 67,
-        "notes": "Use fixed-layout WT65-F for draft; WT65-FX solderable alternatives need their own source and verification."
+        "notes": "Confirm the actual fixed hot-swap PCB versus the variable solder WT65-FX and the installed plate."
       },
       "theme": {
         "case": "#192d47",
@@ -303,8 +303,7 @@
         "status": "compatible-pcb-reference",
         "fixtureCase": "wt60-iso",
         "input": "tests/fixtures/keyboards/wt60-d/via-v3.json",
-        "viaChoicesFromCase": true,
-        "notes": "Use composite ISO contour from VIA/derived KLE; QMK rectangular Enter alone is not full outline. ISO is merely a useful sample variant, not an owner claim."
+        "notes": "The live example stages the independent P4.1 native ISO union. The pinned VIA definition is a provenance reference only; ISO and the installed parts remain unconfirmed."
       },
       "theme": {
         "case": "#c6c8c9",

@@ -70,8 +70,9 @@ the built core before a renderer is available. Keep browser code in Expo.
       from rejected drafts. The [E3 audit](m3d.md#e3-expo-completion) covers
       SVG/HTML, resize, layers, local host press, mixed controls, independent
       views, external state and the synthetic Sonsei explorer.
-- [ ] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
-      Compare QMK ISO with a native union and show boards at a common scale.
+- [x] **E4 · M4** — Demonstrate QMK import, detection, named layouts and diagnostics.
+      [Inspect QMK ISO and the independent native union, then compare independently
+      selectable boards at a common scale](m4.md#e4--keyboard-anatomy-and-common-scale-comparison).
 - [ ] **E5 · M5** — Demonstrate supported VIA and Vial choices, blockers,
       encoder turn/push identities, ambiguous definitions and the configurator.
 - [ ] **E6 · M6** — Add Canvas to the renderer comparison, show static versus
@@ -233,24 +234,30 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
 
 ## M4 — QMK board geometry and detection
 
-- [ ] P4.1 Establish independent [QMK comparisons](11-testing.md#source-comparisons)
+- [x] P4.1 Establish independent [QMK comparisons](11-testing.md#source-comparisons)
       before implementation. Reuse F01 and prepare native counterparts for
       WT60-D ANSI and ISO. Distinguish the ISO lip from QMK's rectangular Enter.
       Keep F03/F04/F06/F12 native geometry and legend tests in the suite.
-- [ ] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
+      See [P4.1 evidence](m4.md#p41--independent-source-comparisons).
+- [x] P4.2 QMK named layouts adapter; resolved JSON/API formats, matrix or
       position identities, source order, optional aliases, strict defaults.
-- [ ] P4.3 Explicit format selection/detection, errors with locations and warnings
+      See [P4.2 evidence](m4.md#p42--resolved-qmk-adapter) and the
+      [Expo import and named layout example](m4.md#review-in-expo).
+- [x] P4.3 Explicit format selection/detection, errors with locations and warnings
       for unsupported metadata. Test native vs QMK and ambiguous candidates.
-      Reject bare KLE rows and unresolved geometry. Never infer missing layouts.
-- [ ] P4.4 Compare expected geometry, source order and hit points in SVG
-      and HTML. Include Planck named variants, Lily58 and synthetic pivots.
+      Reject bare KLE rows, saved maps and unresolved geometry. Never infer missing
+      layouts. See [P4.3 evidence](m4.md#p43--explicit-format-selection-and-detection).
+- [x] P4.4 Compare expected geometry, source order and hit points in SVG
+      and HTML. Include Planck named variants, Lily58, synthetic pivots and
+      native-only coverage. See [P4.4 evidence](m4.md#p44--svg-and-html-geometry-parity).
 - Gate: cover F01–F07 with applicable native and QMK inputs. Verify that
   both renderers agree for the same scene. Explain cross-source
   differences, including ISO, and document supported QMK inputs (R05).
   No KLE parser dependency, export or automatic detection.
-- [ ] C2 Connect conventional 60%, HMKB 75 and Jules examples to reviewed
-      QMK inputs or label them pending. Use an explicitly labeled native
-      ISO example for Klippe T until VIA at C3. Keep owner verification visible.
+- [x] C2 Use reviewed WT60-D ANSI, Eon75 ANSI and fixed WT65-F QMK inputs
+      in the catalog, with a separate native ISO union for Klippe T. Exercise
+      independent viewers and synthetic Jules layers. See the [C2 walkthrough
+      and limitations](m4.md#c2--catalog-pcb-and-format-references).
 
 ## M5 — VIA/Vial physical layout choices
 

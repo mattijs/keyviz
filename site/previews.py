@@ -1,12 +1,18 @@
-"""Reviewed C1 inputs and site-only preparation for the Sonsei example."""
+"""Reviewed catalog inputs and site-only preparation for the Sonsei example."""
 
 import json
 
 from catalog import FIXTURES, load_json, require
 
 
-# These three inputs have reviewed fixture provenance. A profile edit must not
-# silently stage a different file under the same case citation and license.
+# Profile edits must not silently stage a different file under a reviewed citation.
+WT60_ANSI = {
+    "case": "wt60-ansi", "name": "WT60-D ANSI", "backend": "svg",
+    "input": "wt60-d/qmk-keyboard.json", "source": "wt60-d/qmk-keyboard.json",
+    "qmkLayout": "LAYOUT_60_ansi", "records": 61,
+    "caption": "Compatible WT60-D ANSI reference · QMK LAYOUT_60_ansi · 61 switches",
+    "description": "A 15 × 5u ANSI layout for a compatible PCB. This example does not establish the installed PCB, plate or layout.",
+}
 PREVIEWS = {
     "zoom65": {
         "case": "zoom65-standard", "name": "Zoom65 Standard", "backend": "svg",
@@ -25,14 +31,39 @@ PREVIEWS = {
         "input": "sonsei/native-approximate.json", "source": "sonsei/source-geometry.ts",
         "description": "What changes under your thumbs when you switch layers? Start with Enter on the inner right thumb, then try Navigation. The assignments are illustrative, not the owner’s settings or the factory layout.",
     },
+    "fjell": WT60_ANSI,
+    "salvation": WT60_ANSI,
+    "klippe-t": {
+        "case": "wt60-iso", "name": "WT60-D ISO", "backend": "svg",
+        "source": "wt60-d/via-v3.json",
+        "caption": "Native ISO reference · Composite Enter · 62 switches",
+        "description": "The P4.1 native example includes the upper lip of the L-shaped Enter. QMK describes only its tall rectangle; this page does not import VIA. The owner’s actual PCB, plate and layout are unconfirmed.",
+    },
+    "hmkb75": {
+        "case": "eon75", "name": "Eon75 ANSI", "backend": "svg",
+        "input": "catalog/eon75-qmk.json", "sourceId": "qmk-eon75",
+        "qmkLayout": "LAYOUT_ansi", "records": 83,
+        "caption": "Eon75 PCB reference · QMK LAYOUT_ansi · 83 switches",
+        "description": "The pinned Evyd13 ANSI reference has no key legends. No switch locations, legends or case variant are inferred for the owner’s HMKB 75.",
+    },
+    "jules": {
+        "case": "wt65-f", "name": "WT65-F fixed ANSI", "backend": "svg",
+        "input": "catalog/wt65-f-qmk.json", "sourceId": "qmk-wt65-f",
+        "qmkLayout": "LAYOUT_65_ansi_blocker", "records": 67,
+        "caption": "Fixed WT65-F PCB reference · QMK LAYOUT_65_ansi_blocker · 67 switches",
+        "description": "This is the fixed wilba.tech WT65-F reference, not the variable WT65-FX. The owner’s PCB and plate are unconfirmed.",
+    },
 }
+REFERENCES = {preview["case"]: preview for preview in PREVIEWS.values()}
+COMPARE_BOARDS = ("fjell", "klippe-t", "salvation")
+JULES_EXAMPLE_PATH = "assets/keymaps/jules-example.json"
 SONSEI_RAW = "sonsei/native-keymap-synthetic.json"
 SONSEI_EXAMPLE_PATH = "assets/keymaps/sonsei-example.json"
 SONSEI_RAW_PATH = "assets/keymaps/sonsei-raw.json"
 
 CASE_NAMES = {
-    **{preview["case"]: preview["name"] for preview in PREVIEWS.values()},
-    "wt60-ansi": "WT60-D ANSI", "wt60-iso": "WT60-D ISO", "planck-rev6": "Planck rev6",
+    **{case: preview["name"] for case, preview in REFERENCES.items()},
+    "planck-rev6": "Planck rev6",
     "lily58": "Lily58", "adafruit-macropad": "Adafruit MacroPad RP2040",
 }
 
@@ -84,20 +115,42 @@ def named_sonsei_map(layout, raw, preview):
     return {**raw, "layers": named}
 
 
-def preview_assets(profiles, root):
+def preview_assets(profiles, root, site):
     fixtures = root / FIXTURES
     records = {item["file"]: item for item in load_json(fixtures / "sources.json")}
+    catalog_sources = {item["sourceId"]: item for item in load_json(fixtures / "catalog/sources.json")}
+    for profile_id, preview in PREVIEWS.items():
+        geometry = profiles[profile_id]["geometry"]
+        case = preview["case"]
+        if "sourceId" in preview:
+            require(geometry.get("qmkSourceId") == preview["sourceId"]
+                    and geometry.get("qmkLayout") == preview["qmkLayout"]
+                    and geometry.get("expectedRecords") == preview["records"],
+                    profile_id, "Expected the reviewed catalog QMK reference.")
+        else:
+            require(geometry.get("fixtureCase") == case
+                    and geometry.get("input") == str(FIXTURES / preview.get("input", preview["source"]))
+                    and geometry.get("qmkLayout") == preview.get("qmkLayout"),
+                    profile_id, "Expected the reviewed fixture reference.")
+
     citations = {}
     assets = {}
-    for profile_id, preview in PREVIEWS.items():
-        profile = profiles[profile_id]
-        geometry = profile["geometry"]
-        require(geometry["fixtureCase"] == preview["case"] and geometry["input"] == str(FIXTURES / preview["input"]),
-                profile_id, "Expected the reviewed native preview input.")
-        assets[layout_path(preview)] = (fixtures / preview["input"]).read_bytes()
-        source = citations[profile_id] = records[preview["source"]]
-        license_path = fixtures / source["licenseFile"]
-        assets[f"assets/notices/{license_path.name}"] = license_path.read_bytes()
+    for case, preview in REFERENCES.items():
+        if "sourceId" in preview:
+            sources = [catalog_sources[preview["sourceId"]]]
+            require(f'catalog/{sources[0]["file"]}' == preview["input"], case,
+                    "Expected the reviewed catalog QMK input.")
+        else:
+            sources = [records[preview["source"]]]
+            if case == "wt60-iso":
+                sources.append(records[WT60_ANSI["source"]])
+        citations[case] = sources
+        if "input" in preview:
+            assets[layout_path(preview)] = (fixtures / preview["input"]).read_bytes()
+        for source in sources:
+            license_path = fixtures / source["licenseFile"]
+            assets[f"assets/notices/{license_path.name}"] = license_path.read_bytes()
+    assets[JULES_EXAMPLE_PATH] = (site / "keymaps/jules-example.json").read_bytes()
 
     sonsei = profiles["sonsei"]
     require(sonsei["geometry"].get("keymap") == str(FIXTURES / SONSEI_RAW) and "layerPreview" in sonsei,

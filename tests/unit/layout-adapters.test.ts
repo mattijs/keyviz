@@ -8,12 +8,15 @@ import {
   parseNative,
 } from "../../src/adapters/index.js";
 import type { LayoutAdapter } from "../../src/adapters/index.js";
+import { qmkAdapter } from "../../src/adapters/qmk.js";
 import { createState, resolveView, KeyvizError } from "../../src/core/index.js";
 import type { Diagnostic, LayoutDocument } from "../../src/core/index.js";
 
 const layoutText = readFileSync("docs/examples/layout.json", "utf8");
 const keymapText = readFileSync("docs/examples/keymap.json", "utf8");
 const layout = () => JSON.parse(layoutText) as LayoutDocument;
+const qmk = { layouts: { LAYOUT_demo: { layout: [{ x: 0, y: 0 }] } } };
+const qmkRegistry = createRegistry([nativeAdapter, qmkAdapter]);
 
 function fields(diagnostics: readonly Diagnostic[]) {
   return diagnostics.map(({ code, path, severity }) => [code, path, severity]);
@@ -101,17 +104,18 @@ describe("public native parsers", () => {
     ).toEqual([["INPUT_LIMIT", "/layers", "error"]]);
   });
 
-  test.each([keymapText, '{"name":"Compact","keys":[]}', '[ ["Esc"] ]'])(
-    "does not detect a non-native layout %s",
-    (input) => {
-      const result = parseLayout(input);
-      expect(result.ok).toBe(false);
-      expect(result).not.toHaveProperty("value");
-      expect(fields(result.diagnostics)).toEqual([
-        ["INVALID_INPUT", "", "error"],
-      ]);
-    },
-  );
+  test.each([
+    [keymapText, "/layers"],
+    ['{"name":"Compact","keys":[]}', ""],
+    ['[ ["Esc"] ]', ""],
+  ])("does not detect a non-native layout %s", (input, path) => {
+    const result = parseLayout(input);
+    expect(result.ok).toBe(false);
+    expect(result).not.toHaveProperty("value");
+    expect(fields(result.diagnostics)).toEqual([
+      ["INVALID_INPUT", path, "error"],
+    ]);
+  });
 });
 
 describe("registry and detection", () => {
@@ -224,7 +228,159 @@ describe("registry and detection", () => {
   });
 });
 
+describe("built-in native and opt-in QMK layout selection", () => {
+  test("parseLayout uses only native by default and allows auto or explicit QMK after opt-in", () => {
+    expect(createRegistry().adapters.map(({ id }) => id)).toEqual(["native"]);
+    expect(parseLayout(layoutText, { registry: qmkRegistry })).toEqual(
+      parseNative(layoutText),
+    );
+    expect(fields(parseLayout(qmk).diagnostics)).toEqual([
+      ["INVALID_INPUT", "", "error"],
+    ]);
+    expect(fields(parseLayout(qmk, { format: "qmk" }).diagnostics)).toEqual([
+      ["INVALID_INPUT", "/format", "error"],
+    ]);
+    const options = {
+      registry: qmkRegistry,
+      defaultLayout: "LAYOUT_demo",
+      layoutId: "manual-id",
+      sourceName: "local.json",
+    };
+    const auto = parseLayout(JSON.stringify(qmk), options);
+    expect(auto).toMatchObject({
+      ok: true,
+      value: {
+        id: "manual-id",
+        meta: { source: "local.json" },
+        defaultLayout: "LAYOUT_demo",
+        layouts: [
+          { elements: [{ source: { path: "/layouts/LAYOUT_demo/layout/0" } }] },
+        ],
+      },
+      diagnostics: [],
+    });
+    expect(parseLayout(qmk, { ...options, format: "qmk" })).toEqual(auto);
+    expect(parseLayout(layout(), { ...options, format: "qmk" }).ok).toBe(false);
+    expect(parseLayout(qmk, { ...options, format: "native" }).ok).toBe(false);
+  });
+
+  test("parseLayout refuses to rank a QMK match over a possible native parse", () => {
+    const mixed = {
+      ...qmk,
+      schemaVersion: 1,
+      units: "u",
+      defaultLayout: "LAYOUT_demo",
+    };
+    for (const [registry, candidates] of [
+      [qmkRegistry, ["native", "qmk"]],
+      [createRegistry([qmkAdapter, nativeAdapter]), ["qmk", "native"]],
+    ] as const) {
+      const result = parseLayout(mixed, { registry });
+      expect(result).toMatchObject({ ok: false, candidates });
+      expect(result).not.toHaveProperty("value");
+      expect(fields(result.diagnostics)).toEqual([
+        ["AMBIGUOUS_FORMAT", "/format", "error"],
+      ]);
+      expect(result.diagnostics[0]?.message).toContain(candidates.join(", "));
+    }
+    expect(
+      parseLayout(mixed, { registry: qmkRegistry, format: "qmk" }),
+    ).toMatchObject({
+      ok: true,
+      diagnostics: [
+        { code: "UNSUPPORTED_QMK_METADATA", path: "/defaultLayout" },
+        { code: "UNSUPPORTED_QMK_METADATA", path: "/schemaVersion" },
+        { code: "UNSUPPORTED_QMK_METADATA", path: "/units" },
+      ],
+    });
+  });
+
+  test("parseLayout rejects saved mappings and bare KLE in built-in routes", () => {
+    const save = {
+      keyboard: "sample",
+      layout: "LAYOUT_demo",
+      layers: [["KC_NO"]],
+    };
+    for (const format of ["auto", "native", "qmk"]) {
+      for (const input of [save, { ...save, ...qmk }]) {
+        const result = parseLayout(input, { registry: qmkRegistry, format });
+        expect(result).not.toHaveProperty("value");
+        expect(fields(result.diagnostics)).toEqual([
+          ["INVALID_INPUT", "/layers", "error"],
+        ]);
+        expect(result.diagnostics[0]?.message).toMatch(/physical|geometry/i);
+      }
+      const rows = parseLayout([["Esc"]], { registry: qmkRegistry, format });
+      expect(fields(rows.diagnostics)).toEqual([
+        ["INVALID_INPUT", "", "error"],
+      ]);
+      expect(rows.diagnostics[0]?.message).toContain("KLE");
+    }
+  });
+
+  test("parseLayout still dispatches arrays and layer-bearing objects to custom adapters", () => {
+    const custom = stub("custom", "match");
+    const registry = createRegistry([nativeAdapter, qmkAdapter, custom]);
+    expect(parseLayout([["Esc"]], { registry }).ok).toBe(true);
+    expect(parseLayout({ ...qmk, layers: [] }, { registry }).ok).toBe(true);
+    expect(custom.parse).toHaveBeenCalledTimes(2);
+  });
+
+  test("parseLayout reports unresolved geometry and source limits without a document", () => {
+    const board = {
+      keyboards: {
+        "board/~rev": {
+          layouts: {
+            LAYOUT_x: { json_layout: false, layout: [{ x: 0, y: 0 }] },
+          },
+        },
+      },
+    };
+    expect(
+      fields(parseLayout(board, { registry: qmkRegistry }).diagnostics),
+    ).toEqual([
+      [
+        "INVALID_INPUT",
+        "/keyboards/board~1~0rev/layouts/LAYOUT_x/json_layout",
+        "error",
+      ],
+    ]);
+    expect(
+      fields(
+        parseLayout({ keyboard_name: "Pending" }, { registry: qmkRegistry })
+          .diagnostics,
+      ),
+    ).toEqual([["INVALID_INPUT", "/layouts", "error"]]);
+    expect(
+      fields(
+        parseLayout(qmk, {
+          registry: qmkRegistry,
+          limits: { maxElementsPerLayout: 0 },
+        }).diagnostics,
+      ),
+    ).toEqual([["INPUT_LIMIT", "/layouts/LAYOUT_demo/layout", "error"]]);
+    expect(
+      fields(
+        parseLayout(JSON.stringify(qmk), {
+          registry: qmkRegistry,
+          limits: { maxBytes: 1 },
+        }).diagnostics,
+      ),
+    ).toEqual([["INPUT_LIMIT", "", "error"]]);
+  });
+});
+
 describe("normalization through native validation", () => {
+  test("parseLayout checks normalized QMK output against the supplied limits too", () => {
+    const limits = { maxDepth: 5 };
+    expect(qmkAdapter.parse(qmk, { limits }).ok).toBe(true);
+    const result = parseLayout(qmk, { registry: qmkRegistry, limits });
+    expect(result).not.toHaveProperty("value");
+    expect(fields(result.diagnostics)).toEqual([
+      ["INPUT_LIMIT", "/layouts/0/elements/0/address/index", "error"],
+    ]);
+  });
+
   test("returns an error when an adapter fails without supplying diagnostics", () => {
     const adapter = stub("external", "match");
     adapter.parse.mockReturnValue({ ok: false, diagnostics: [] });

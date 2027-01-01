@@ -35,7 +35,7 @@ PALETTE_FIELDS = (
 )
 GEOMETRY_LABELS = {
     "existing-reference": "Reference available",
-    "source-staged-import-pending": "Sources staged · import pending",
+    "staged-qmk-reference": "Staged QMK PCB reference",
     "compatible-pcb-reference": "Compatible PCB reference",
     "approximate-existing-reference": "Approximate reference available",
 }
@@ -121,7 +121,7 @@ def check_geometry(profile, path, root, cases, staged_sources):
     status = geometry.get("status")
     require(isinstance(status, str) and status in GEOMETRY_LABELS, f"{path}/status",
             "Unknown geometry status.")
-    if status == "source-staged-import-pending":
+    if status == "staged-qmk-reference":
         fields = ("qmkSourceId", "viaSourceId", "qmkLayout", "expectedRecords")
         object_fields(geometry, path, ("status", "notes", *fields))
         for field in ("qmkSourceId", "viaSourceId"):

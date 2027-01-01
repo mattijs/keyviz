@@ -14,7 +14,11 @@ replays the same transitions through a host store and the optional controller.
 The [renderer review](m3d.md#renderer-review-in-expo-p35) compares three
 boards in SVG and HTML and includes the synthetic Sonsei layer explorer.
 E3 also includes the [plain HTML embed](#copy-a-plain-html-embed) and the
-[theme studio](#worked-appearance-example).
+[theme studio](#worked-appearance-example). The [QMK import example](m4.md#review-in-expo)
+starts E4 with a resolved input and a named layout picker (P4.2), then shows
+explicit and automatic QMK/native selection and diagnostic recovery (P4.3).
+The [E4 review](m4.md#e4--keyboard-anatomy-and-common-scale-comparison) adds
+WT60-D ISO anatomy and an independent, same-scale WT60-D/Planck comparison.
 [Expo](../expo/README.md) teaches a
 developer how to use Keyviz. Start with a small, working keyboard, change
 something, inspect what changed and copy the source into a plain HTML page.
@@ -115,8 +119,8 @@ example without duplicating its implementation.
 | [Keymap explorer](m3d.md#renderer-review-in-expo-p35) | Use the original synthetic Sonsei map. Index 56 shows 1056 → 1116 across the first two layers. The separate [catalog plan](14-catalog-example.md#sonsei-layer-preview) uses readable legends | E3 |
 | [Composable controls](m3c.md#review-in-expo) | A sidebar selector and host buttons update two synchronized renderers and an event log exactly once per effective layer change | E3 |
 | [Theme studio](#worked-appearance-example) | Edit a palette, inspect live swatches, copy the applied theme JSON and recover from a rejected draft | E3 |
-| Keyboard anatomy | Inspect shared bounds, pivots, matrix addresses and picks. Compare the QMK ISO Enter rectangle with a native ISO Enter authored as a union of rectangles. Check which points each shape covers around the lip and notch. Keep inspector graphics in the example | E4 |
-| Keyboard comparison | Compare layouts at the same pixels per u and keep selections independent | E4 |
+| [Keyboard anatomy](m4.md#e4--keyboard-anatomy-and-common-scale-comparison) | Compare the QMK ISO Enter rectangle with the independent native union. Inspect content and key bounds, pivots and matrix addresses. Probe Enter alone and the full board at the lip, notch and stem. The example owns the close-up graphics | E4 · `/layouts/anatomy/` |
+| [Keyboard comparison](m4.md#e4--keyboard-anatomy-and-common-scale-comparison) | Compare WT60-D and Planck layouts at the same CSS pixels per u. Switch layouts and select keys independently. Use Compact for an overview or scroll each board locally | E4 · `/layouts/comparison/` |
 | Layout configurator | Switch supported VIA choices, inspect inactive addresses and verify WKL blockers are inert | E5 |
 | Renderer comparison | Compare SVG, HTML and Canvas from one controller. Show which views support interaction | E6 |
 | Image studio | Preview and download SVG and PNG at a chosen size and background. Show an allocation error and recover | E6 |
@@ -138,6 +142,9 @@ inventory. Stage real code for every step and preserve reset behavior.
 | [`/interaction/controlled/`](m3d.md#review-in-expo) | R16/R17/R19/R20 · P3.8 | Replay F34 with host-owned and managed SVG diagrams. Compare labels, selected IDs and errors. A rejection, repeated layer and view-local highlight yield no new revision; dark mode changes both diagrams. |
 | `/controls/shared-keyboard/` | R15–R17 · P3.6 | [Follow the M3c walkthrough](m3c.md#review-in-expo). Change and repeat a layer from mixed controls, replace the map, and compare scoped fields, system mode and theme changes in both views. |
 | `/appearance/themes/` | R16/R17 · P3.4, E3 | [Inspect live colors and edit a complete theme](#worked-appearance-example). Reject an incomplete inactive palette, copy the last applied theme, restore the draft, and apply a page-wide mode without synchronizing layers or palettes. |
+| [`/imports/qmk/`](m4.md#review-in-expo) | R01/R05/R10/R17 · P4.2–3 | Import pinned Planck with the MIT alias and switch from 47 to 48 keys. Inspect warnings, try ambiguous JSON and choose QMK to recover. Auto-detect native JSON, reject bare rows and reset to the original import. |
+| [`/layouts/anatomy/`](m4.md#e4--keyboard-anatomy-and-common-scale-comparison) | R02/R03/R05/R08/R17 · E4 | At the lip only the native Enter hits. At the notch both Enter outlines miss and both full boards pick `#`. Inspect bounds, pivots and the selected key's matrix. Reject a blank coordinate without moving the probe, then recover or reset. |
+| [`/layouts/comparison/`](m4.md#e4--keyboard-anatomy-and-common-scale-comparison) | R02/R03/R05/R08/R17 · E4 | Compare 15 × 5u WT60-D ANSI with 12 × 4u Planck. Switch layouts or change the scale; the 1u keys stay the same width across boards. Select a key on each without changing its sibling, then reset. |
 | `/exports/headless/` | R07/R11/R21 · E6 | Generate an unmounted 636 × 456 PNG and cropped 240 × 120 SVG from split at 120 px/u. Include a runnable Node SVG script. Verify it in Node as well as displaying its output in the browser |
 
 Keep the Node raster trial in the engineering report until a supported

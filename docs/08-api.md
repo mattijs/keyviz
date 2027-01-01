@@ -13,20 +13,30 @@ are independent and assume validated inputs unless demonstrating parsing.
 ```ts
 import { compileScene, defaultViewState, themes } from 'keyviz/core';
 import { qmkAdapter } from 'keyviz/adapters/qmk';
-import { createRegistry, parseLayout } from 'keyviz/adapters';
 
-const registry = createRegistry([qmkAdapter]);
-const result = parseLayout(input, { registry, format: 'qmk' }); // input: unknown
+// Decode strict JSON at the input boundary, before calling the adapter.
+const result = qmkAdapter.parse(decoded, { defaultLayout: 'LAYOUT_60_ansi' });
 if (!result.ok) throw new Error(result.diagnostics.map(d => d.message).join('; '));
 const layout = result.value;
 const state = defaultViewState(layout);
 const scene = compileScene({ layout, state, appearance: { theme: themes.default } });
 ```
 
-`parseLayout` decodes JSON if input is text, or accepts parsed data. Explicit
-format selection preferred; use `format: 'auto'` to detect with registry;
-native parser separately available. Detection and parse errors use Result
-union (05). Use `parseNative(input)` and `parseKeymap(input, layout)` for
+The [resolved QMK adapter](05-adapters.md#qmk-board-definition) takes a decoded
+object. `defaultLayout` is a QMK layout name or a declared alias, independent
+of the document ID override `layoutId`. Preserve and surface successful import
+warnings, too.
+
+Use `parseLayout` from `keyviz/adapters` for strict JSON text or plain JSON
+objects. Its default registry recognizes native JSON only. To opt into QMK,
+pass `registry: createRegistry([nativeAdapter, qmkAdapter])` and use
+`format: 'qmk'` for an explicit import or `format: 'auto'` for structural
+selection. If several candidates qualify, a failure at `/format` lists their IDs
+in registry order; ask the user to choose one, then retry explicitly. See the
+[registry contract](05-adapters.md#registry-and-format-selection) and the
+[Expo walkthrough](m4.md#review-in-expo). Detection and parse errors use the
+[Result union](05-adapters.md#adapter-contract). Use
+`parseNative(input)` and `parseKeymap(input, layout)` for
 native documents. Structural and semantic input failures return a failed
 Result. compileScene takes layout, state and optional keymap, appearance and
 systemMode. Invalid view, controller commands, lifecycle or export calls throw
