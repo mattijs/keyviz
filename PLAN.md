@@ -307,8 +307,8 @@ Branch `m4-qmk-import` from `e2c22ed`. Astra coordinates; Sol (high) implements 
 - [x] P4.1 · Independent F01 and WT60-D native row/matrix comparisons. Only native Enter hits (13.625, 1.5); both hit # at (13.625, 2.5). Lint, types, 314 unit tests, fixture verification and seven site checks passed before implementation.
 - [x] P4.2 · Resolved QMK import. Proposed [ADR-0031](docs/adr/0031-resolved-qmk.md). Lint, types, 343 unit and six focused cross-engine checks passed: `/imports/qmk/` at 375/1280 shell and standalone, 47 ↔ 48 keys, invalid import recovery and blocked fixture.
 - [x] P4.3 · Explicit selection, detection and actionable diagnostics, including ambiguous candidates and unsupported inputs. Lint, types, 352 unit tests and six cross-engine import and offline package checks passed. Registry limits still cover both source and normalized output.
-- [ ] P4.4 assigned · Compare both DOM renderers, order, pivots and hit points.
-- [ ] E4 · Runnable imports, anatomy and common-scale examples.
+- [x] P4.4 · Lint, types and 42 focused Chromium/Firefox/WebKit checks passed: source order, rendered landmarks within 0.5 CSS px before/after resize, pivots and hit points. Separate pre-existing WebKit F17 shared-edge discrepancy retained, see [evidence](docs/m4.md).
+- [ ] E4 assigned · Runnable imports, anatomy and common-scale examples.
 - [ ] C2 · Catalog references, provenance and pending build details.
 - [ ] Independent final checks and [maintainer review](docs/18-review-checkpoints.md#m4--can-the-library-import-resolved-qmk-board-layouts). Stop before merge and M5.
 

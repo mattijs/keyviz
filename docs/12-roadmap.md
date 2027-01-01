@@ -246,8 +246,9 @@ If evidence conflicts with an accepted decision, propose a replacement ADR.
       for unsupported metadata. Test native vs QMK and ambiguous candidates.
       Reject bare KLE rows, saved maps and unresolved geometry. Never infer missing
       layouts. See [P4.3 evidence](m4.md#p43--explicit-format-selection-and-detection).
-- [ ] P4.4 Compare expected geometry, source order and hit points in SVG
-      and HTML. Include Planck named variants, Lily58 and synthetic pivots.
+- [x] P4.4 Compare expected geometry, source order and hit points in SVG
+      and HTML. Include Planck named variants, Lily58, synthetic pivots and
+      native-only coverage. See [P4.4 evidence](m4.md#p44--svg-and-html-geometry-parity).
 - Gate: cover F01–F07 with applicable native and QMK inputs. Verify that
   both renderers agree for the same scene. Explain cross-source
   differences, including ISO, and document supported QMK inputs (R05).
